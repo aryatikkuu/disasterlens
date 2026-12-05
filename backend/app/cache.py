@@ -1,0 +1,31 @@
+"""A small time-limited cache, so busy pages do not hammer free public services."""
+
+import threading
+import time
+from collections.abc import Callable
+from functools import wraps
+from typing import Any
+
+
+def cached(seconds: int) -> Callable:
+    """Remember a function's result for each set of arguments, for `seconds`."""
+
+    def decorate(func: Callable) -> Callable:
+        results: dict[tuple, tuple[float, Any]] = {}
+        lock = threading.Lock()
+
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            key = (args, tuple(sorted(kwargs.items())))
+            with lock:
+                hit = results.get(key)
+            if hit and hit[0] > time.monotonic():
+                return hit[1]
+            value = func(*args, **kwargs)
+            with lock:
+                results[key] = (time.monotonic() + seconds, value)
+            return value
+
+        return wrapper
+
+    return decorate
