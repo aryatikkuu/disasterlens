@@ -1,0 +1,77 @@
+# DisasterLens
+
+A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings in Sinhala, Tamil and English. Citizens see their area on a map, ask questions by text or voice, check rumours and send reports.
+
+**Numbers come from the data; Gemini only writes the words.** Every AI answer is logged with its source, and nothing reaches citizens until an officer approves it.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| `/` citizens | A map of 40 river gauges with a 30-day slider. Tap or search a place to see its level, reasons, official warnings, a 30-day river chart, rain forecast and nearest help. You can also ask (text or voice), check a rumour, report (photo or SOS) or make a family plan |
+| `/officer/` officers | The current situation. Draft warnings from live gauges or a DMC PDF, check them with English read-backs, edit, then approve. Also shows citizen reports and SOS calls, and the AI log |
+
+## Run locally
+
+```bash
+cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m app.cli backfill          # once: loads the last month of readings
+GEMINI_API_KEY=... .venv/bin/uvicorn app.main:app --port 8000
+```
+
+```bash
+cd web && npm install && npm run dev            # http://localhost:3000
+```
+
+Tests: `cd backend && .venv/bin/python -m pytest`
+
+## Settings
+
+| Variable | Use |
+|---|---|
+| `GEMINI_API_KEY` | Turns on the AI features. Without it, the data still works |
+| `GEMINI_MODEL` | Default `gemini-4-hydrogen` |
+| `GOOGLE_MAPS_API_KEY` | Nearest help from Google Places. Without it, OpenStreetMap is used (free but often slow) |
+| `OFFICER_KEY` | Required for officer and job routes. **Set it in any shared deployment** |
+| `STORE` | `sqlite` (default) or `firestore` |
+
+## Deploy on Google Cloud
+
+```bash
+gcloud firestore databases create --location=asia-south1
+gcloud run deploy disasterlens --source . --region asia-south1 --allow-unauthenticated \
+  --set-env-vars STORE=firestore --set-secrets GEMINI_API_KEY=gemini-key:latest,OFFICER_KEY=officer-key:latest
+curl -X POST -H "X-Officer-Key: $KEY" https://<service-url>/jobs/backfill
+gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --schedule "*/15 * * * *" \
+  --uri https://<service-url>/jobs/collect --http-method POST --headers X-Officer-Key=$KEY
+```
+
+## Data
+
+| Source | Gives |
+|---|---|
+| Irrigation Department gauge service (ArcGIS) | Live levels and each gauge's alert, minor and major flood levels |
+| github.com/nuuuwan/lk_irrigation | The last 28 days of the same gauges |
+| dmc.gov.lk | Official reports (PDF) for drafting |
+| Open-Meteo | Rain forecast |
+| OpenStreetMap Nominatim / Google Places | Place names, districts, nearest help |
+
+## Rules to confirm with the DMC
+
+These are prototype choices, not official rules:
+
+| Rule | Where |
+|---|---|
+| Rain levels at 75, 100 and 150 mm in 24 hours | `backend/app/hazards/flood.py` |
+| Approved warnings show for 24 hours | `backend/app/services/records.py` |
+| A lone odd reading is smoothed out; the newest reading is kept as measured | `backend/app/services/rivers.py` |
+| A place's level is the worse of its nearest gauge (any distance) and its rain | `backend/app/services/places.py` |
+| Gauge levels are shown as published, without units (some gauges use feet) | — |
+
+## Adding a hazard
+
+Add one `HazardProfile` (levels, rain steps, advice) next to `backend/app/hazards/flood.py`. The rules, map and chart read it from there.
+
+## AI tools used to build this
+
+Code written with Claude Code (Anthropic). The app uses Gemini, Google ADK and, optionally, Google Maps.
