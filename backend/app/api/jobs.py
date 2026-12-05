@@ -1,0 +1,23 @@
+"""Routes Cloud Scheduler calls to keep the river data fresh."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+
+from ..container import Container
+from .deps import officer_only, services
+
+router = APIRouter(prefix="/jobs", dependencies=[Depends(officer_only)])
+App = Annotated[Container, Depends(services)]
+
+
+@router.post("/collect")
+def collect(app: App) -> dict:
+    """Run every 15 minutes: save the latest gauge readings."""
+    return app.collector.collect()
+
+
+@router.post("/backfill")
+def backfill(app: App) -> dict:
+    """Run once: load the last month of readings."""
+    return app.collector.backfill()

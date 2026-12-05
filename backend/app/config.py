@@ -2,8 +2,10 @@
 
 import os
 from dataclasses import dataclass
+from typing import Literal
 
 LANGUAGES = {"en": "English", "si": "Sinhala", "ta": "Tamil"}
+Language = Literal["en", "si", "ta"]
 
 # National emergency numbers, shown on every page and given by the AI in any emergency.
 HOTLINES = {

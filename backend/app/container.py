@@ -1,0 +1,77 @@
+"""The one place where every part is created and connected (the composition root).
+
+Swapping a part, such as Firestore for SQLite or Google Maps for OpenStreetMap,
+only changes this file.
+"""
+
+from dataclasses import dataclass
+
+from .ai.assistant import Assistant
+from .ai.citizen import CitizenHelper
+from .ai.drafter import WarningDrafter
+from .ai.gemini import Gemini
+from .config import Settings
+from .hazards import FLOOD, HazardProfile
+from .models import AuditEntry, Gauge, PublicWarning, ReadingDay, Report
+from .services.collector import Collector
+from .services.places import PlaceService
+from .services.readings import ReadingLog
+from .services.records import AuditLog, ReportInbox, WarningDesk
+from .services.rivers import RiverService
+from .sources.dmc import DmcReports
+from .sources.gauges import IrrigationGauges
+from .sources.geocode import Nominatim
+from .sources.help import GooglePlaces, OpenStreetMap
+from .sources.history import OpenHistory
+from .sources.weather import OpenMeteo
+from .store import Collection, make_store
+
+
+@dataclass
+class Container:
+    settings: Settings
+    hazard: HazardProfile
+    rivers: RiverService
+    places: PlaceService
+    geocoder: Nominatim
+    warnings: WarningDesk
+    reports: ReportInbox
+    audit: AuditLog
+    collector: Collector
+    dmc: DmcReports
+    drafter: WarningDrafter
+    citizen: CitizenHelper
+    assistant: Assistant
+
+
+def build(settings: Settings) -> Container:
+    store = make_store(settings)
+    hazard = FLOOD
+    gauges = Collection(store, "gauges", Gauge)
+    log = ReadingLog(Collection(store, "readings", ReadingDay))
+    rivers = RiverService(gauges, log, hazard)
+    geocoder = Nominatim()
+    warnings = WarningDesk(Collection(store, "warnings", PublicWarning))
+    audit = AuditLog(Collection(store, "ai_log", AuditEntry))
+    gemini = Gemini(settings.gemini_model, audit, settings.ai_enabled)
+    help_finder = GooglePlaces(settings.maps_key) if settings.maps_key else OpenStreetMap()
+    places = PlaceService(rivers, OpenMeteo(), geocoder, help_finder, warnings, hazard)
+    citizen = CitizenHelper(gemini, rivers)
+    dmc = DmcReports()
+    return Container(
+        settings=settings,
+        hazard=hazard,
+        rivers=rivers,
+        places=places,
+        geocoder=geocoder,
+        warnings=warnings,
+        reports=ReportInbox(
+            Collection(store, "reports", Report), citizen.check_photo if settings.ai_enabled else None
+        ),
+        audit=audit,
+        collector=Collector(IrrigationGauges(), OpenHistory(), geocoder, gauges, log),
+        dmc=dmc,
+        drafter=WarningDrafter(gemini, dmc, rivers, hazard),
+        citizen=citizen,
+        assistant=Assistant(gemini, places, rivers, geocoder),
+    )
