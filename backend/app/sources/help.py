@@ -7,6 +7,7 @@ from typing import Protocol
 
 import httpx
 
+from ..cache import cached
 from ..geo import km_between
 from ..models import HelpPlace
 from .http import client
@@ -30,6 +31,7 @@ class GooglePlaces:
     def __init__(self, api_key: str):
         self._api_key = api_key
 
+    @cached(seconds=24 * 3600)
     def near(self, lat: float, lon: float) -> list[HelpPlace]:
         response = client.post(
             self.URL,
@@ -65,6 +67,7 @@ class OpenStreetMap:
         "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     )
 
+    @cached(seconds=24 * 3600)
     def near(self, lat: float, lon: float) -> list[HelpPlace]:
         query = (
             f'[out:json][timeout:20];nwr["amenity"~"^({"|".join(KINDS)})$"]'

@@ -8,7 +8,10 @@ from typing import Any
 
 
 def cached(seconds: int) -> Callable:
-    """Remember a function's result for each set of arguments, for `seconds`."""
+    """Remember a function's result for each set of arguments, for `seconds`.
+
+    Empty results are not remembered, so a busy server is simply asked again next time.
+    """
 
     def decorate(func: Callable) -> Callable:
         results: dict[tuple, tuple[float, Any]] = {}
@@ -22,8 +25,9 @@ def cached(seconds: int) -> Callable:
             if hit and hit[0] > time.monotonic():
                 return hit[1]
             value = func(*args, **kwargs)
-            with lock:
-                results[key] = (time.monotonic() + seconds, value)
+            if value:
+                with lock:
+                    results[key] = (time.monotonic() + seconds, value)
             return value
 
         return wrapper

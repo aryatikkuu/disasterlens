@@ -3,6 +3,7 @@
 import html
 import re
 
+from ..cache import cached
 from ..models import DmcReport
 from .http import client
 
@@ -20,6 +21,7 @@ ROW = re.compile(
 class DmcReports:
     """Lists the latest reports and downloads their PDFs."""
 
+    @cached(seconds=10 * 60)
     def latest(self, kind: str = "river") -> list[DmcReport]:
         """The 10 newest reports of one kind (river, situation, weather or landslide)."""
         page = client.get(LISTING.format(REPORT_TYPES[kind]))

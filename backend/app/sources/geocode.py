@@ -1,5 +1,6 @@
 """Place names from OpenStreetMap's Nominatim service (free, about one request a second)."""
 
+from ..cache import cached
 from ..models import Place
 from .http import get_json
 
@@ -9,12 +10,14 @@ URL = "https://nominatim.openstreetmap.org"
 class Nominatim:
     """Finds places by name, and names the place at a point."""
 
+    @cached(seconds=24 * 3600)
     def search(self, query: str) -> list[Place]:
         results = get_json(
             f"{URL}/search", q=query, countrycodes="lk", format="jsonv2", addressdetails=1, limit=5
         )
         return [_to_place(result) for result in results]
 
+    @cached(seconds=24 * 3600)
     def name_of(self, lat: float, lon: float) -> Place:
         result = get_json(f"{URL}/reverse", lat=lat, lon=lon, format="jsonv2", zoom=14)
         return _to_place(result, lat, lon)

@@ -27,3 +27,8 @@ class Collection(Generic[Model]):
 
     def find(self, field: str | None = None, at_least: Any = None) -> list[Model]:
         return [self._model.model_validate(doc) for doc in self._store.find(self._name, field, at_least)]
+
+    def since(self, time_field: str, start: int) -> list[Model]:
+        """Items whose `time_field` is at or after `start`, newest first."""
+        items = self.find(time_field, start)
+        return sorted(items, key=lambda item: getattr(item, time_field), reverse=True)

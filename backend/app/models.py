@@ -4,9 +4,19 @@ Times are whole seconds since 1970 (UTC), so they sort and compare simply.
 """
 
 import re
+import time
+import uuid
 from typing import Literal
 
 from pydantic import BaseModel
+
+
+def now() -> int:
+    return int(time.time())
+
+
+def new_id() -> str:
+    return uuid.uuid4().hex[:12]
 
 
 class Severity(BaseModel):
