@@ -1,0 +1,42 @@
+"use client";
+// Check something heard on WhatsApp or Facebook against the official data.
+
+import { useState } from "react";
+import { api } from "../../lib/api";
+import { useAction } from "../../lib/hooks";
+import type { Language, Point } from "../../lib/types";
+import { Status } from "../ui";
+
+const VERDICTS: Record<string, string> = {
+  matches_official: "Matches official information",
+  not_in_official_data: "Not in official information: treat it as unconfirmed",
+  contradicts_official: "Goes against official information",
+  unclear: "Unclear",
+};
+
+type Props = { point: Point; language: Language };
+
+export default function RumourCheck({ point, language }: Props) {
+  const [claim, setClaim] = useState("");
+  const check = useAction(() => api.rumour({ ...point, claim, language }));
+
+  return (
+    <div className="stack">
+      <textarea
+        value={claim}
+        onChange={(event) => setClaim(event.target.value)}
+        placeholder="Paste or type what you heard, e.g. 'The Kelani Ganga will flood Kaduwela tonight'"
+        rows={3}
+      />
+      <button disabled={claim.trim().length < 3 || check.busy} onClick={() => check.run()}>Check it</button>
+      <Status busy={check.busy} error={check.error} />
+      {check.result && (
+        <div>
+          <h3>{VERDICTS[check.result.verdict] ?? check.result.verdict}</h3>
+          <p>{check.result.explanation}</p>
+          <ul className="muted">{check.result.based_on.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+        </div>
+      )}
+    </div>
+  );
+}

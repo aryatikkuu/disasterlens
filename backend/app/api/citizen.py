@@ -9,7 +9,8 @@ from pydantic import BaseModel, Field
 from ..ai.citizen import FamilyPlan, Household, RumourVerdict
 from ..config import HOTLINES, Language
 from ..container import Container
-from ..models import GaugeHistory, GaugeStatus, Place, PlaceStatus, Report, new_id, now
+from ..hazards import UNKNOWN
+from ..models import GaugeHistory, GaugeStatus, HelpPlace, Place, PlaceStatus, Report, new_id, now
 from .deps import Point, services
 
 router = APIRouter(prefix="/api")
@@ -44,8 +45,13 @@ def info(app: App) -> dict:
     """The hazard's warning levels and the emergency numbers, for the legend and footer."""
     hazard = app.hazard
     return {
-        "hazard": {"name": hazard.name, "levels": hazard.levels, "rain_levels": hazard.rain_levels},
-        "hotlines": HOTLINES,
+        "hazard": {
+            "name": hazard.name,
+            "levels": hazard.levels,
+            "rain_levels": hazard.rain_levels,
+            "unknown": UNKNOWN,
+        },
+        "hotlines": [{"number": number, "name": name} for number, name in HOTLINES.items()],
         "ai_enabled": app.settings.ai_enabled,
     }
 
@@ -66,6 +72,11 @@ def place(app: App, point: Annotated[Point, Query()]) -> PlaceStatus:
     return app.places.status(point.lat, point.lon)
 
 
+@router.get("/help")
+def help_nearby(app: App, point: Annotated[Point, Query()]) -> list[HelpPlace]:
+    return app.places.help(point.lat, point.lon)
+
+
 @router.get("/search")
 def search(app: App, q: Annotated[str, Query(min_length=2, max_length=100)]) -> list[Place]:
     return app.geocoder.search(q)
@@ -78,7 +89,8 @@ async def ask(
     """A typed question, or a voice note in any of the three languages."""
     voice = None
     if audio:
-        voice = types.Part.from_bytes(data=await audio.read(), mime_type=audio.content_type or "audio/webm")
+        mime_type = (audio.content_type or "audio/webm").split(";")[0]  # "audio/webm;codecs=opus" -> "audio/webm"
+        voice = types.Part.from_bytes(data=await audio.read(), mime_type=mime_type)
     answer = await app.assistant.ask(form.session_id, form.question, form.lat, form.lon, form.language, voice)
     return {"answer": answer}
 

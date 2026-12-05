@@ -1,0 +1,67 @@
+// Every call the web app makes to the backend, in one place.
+
+import type {
+  AuditEntry, DmcReport, FamilyPlan, GaugeHistory, GaugeStatus, HelpPlace, Household, Info, Language,
+  Place, PlaceStatus, Point, PublicWarning, Report, RumourVerdict, WarningText,
+} from "./types";
+
+// Empty in production (same server); http://localhost:8000 in development (.env.development).
+const BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
+
+let officerKey = "";
+
+/** Remember the officer key for this tab; it is sent with every request. */
+export function setOfficerKey(key: string) {
+  officerKey = key;
+}
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(BASE + path, {
+    ...init,
+    headers: { "X-Officer-Key": officerKey, ...init.headers },
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = typeof body.detail === "string" ? body.detail : "Please check what you entered. Places must be in Sri Lanka.";
+    throw new ApiError(response.status, detail);
+  }
+  return body as T;
+}
+
+const post = <T>(path: string, body: unknown) =>
+  request<T>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+export const api = {
+  info: () => request<Info>("/api/info"),
+  gauges: () => request<GaugeStatus[]>("/api/gauges"),
+  history: () => request<GaugeHistory[]>("/api/gauges/history?days=30"),
+  place: ({ lat, lon }: Point) => request<PlaceStatus>(`/api/place?lat=${lat}&lon=${lon}`),
+  help: ({ lat, lon }: Point) => request<HelpPlace[]>(`/api/help?lat=${lat}&lon=${lon}`),
+  search: (q: string) => request<Place[]>(`/api/search?q=${encodeURIComponent(q)}`),
+  ask: (form: FormData) => request<{ answer: string }>("/api/ask", { method: "POST", body: form }),
+  rumour: (body: Point & { claim: string; language: Language }) => post<RumourVerdict>("/api/rumour", body),
+  familyPlan: (body: Point & { household: Household; language: Language }) =>
+    post<FamilyPlan>("/api/family-plan", body),
+  report: (body: Point & { text: string; sos: boolean; people: number | null; photo: string | null }) =>
+    post<Report>("/api/reports", body),
+
+  officer: {
+    dmc: (kind: string) => request<DmcReport[]>(`/api/officer/dmc?kind=${kind}`),
+    draft: (body: { report_url: string | null; note: string }) => post<PublicWarning>("/api/officer/drafts", body),
+    approve: (id: string, body: { officer: string; text: WarningText }) =>
+      post<PublicWarning>(`/api/officer/warnings/${id}/approve`, body),
+    warnings: () => request<PublicWarning[]>("/api/officer/warnings"),
+    reports: () => request<Report[]>("/api/officer/reports"),
+    audit: () => request<AuditEntry[]>("/api/officer/audit"),
+  },
+};

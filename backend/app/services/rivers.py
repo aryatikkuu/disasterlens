@@ -25,7 +25,7 @@ class RiverService:
         series = self._log.series(since=now() - 48 * HOUR)
         statuses = []
         for gauge in self._gauges.find():
-            points = series.get(gauge.id)
+            points = _without_spikes(series.get(gauge.id, []))
             if not points:
                 continue
             time, level = points[-1]
@@ -49,7 +49,7 @@ class RiverService:
         histories = []
         for gauge_id, points in self._log.series(since=now() - days * 24 * HOUR).items():
             peaks: dict[int, float] = {}
-            for time, level in points:
+            for time, level in _without_spikes(points):
                 start = time - time % window
                 peaks[start] = max(level, peaks.get(start, level))
             histories.append(GaugeHistory(gauge_id=gauge_id, points=[
@@ -62,6 +62,19 @@ class RiverService:
         """The closest reporting gauge to a point, and how far away it is in km."""
         options = [(status, km_between(lat, lon, status.gauge.lat, status.gauge.lon)) for status in self.current()]
         return min(options, key=lambda option: option[1], default=None)
+
+
+def _without_spikes(points: list[tuple[int, float]]) -> list[tuple[int, float]]:
+    """Replace each level with the middle of itself and its two neighbours.
+
+    The real data has single faulty readings (e.g. 1.27 -> 11.25 -> 1.25 in one hour) that would
+    show as floods. A lone spike is removed; a real rise, seen in two readings in a row, stays.
+    The newest reading has no later neighbour, so it is kept as it is: a real rise is never delayed.
+    """
+    levels = [level for _, level in points]
+    middles = [sorted(levels[i - 1:i + 2])[1] for i in range(1, len(levels) - 1)]
+    smoothed = levels[:1] + middles + levels[1:][-1:]
+    return list(zip([time for time, _ in points], smoothed))
 
 
 def _rise_per_hour(points: list[tuple[int, float]]) -> float | None:

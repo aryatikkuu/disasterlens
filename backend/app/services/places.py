@@ -6,7 +6,7 @@ from typing import TypeVar
 import httpx
 
 from ..hazards import UNKNOWN, HazardProfile
-from ..models import GaugeStatus, Place, PlaceStatus, Rain
+from ..models import GaugeStatus, HelpPlace, Place, PlaceStatus, Rain
 from ..sources.geocode import Nominatim
 from ..sources.help import HelpFinder
 from ..sources.weather import OpenMeteo
@@ -19,7 +19,7 @@ Result = TypeVar("Result")
 
 
 class PlaceService:
-    """Joins the river, the rain forecast, nearby help and approved warnings for one point.
+    """Joins the river, the rain forecast and approved warnings for one point, plus nearby help.
 
     The warning level and every reason come from rules on real data, never from the AI.
     """
@@ -41,7 +41,7 @@ class PlaceService:
         self._hazard = hazard
 
     def status(self, lat: float, lon: float) -> PlaceStatus:
-        lat, lon = round(lat, 3), round(lon, 3)  # about 100 m, so nearby taps share the cache
+        lat, lon = _nearby(lat, lon)
         place = _or_fallback(lambda: self._geocoder.name_of(lat, lon), Place(
             name="Selected place", district=None, lat=lat, lon=lon
         ))
@@ -59,9 +59,14 @@ class PlaceService:
             gauge=gauge,
             gauge_distance_km=distance,
             rain=rain,
-            help=_or_fallback(lambda: self._help_finder.near(lat, lon), []),
             warnings=self._warnings.active(place.district),
         )
+
+    def help(self, lat: float, lon: float) -> list[HelpPlace]:
+        """Hospitals, police and fire stations nearby. Asked for separately, as free map
+        servers can be slow and the warning should never wait for them."""
+        lat, lon = _nearby(lat, lon)
+        return _or_fallback(lambda: self._help_finder.near(lat, lon), [])
 
     def rain(self, lat: float, lon: float) -> Rain:
         next_24h, next_72h = self._weather.rain_mm(lat, lon)
@@ -83,6 +88,11 @@ def _reasons(gauge: GaugeStatus | None, distance: float | None, rain: Rain | Non
             f"{rain.next_24h_mm} mm of rain is forecast in the next 24 hours ({rain.severity.label.lower()})."
         )
     return reasons
+
+
+def _nearby(lat: float, lon: float) -> tuple[float, float]:
+    """Round to about 100 m, so taps close together share cached answers."""
+    return round(lat, 3), round(lon, 3)
 
 
 def _or_fallback(call: Callable[[], Result], fallback: Result) -> Result:

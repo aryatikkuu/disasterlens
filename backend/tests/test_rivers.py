@@ -43,6 +43,13 @@ def test_history_keeps_the_peak_of_each_window(rivers):
     assert max(level for _, level, _ in history.points) == 5.5
 
 
+def test_a_lone_faulty_reading_is_not_a_flood(rivers):
+    service, log, start = rivers
+    log.add([Reading(gauge_id="g", time=start + 30 * 60, level=11.25)])  # between 4.0 and 4.5
+    [history] = service.history(days=1, step_hours=1)
+    assert max(level for _, level, _ in history.points) == 5.5
+
+
 def test_nearest_gauge(rivers):
     service, _, _ = rivers
     status, distance = service.nearest(6.9, 80.0)

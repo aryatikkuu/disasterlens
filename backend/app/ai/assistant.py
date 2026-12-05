@@ -66,8 +66,12 @@ def _tools(places: PlaceService, rivers: RiverService, geocoder: Nominatim) -> l
 
     def place_status(latitude: float, longitude: float) -> dict:
         """Flood warning level and its reasons, the nearest river gauge, the rain forecast,
-        nearby hospitals and police, and approved official warnings for a place in Sri Lanka."""
+        and approved official warnings for a place in Sri Lanka."""
         return places.status(latitude, longitude).model_dump(mode="json")
+
+    def nearest_help(latitude: float, longitude: float) -> list[dict]:
+        """Hospitals, police and fire stations near a place, nearest first."""
+        return [place.model_dump() for place in places.help(latitude, longitude)]
 
     def rivers_above_normal() -> str:
         """Every river gauge in Sri Lanka that is above its normal level right now."""
@@ -77,4 +81,4 @@ def _tools(places: PlaceService, rivers: RiverService, geocoder: Nominatim) -> l
         """Find a town or village in Sri Lanka by name, to get its latitude and longitude."""
         return [place.model_dump() for place in geocoder.search(name)]
 
-    return [place_status, rivers_above_normal, find_place]
+    return [place_status, nearest_help, rivers_above_normal, find_place]

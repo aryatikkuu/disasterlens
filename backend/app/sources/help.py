@@ -75,7 +75,7 @@ class OpenStreetMap:
         )
         for server in self.SERVERS:
             try:
-                response = client.post(server, data={"data": query}, timeout=25)
+                response = client.post(server, data={"data": query}, timeout=15)
                 response.raise_for_status()
                 elements = response.json()["elements"]
                 break

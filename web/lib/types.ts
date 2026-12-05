@@ -1,0 +1,107 @@
+// The records the API sends, mirroring backend/app/models.py.
+
+export type Language = "en" | "si" | "ta";
+export type Point = { lat: number; lon: number };
+
+export type Severity = { rank: number; key: string; label: string; colour: string };
+
+export type Info = {
+  hazard: { name: string; levels: Severity[]; rain_levels: Severity[]; unknown: Severity };
+  hotlines: { number: string; name: string }[];
+  ai_enabled: boolean;
+};
+
+export type Gauge = {
+  id: string;
+  name: string;
+  basin: string;
+  lat: number;
+  lon: number;
+  steps: number[] | null;
+  district: string | null;
+};
+
+export type GaugeStatus = {
+  gauge: Gauge;
+  time: number;
+  level: number;
+  severity: Severity;
+  rise_per_hour: number | null;
+};
+
+export type HistoryPoint = [time: number, level: number, rank: number];
+export type GaugeHistory = { gauge_id: string; points: HistoryPoint[] };
+
+export type Place = Point & { name: string; district: string | null };
+export type HelpPlace = Point & { kind: string; name: string; distance_km: number; phone: string | null };
+export type Rain = { next_24h_mm: number; next_72h_mm: number; severity: Severity };
+
+export type WarningText = {
+  level: string;
+  districts: string[];
+  en: string;
+  si: string;
+  ta: string;
+  si_back: string;
+  ta_back: string;
+};
+
+export type PublicWarning = {
+  id: string;
+  status: "draft" | "published";
+  text: WarningText;
+  source: string;
+  drafted_at: number;
+  approved_by: string | null;
+  approved_at: number | null;
+};
+
+export type PlaceStatus = {
+  place: Place;
+  severity: Severity;
+  reasons: string[];
+  advice: string;
+  gauge: GaugeStatus | null;
+  gauge_distance_km: number | null;
+  rain: Rain | null;
+  warnings: PublicWarning[];
+};
+
+export type PhotoCheck = {
+  shows_flooding: boolean;
+  water_depth: string;
+  people_in_danger: boolean;
+  summary: string;
+};
+
+export type Report = Point & {
+  id: string;
+  time: number;
+  text: string;
+  sos: boolean;
+  people: number | null;
+  photo: string | null;
+  check: PhotoCheck | null;
+};
+
+export type RumourVerdict = { verdict: string; explanation: string; based_on: string[] };
+export type Household = {
+  people: number;
+  children: number;
+  elderly: number;
+  medicines: boolean;
+  mobility_needs: boolean;
+  pets: boolean;
+};
+export type FamilyPlan = { do_now: string[]; pack: string[]; leave_when: string };
+
+export type DmcReport = { title: string; kind: string; published: string; url: string };
+export type AuditEntry = {
+  id: string;
+  time: number;
+  kind: string;
+  model: string;
+  source: string;
+  prompt: string;
+  output: string;
+};

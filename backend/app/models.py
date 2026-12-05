@@ -172,7 +172,6 @@ class PlaceStatus(BaseModel):
     gauge: GaugeStatus | None
     gauge_distance_km: float | None
     rain: Rain | None
-    help: list[HelpPlace]
     warnings: list[PublicWarning]
 
 
