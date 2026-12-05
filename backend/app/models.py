@@ -1,0 +1,172 @@
+"""The shared vocabulary of the app: every record the services store, return or send.
+
+Times are whole seconds since 1970 (UTC), so they sort and compare simply.
+"""
+
+import re
+from typing import Literal
+
+from pydantic import BaseModel
+
+
+class Severity(BaseModel):
+    """One step on a hazard's warning ladder, e.g. "Minor flood"."""
+
+    rank: int  # 0 is normal; higher is worse; -1 means it cannot be judged
+    key: str
+    label: str
+    colour: str
+
+
+# --- river gauges ---------------------------------------------------------------
+
+
+class Gauge(BaseModel):
+    """A river gauge station and the levels where its warnings start."""
+
+    id: str
+    name: str
+    basin: str
+    lat: float
+    lon: float
+    steps: list[float] | None = None  # e.g. [alert, minor flood, major flood]; None if unpublished
+
+    @staticmethod
+    def id_for(name: str) -> str:
+        """Turn a station name into a stable id, e.g. "Nagalagam Street" -> "nagalagam-street"."""
+        return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+class Reading(BaseModel):
+    gauge_id: str
+    time: int
+    level: float
+
+
+class ReadingDay(BaseModel):
+    """All readings of one gauge on one UTC day, stored as one document to keep reads cheap."""
+
+    id: str
+    gauge_id: str
+    day: str  # "2026-12-05"
+    points: dict[str, float] = {}  # time (as text) -> level
+
+
+class GaugeStatus(BaseModel):
+    gauge: Gauge
+    time: int
+    level: float
+    severity: Severity
+    rise_per_hour: float | None  # negative when falling; None without enough readings
+
+
+class GaugeHistory(BaseModel):
+    gauge_id: str
+    points: list[tuple[int, float, int]]  # (time, level, severity rank)
+
+
+# --- a place on the map ---------------------------------------------------------
+
+
+class Place(BaseModel):
+    name: str
+    district: str | None
+    lat: float
+    lon: float
+
+
+class HelpPlace(BaseModel):
+    kind: str
+    name: str
+    lat: float
+    lon: float
+    distance_km: float
+    phone: str | None = None
+
+
+class Rain(BaseModel):
+    next_24h_mm: float
+    next_72h_mm: float
+    severity: Severity
+
+
+# --- warnings, reports and the AI log -------------------------------------------
+
+
+class WarningText(BaseModel):
+    """A warning in three languages, with the Sinhala and Tamil read back in English
+    so an officer who reads only English can still check them before approving."""
+
+    level: str  # a severity key, e.g. "minor"
+    districts: list[str]
+    en: str
+    si: str
+    ta: str
+    si_back: str
+    ta_back: str
+
+
+class PublicWarning(BaseModel):
+    id: str
+    status: Literal["draft", "published"]
+    text: WarningText
+    source: str  # the DMC report link, or which gauges it was drafted from
+    drafted_at: int
+    approved_by: str | None = None
+    approved_at: int | None = None
+
+
+class PhotoCheck(BaseModel):
+    """What the AI sees in a citizen's photo. An estimate for officers to verify."""
+
+    shows_flooding: bool
+    water_depth: Literal["none", "ankle", "knee", "waist", "above_waist", "unclear"]
+    people_in_danger: bool
+    summary: str
+
+
+class Report(BaseModel):
+    """A citizen report from the map: what they see, and whether they need rescue."""
+
+    id: str
+    time: int
+    lat: float
+    lon: float
+    text: str = ""
+    sos: bool = False
+    people: int | None = None
+    photo: str | None = None  # a small JPEG as a data URL
+    check: PhotoCheck | None = None
+
+
+class AuditEntry(BaseModel):
+    """One AI answer, kept with what it was based on so anyone can check it later."""
+
+    id: str
+    time: int
+    kind: str
+    model: str
+    source: str
+    prompt: str
+    output: str
+
+
+class PlaceStatus(BaseModel):
+    """Everything a citizen sees for the place they picked."""
+
+    place: Place
+    severity: Severity  # the worse of the river and the rain
+    reasons: list[str]
+    advice: str
+    gauge: GaugeStatus | None
+    gauge_distance_km: float | None
+    rain: Rain | None
+    help: list[HelpPlace]
+    warnings: list[PublicWarning]
+
+
+class DmcReport(BaseModel):
+    title: str
+    kind: str
+    published: str
+    url: str
