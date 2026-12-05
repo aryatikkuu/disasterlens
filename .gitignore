@@ -1,0 +1,15 @@
+# python
+__pycache__/
+.venv/
+.pytest_cache/
+*.db
+
+# web
+node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+
+# secrets
+.env
+.env.local

@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+httpx
+pydantic
+python-multipart
+google-genai
+google-adk
+google-cloud-firestore
+pytest
