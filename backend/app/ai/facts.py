@@ -1,0 +1,29 @@
+"""Real data written out as plain facts for the AI to work from."""
+
+from ..models import GaugeStatus, PlaceStatus
+
+
+def describe_gauges(statuses: list[GaugeStatus]) -> str:
+    """One line per gauge above normal, with the numbers exactly as measured."""
+    raised = [status for status in statuses if status.severity.rank > 0]
+    if not raised:
+        return "No river gauge in Sri Lanka is above its normal level."
+    return "\n".join(
+        f"- {s.gauge.name} gauge on the {s.gauge.basin} ({s.gauge.district} District): "
+        f"{s.severity.label}. Level {s.level}, "
+        f"warning steps (alert, minor flood, major flood) {s.gauge.steps}, change per hour {s.rise_per_hour}."
+        for s in raised
+    )
+
+
+def describe_place(status: PlaceStatus) -> str:
+    """The person's place: its warning level, the reasons, and any approved warnings."""
+    place = status.place
+    lines = [
+        f"Place: {place.name}" + (f", {place.district} District" if place.district else ""),
+        f"Warning level here: {status.severity.label}",
+        *status.reasons,
+        f"Standard advice for this level: {status.advice}",
+    ]
+    lines += [f"Approved official warning: {warning.text.en}" for warning in status.warnings]
+    return "\n".join(lines)

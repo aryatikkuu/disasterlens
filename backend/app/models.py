@@ -40,6 +40,7 @@ class Gauge(BaseModel):
     lat: float
     lon: float
     steps: list[float] | None = None  # e.g. [alert, minor flood, major flood]; None if unpublished
+    district: str | None = None
 
     @staticmethod
     def id_for(name: str) -> str:

@@ -5,6 +5,14 @@ from dataclasses import dataclass
 
 LANGUAGES = {"en": "English", "si": "Sinhala", "ta": "Tamil"}
 
+# National emergency numbers, shown on every page and given by the AI in any emergency.
+HOTLINES = {
+    "117": "Disaster Management Centre",
+    "119": "Police emergency",
+    "1990": "Suwa Seriya ambulance",
+    "110": "Fire and rescue",
+}
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -12,6 +20,7 @@ class Settings:
     sqlite_path: str
     gemini_model: str
     ai_enabled: bool  # False when no Gemini key is set: the data still works
+    maps_key: str  # Google Maps key for nearest help; empty uses OpenStreetMap
     officer_key: str  # empty means officer and job routes are open (local use only)
     web_dir: str  # the built web app, served at /
     cors_origins: list[str]
@@ -28,6 +37,7 @@ def load_settings() -> Settings:
             env.get(name)
             for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI")
         ),
+        maps_key=env.get("GOOGLE_MAPS_API_KEY", ""),
         officer_key=env.get("OFFICER_KEY", ""),
         web_dir=env.get("WEB_DIR", "../web/out"),
         cors_origins=env.get("CORS_ORIGINS", "http://localhost:3000").split(","),
