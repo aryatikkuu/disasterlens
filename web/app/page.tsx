@@ -9,19 +9,19 @@ import PlacePanel from "../components/citizen/PlacePanel";
 import PlaceSearch from "../components/citizen/PlaceSearch";
 import ReportForm from "../components/citizen/ReportForm";
 import RumourCheck from "../components/citizen/RumourCheck";
+import RaisedRivers from "../components/RaisedRivers";
 import type { MapMarker } from "../components/RiverMap";
 import TimeSlider from "../components/TimeSlider";
-import { Badge, Hotlines, Legend, Status, Tabs } from "../components/ui";
+import { Hotlines, Legend, Status, Tabs } from "../components/ui";
 import { api } from "../lib/api";
-import { formatTrend } from "../lib/format";
 import { useAction, useLoad } from "../lib/hooks";
+import { LANGUAGES } from "../lib/language";
 import { gaugeMarkers, useRivers } from "../lib/rivers";
-import type { GaugeStatus, HelpPlace, Language, Point } from "../lib/types";
+import type { HelpPlace, Language, Point } from "../lib/types";
 
 const RiverMap = dynamic(() => import("../components/RiverMap"), { ssr: false });
 
 const TABS = { status: "My area", ask: "Ask", rumour: "Is it true?", report: "Report", plan: "Family plan" };
-const LANGUAGES: Record<Language, string> = { en: "English", si: "සිංහල", ta: "தமிழ்" };
 const HELP_COLOUR = "#1565c0";
 
 export default function CitizenPage() {
@@ -69,7 +69,10 @@ export default function CitizenPage() {
         <aside className="panel">
           <Status busy={false} error={rivers.error} />
           {!point ? (
-            <Overview rivers={rivers.gauges} />
+            <div className="stack">
+              <p>Tap your area on the map, search for it, or use your location.</p>
+              <RaisedRivers gauges={rivers.gauges} />
+            </div>
           ) : (
             <>
               <Tabs tabs={TABS} active={tab} onChange={setTab} />
@@ -91,25 +94,6 @@ export default function CitizenPage() {
       </main>
 
       <Hotlines hotlines={info?.hotlines} />
-    </div>
-  );
-}
-
-/** Before a place is picked: how to start, and which rivers are above normal now. */
-function Overview({ rivers }: { rivers: GaugeStatus[] }) {
-  const raised = rivers.filter((status) => status.severity.rank > 0).sort((a, b) => b.severity.rank - a.severity.rank);
-  return (
-    <div className="stack">
-      <p>Tap your area on the map, search for it, or use your location.</p>
-      <h3>Rivers above normal now</h3>
-      {raised.length === 0 && <p className="muted">None. All river gauges are at normal level.</p>}
-      <ul>
-        {raised.map((status) => (
-          <li key={status.gauge.id}>
-            <Badge severity={status.severity} /> {status.gauge.name}, {status.gauge.basin} ({formatTrend(status.rise_per_hour)})
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
