@@ -1,5 +1,7 @@
 // The records the API sends, mirroring backend/app/models.py.
 
+import type { Geometry } from "geojson";
+
 export type Language = "en" | "si" | "ta";
 export type Point = { lat: number; lon: number };
 
@@ -35,6 +37,9 @@ export type GaugeHistory = { gauge_id: string; points: HistoryPoint[] };
 export type Place = Point & { name: string; district: string | null };
 export type HelpPlace = Point & { kind: string; name: string; distance_km: number; phone: string | null };
 export type Rain = { next_24h_mm: number; next_72h_mm: number; severity: Severity };
+
+/** Land a past flood reached, from an official flood map. Not a forecast. */
+export type FloodArea = { basin: string; name: string; geometry: Geometry };
 
 export type WarningText = {
   level: string;

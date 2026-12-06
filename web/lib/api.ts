@@ -1,7 +1,7 @@
 // Every call the web app makes to the backend, in one place.
 
 import type {
-  AuditEntry, DmcReport, FamilyPlan, GaugeHistory, GaugeStatus, HelpPlace, Household, Info, Language,
+  AuditEntry, DmcReport, FamilyPlan, FloodArea, GaugeHistory, GaugeStatus, HelpPlace, Household, Info, Language,
   Place, PlaceStatus, Point, PublicWarning, Report, RumourVerdict, WarningText,
 } from "./types";
 
@@ -45,6 +45,7 @@ export const api = {
   info: () => request<Info>("/api/info"),
   gauges: () => request<GaugeStatus[]>("/api/gauges"),
   history: () => request<GaugeHistory[]>("/api/gauges/history?days=30"),
+  floodAreas: () => request<FloodArea[]>("/api/flood-areas"),
   place: ({ lat, lon }: Point) => request<PlaceStatus>(`/api/place?lat=${lat}&lon=${lon}`),
   help: ({ lat, lon }: Point) => request<HelpPlace[]>(`/api/help?lat=${lat}&lon=${lon}`),
   search: (q: string) => request<Place[]>(`/api/search?q=${encodeURIComponent(q)}`),

@@ -8,7 +8,7 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 
 | Screen | What it does |
 |---|---|
-| `/` citizens | A map of 40 river gauges with a 30-day slider. Tap or search a place to see its level, reasons, official warnings, a 30-day river chart, rain forecast and nearest help. You can also ask (text or voice), check a rumour, report (photo or SOS) or make a family plan |
+| `/` citizens | A map of 40 river gauges with a 30-day slider. When a river is above normal, the land its past floods reached is shaded in the river's warning colour. Tap or search a place to see its level, reasons (including whether past floods reached it), official warnings, a 30-day river chart, rain forecast and nearest help. You can also ask (text or voice), check a rumour, report (photo or SOS) or make a family plan |
 | `/officer/` officers | The current situation. Draft warnings from live gauges or a DMC PDF, check them with English read-backs, edit, then approve. Also shows citizen reports and SOS calls, and the AI log |
 
 ## Run locally
@@ -51,6 +51,7 @@ gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --
 | Source | Gives |
 |---|---|
 | Irrigation Department gauge service (ArcGIS) | Live levels and each gauge's alert, minor and major flood levels |
+| Irrigation Department flood maps (ArcGIS) | The land 17 past floods reached on 15 rivers |
 | github.com/nuuuwan/lk_irrigation | The last 28 days of the same gauges |
 | dmc.gov.lk | Official reports (PDF) for drafting |
 | Open-Meteo | Rain forecast |
@@ -66,6 +67,7 @@ These are prototype choices, not official rules:
 | Approved warnings show for 24 hours | `backend/app/services/records.py` |
 | A lone odd reading is smoothed out; the newest reading is kept as measured | `backend/app/services/rivers.py` |
 | A place's level is the worse of its nearest gauge (any distance) and its rain | `backend/app/services/places.py` |
+| A river's past flood areas are shaded when any gauge on it is above normal. They show where water reached before, not a forecast, and are simplified to about 50 m | `web/lib/rivers.ts`, `backend/app/sources/flood_maps.py` |
 | Gauge levels are shown as published, without units (some gauges use feet) | — |
 
 ## Adding a hazard

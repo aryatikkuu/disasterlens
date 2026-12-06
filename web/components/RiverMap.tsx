@@ -1,11 +1,12 @@
 "use client";
-// The map of Sri Lanka. It only draws the markers it is given, so each screen decides what to show.
+// The map of Sri Lanka. It only draws the markers and areas it is given, so each screen decides what to show.
 
 import "leaflet/dist/leaflet.css";
 import { createLeafletContext, LeafletContext, type LeafletContextInterface } from "@react-leaflet/core";
+import type { Geometry } from "geojson";
 import { Map as LeafletMap } from "leaflet";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { CircleMarker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { CircleMarker, GeoJSON, Pane, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { Point } from "../lib/types";
 
 export type MapMarker = Point & {
@@ -16,22 +17,37 @@ export type MapMarker = Point & {
   onClick?: () => void;
 };
 
+export type MapArea = {
+  id: string;
+  geometry: Geometry;
+  colour: string;
+  label: string;
+};
+
 const SRI_LANKA_CENTRE: [number, number] = [7.87, 80.77];
 const PICKED_COLOUR = "#1565c0";
 
 type Props = {
   markers: MapMarker[];
+  areas?: MapArea[];
   picked?: Point | null;
   onPick?: (point: Point) => void;
 };
 
-export default function RiverMap({ markers, picked, onPick }: Props) {
+export default function RiverMap({ markers, areas = [], picked, onPick }: Props) {
   return (
     <MapView>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
+      <Pane name="areas" style={{ zIndex: 350 }}>{/* under the markers, which Leaflet draws at 400 */}
+        {areas.map((area) => (
+          <GeoJSON key={area.id} data={area.geometry} style={{ color: area.colour, weight: 1, fillOpacity: 0.3 }}>
+            <Tooltip sticky>{area.label}</Tooltip>
+          </GeoJSON>
+        ))}
+      </Pane>
       {markers.map((marker) => (
         <CircleMarker
           key={marker.id}
