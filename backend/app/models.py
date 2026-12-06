@@ -101,6 +101,14 @@ class Rain(BaseModel):
     severity: Severity
 
 
+class FloodArea(BaseModel):
+    """Land that was under water in a past flood, from an official flood map. Not a forecast."""
+
+    basin: str  # spelled as the gauge service spells it, so it matches gauges on the same river
+    name: str  # e.g. "Kelani Ganga flood 2016 (major)"
+    geometry: dict  # a GeoJSON Polygon or MultiPolygon
+
+
 # --- warnings, reports and the AI log -------------------------------------------
 
 

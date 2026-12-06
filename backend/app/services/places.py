@@ -6,7 +6,8 @@ from typing import TypeVar
 import httpx
 
 from ..hazards import UNKNOWN, HazardProfile
-from ..models import GaugeStatus, HelpPlace, Place, PlaceStatus, Rain
+from ..models import FloodArea, GaugeStatus, HelpPlace, Place, PlaceStatus, Rain
+from ..sources.flood_maps import FloodMaps
 from ..sources.geocode import Nominatim
 from ..sources.help import HelpFinder
 from ..sources.weather import OpenMeteo
@@ -19,7 +20,8 @@ Result = TypeVar("Result")
 
 
 class PlaceService:
-    """Joins the river, the rain forecast and approved warnings for one point, plus nearby help.
+    """Joins the river, the rain forecast, past floods and approved warnings for one point,
+    plus nearby help.
 
     The warning level and every reason come from rules on real data, never from the AI.
     """
@@ -30,6 +32,7 @@ class PlaceService:
         weather: OpenMeteo,
         geocoder: Nominatim,
         help_finder: HelpFinder,
+        flood_maps: FloodMaps,
         warnings: WarningDesk,
         hazard: HazardProfile,
     ):
@@ -37,6 +40,7 @@ class PlaceService:
         self._weather = weather
         self._geocoder = geocoder
         self._help_finder = help_finder
+        self._flood_maps = flood_maps
         self._warnings = warnings
         self._hazard = hazard
 
@@ -48,13 +52,14 @@ class PlaceService:
         nearest = self._rivers.nearest(lat, lon)
         gauge, distance = nearest if nearest else (None, None)
         rain = _or_fallback(lambda: self.rain(lat, lon), None)
+        past_floods = _or_fallback(lambda: self._flood_maps.covering(lat, lon), [])
         severity = max(
             [s for s in (gauge and gauge.severity, rain and rain.severity) if s], key=lambda s: s.rank, default=UNKNOWN
         )
         return PlaceStatus(
             place=place,
             severity=severity,
-            reasons=_reasons(gauge, distance, rain),
+            reasons=_reasons(gauge, distance, rain, past_floods),
             advice=self._hazard.advice_for(severity),
             gauge=gauge,
             gauge_distance_km=distance,
@@ -73,7 +78,9 @@ class PlaceService:
         return Rain(next_24h_mm=next_24h, next_72h_mm=next_72h, severity=self._hazard.assess_rain(next_24h))
 
 
-def _reasons(gauge: GaugeStatus | None, distance: float | None, rain: Rain | None) -> list[str]:
+def _reasons(
+    gauge: GaugeStatus | None, distance: float | None, rain: Rain | None, past_floods: list[FloodArea]
+) -> list[str]:
     """Plain sentences explaining the warning level, built from the numbers."""
     reasons = []
     if gauge:
@@ -86,6 +93,11 @@ def _reasons(gauge: GaugeStatus | None, distance: float | None, rain: Rain | Non
     if rain:
         reasons.append(
             f"{rain.next_24h_mm} mm of rain is forecast in the next 24 hours ({rain.severity.label.lower()})."
+        )
+    if past_floods:
+        reasons.append(
+            "Official flood maps show water reached this place in the "
+            + ", ".join(area.name for area in past_floods) + "."
         )
     return reasons
 

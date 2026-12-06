@@ -10,7 +10,7 @@ from ..ai.citizen import FamilyPlan, Household, RumourVerdict
 from ..config import HOTLINES, Language
 from ..container import Container
 from ..hazards import UNKNOWN
-from ..models import GaugeHistory, GaugeStatus, HelpPlace, Place, PlaceStatus, Report, new_id, now
+from ..models import FloodArea, GaugeHistory, GaugeStatus, HelpPlace, Place, PlaceStatus, Report, new_id, now
 from .deps import Point, services
 
 router = APIRouter(prefix="/api")
@@ -65,6 +65,12 @@ def gauges(app: App) -> list[GaugeStatus]:
 def history(app: App, days: Annotated[int, Query(ge=1, le=30)] = 30) -> list[GaugeHistory]:
     """Every gauge every 3 hours, for the map's time slider and the place chart."""
     return app.rivers.history(days)
+
+
+@router.get("/flood-areas")
+def flood_areas(app: App) -> list[FloodArea]:
+    """Where past floods reached on each river, from official flood maps. Not a forecast."""
+    return app.flood_maps.all()
 
 
 @router.get("/place")
