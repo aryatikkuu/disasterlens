@@ -5,30 +5,37 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from app.hazards import FLOOD
-from app.models import Gauge, GaugeStatus
+from app.hazards import FLOOD, UNKNOWN
+from app.models import Gauge, GaugeStatus, now
 from app.services.places import PlaceService
 from app.sources.geocode import Geocoder
 
 
 def place_status(
     level: float | None = 1.0, rain_mm: float | None = 0.0, met_checked: bool = True,
-    km: float = 24.0, steps: tuple | None = (4, 5, 6),
+    km: float = 24.0, steps: tuple | None = (4, 5, 6), hours: int = 1, next_level: float | None = None,
 ):
     """Mahaoya's status with this river level, rain forecast and Met feed (None: that source is
-    down), when the nearest gauge is this far away and has these warning levels."""
+    down), when the nearest gauge is this far away, has these warning levels and reported this many
+    hours ago. `next_level` adds a second gauge that has just reported."""
 
     def forecast(lat, lon):
         if rain_mm is None:
             raise httpx.ConnectError("refused")
         return rain_mm, rain_mm
 
-    gauge = Gauge(id="g", name="G", basin="Maduru Oya", lat=7.4, lon=81.2, steps=steps)
-    nearest = level is not None and (
-        GaugeStatus(gauge=gauge, time=0, level=level, severity=FLOOD.assess(level, gauge.steps), rise_per_hour=0), km
-    )
+    def gauge(name: str, level: float, km: float, hours: int = 1) -> tuple[GaugeStatus, float]:
+        return GaugeStatus(
+            gauge=Gauge(id=name, name=name, basin="Maduru Oya", lat=7.4, lon=81.2, steps=steps),
+            time=now() - hours * 3600, level=level, severity=FLOOD.assess(level, steps) if hours <= 48 else UNKNOWN,
+            rise_per_hour=0, fresh=hours <= 6,
+        ), km
+
+    gauges = [] if level is None else [gauge("G", level, km, hours)]
+    if next_level is not None:
+        gauges.append(gauge("H", next_level, 30.0))
     return PlaceService(
-        rivers=SimpleNamespace(nearest=lambda lat, lon: nearest or None),
+        rivers=SimpleNamespace(near=lambda lat, lon: gauges),
         weather=SimpleNamespace(rain_mm=forecast),
         geocoder=Geocoder(),
         help_finder=None,
@@ -55,11 +62,14 @@ def test_no_danger_needs_the_river_and_the_rain_to_be_checked():
     ({"level": None, "rain_mm": None}, "We can't check the rain right now"),
     ({"km": 123.0}, "No river gauge near here"),
     ({"steps": None}, "We can't check the river here"),
+    ({"hours": 10}, "We can't check the river right now"),
+    ({"hours": 60}, "We can't check the river right now"),
+    ({"hours": 10, "next_level": 1.0}, "We can't check the river right now"),
 ])
 def test_missing_data_is_said_instead_of_no_danger(down, headline):
     status = place_status(**down)
     assert status.headline == headline
-    assert status.severity.key == "not_checked"
+    assert status.severity.key == "unknown"
 
 
 def test_everything_missing_is_listed():
@@ -71,10 +81,10 @@ def test_everything_missing_is_listed():
 def test_a_far_gauge_or_one_without_levels_is_explained_once():
     assert reasons(km=123.0)[:2] == [
         "There is no river gauge within 40 km.",
-        "The nearest river gauge, G on the Maduru Oya (123 km away), is at Normal level and not changing.",
+        "The river gauge G on the Maduru Oya (123 km away) is at Normal level and not changing.",
     ]
     assert reasons(steps=None) == [
-        "The nearest river gauge, G on the Maduru Oya (24 km away), has no warning levels set.",
+        "The river gauge G on the Maduru Oya (24 km away) has no warning levels set.",
         "No heavy rain is expected in the next day.",
     ]
 
@@ -83,6 +93,17 @@ def test_a_known_danger_is_shown_even_when_other_data_is_missing():
     assert place_status(level=4.5, km=60.0).headline == "Be ready"  # a far gauge can still warn, such as from upstream
     assert place_status(level=4.5, rain_mm=None).headline == "Be ready"
     assert reasons(level=4.5, rain_mm=None)[0] == "We can't get the rain forecast right now."
+
+
+def test_a_silent_gauge_still_warns_but_never_says_there_is_no_danger():
+    assert place_status(level=6.5, hours=10).headline == "Danger: move to safety"  # high when last heard from
+    assert place_status(level=6.5, hours=60).headline == "We can't check the river right now"  # too long ago to know
+    assert place_status(hours=10, next_level=4.5).headline == "Be ready"  # the next gauge is high
+    assert reasons(hours=10, next_level=1.0)[:2] == [
+        "The river gauge G on the Maduru Oya (24 km away) last reported 10 hours ago, at Normal level.",
+        "The river gauge H on the Maduru Oya (30 km away) is at Normal level and not changing.",
+    ]
+    assert reasons(hours=60)[0] == "The river gauge G on the Maduru Oya (24 km away) has not reported for 2 days."
 
 
 def test_heavy_rain_where_water_never_reached_is_be_ready_but_very_heavy_rain_is_danger():

@@ -4,18 +4,19 @@ from ..models import GaugeStatus, PlaceStatus
 
 
 def describe_gauges(statuses: list[GaugeStatus]) -> str:
-    """One line per gauge above normal, with the numbers exactly as measured."""
+    """One line per gauge above normal, with the numbers exactly as measured, and the silent gauges."""
     if not statuses:
         return "There are no river readings right now, so river levels are not known."
-    raised = [status for status in statuses if status.severity.rank > 0]
-    if not raised:
-        return "No river gauge in Sri Lanka is above its normal level."
-    return "\n".join(
+    lines = [
         f"- {s.gauge.name} gauge on the {s.gauge.basin} ({s.gauge.district} District): "
-        f"{s.severity.label}. Level {s.level}, "
+        f"{s.severity.label}{'' if s.fresh else ' when it last reported, over 6 hours ago'}. Level {s.level}, "
         f"warning steps (alert, minor flood, major flood) {s.gauge.steps}, change per hour {s.rise_per_hour}."
-        for s in raised
-    )
+        for s in statuses if s.severity.rank > 0
+    ] or ["No river gauge that is reporting is above its normal level."]
+    silent = [s.gauge.name for s in statuses if not s.fresh]
+    if silent:
+        lines.append(f"Silent for over 6 hours, so the river there is not known now: {', '.join(silent)}.")
+    return "\n".join(lines)
 
 
 def describe_place(status: PlaceStatus) -> str:

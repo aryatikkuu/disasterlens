@@ -63,5 +63,5 @@ def test_the_met_level_sets_the_rain_level_instead_of_the_forecast(met):
     [warning] = met.current()
     assert FLOOD.sets_rain(warning)
     assert FLOOD.assess_met([warning]).label == "Heavy rain"
-    [reason] = _reasons(None, [warning], None, [], 0)
+    [reason] = _reasons([], [warning], None, [], 0)
     assert str(reason) == "Department of Meteorology warning here: Amber Warning (Be Prepared), Heavy Rain."

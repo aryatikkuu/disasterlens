@@ -86,6 +86,7 @@ class GaugeStatus(BaseModel):
     level: float
     severity: Severity
     rise_per_hour: float | None  # negative when falling; None without enough readings
+    fresh: bool  # read lately enough to show there is no danger now
 
 
 class GaugeHistory(BaseModel):

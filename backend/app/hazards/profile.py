@@ -9,9 +9,8 @@ from dataclasses import dataclass
 from ..models import MetWarning, Severity
 
 GREY = "#9e9e9e"
-UNKNOWN = Severity(rank=-1, key="unknown", label="No warning levels", colour=GREY)  # a gauge's
-NOT_CHECKED = Severity(rank=-1, key="not_checked", label="Not known", colour=GREY)  # a place's, with data missing
-NOT_CHECKED_ADVICE = ("Listen for DMC news.", "Call 117 to ask.")
+UNKNOWN = Severity(rank=-1, key="unknown", label="Not known", colour=GREY)  # data is missing
+UNKNOWN_ADVICE = ("Listen for DMC news.", "Call 117 to ask.")
 
 
 @dataclass(frozen=True)
@@ -60,7 +59,7 @@ class HazardProfile:
         return self.headlines[severity.rank]
 
     def advice_for(self, severity: Severity) -> list[str]:
-        return list(NOT_CHECKED_ADVICE if severity.rank < 0 else self.advice[severity.rank])
+        return list(UNKNOWN_ADVICE if severity.rank < 0 else self.advice[severity.rank])
 
 
 def _steps_crossed(value: float, steps: Sequence[float]) -> int:

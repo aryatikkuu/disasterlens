@@ -8,6 +8,8 @@ import { useLoad } from "./hooks";
 import type { Words } from "./language";
 import type { GaugeHistory, GaugeStatus, HistoryPoint, Info, Severity, Text } from "./types";
 
+const KNOWN = 48 * 3600; // after this long without a reading, a river's level is not known
+
 /** Load the gauges and their 30-day history, plus every time step the slider can show. */
 export function useRivers() {
   const gauges = useLoad(api.gauges);
@@ -25,12 +27,13 @@ export function useRivers() {
   };
 }
 
-/** The gauge's last reading at or before `time`. */
+/** The gauge's last reading at or before `time`, with rank -1 if it is too old to count. */
 function pointAt(history: GaugeHistory | undefined, time: number): HistoryPoint | undefined {
-  return history?.points.findLast(([pointTime]) => pointTime <= time);
+  const point = history?.points.findLast(([pointTime]) => pointTime <= time);
+  return point && time - point[0] > KNOWN ? [point[0], point[1], -1] : point;
 }
 
-/** The warning level for a rank sent by the API (-1 means no published levels). */
+/** The warning level for a rank (-1 means not known). */
 function severityOf(info: Info | null, rank: number): Severity | undefined {
   return rank < 0 ? info?.hazard.unknown : info?.hazard.levels[rank];
 }
@@ -76,6 +79,6 @@ export function riverLegend(info: Info, t: Words["t"]): LegendItem[] {
   const { levels, headlines, unknown } = info.hazard;
   return [
     ...levels.map((level) => ({ label: `${t(level.label)} · ${t(headlines[level.rank])}`, colour: level.colour })),
-    { label: t("River with no warning levels"), colour: unknown.colour },
+    { label: t("River level not known"), colour: unknown.colour },
   ];
 }

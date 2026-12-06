@@ -43,6 +43,7 @@ export type GaugeStatus = {
   level: number;
   severity: Severity;
   rise_per_hour: number | null;
+  fresh: boolean; // read lately enough to show there is no danger now
 };
 
 export type HistoryPoint = [time: number, level: number, rank: number];

@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 from app.config import HOTLINES
-from app.hazards import FLOOD, NOT_CHECKED, UNKNOWN
+from app.hazards import FLOOD, UNKNOWN
 from app.services import places
 from app.sources.flood_maps import LAYERS
 from app.sources.flood_model import DEPTHS
@@ -35,9 +35,9 @@ def gaps(text: str) -> set[str]:
 SERVER_TEXTS = [
     *place_texts(),
     *(places._trend(rise) for rise in (-1, 0, 1)),
-    *(level.label for level in (*FLOOD.levels, *FLOOD.rain_levels, UNKNOWN, NOT_CHECKED)),
+    *(level.label for level in (*FLOOD.levels, *FLOOD.rain_levels, UNKNOWN)),
     *FLOOD.headlines,
-    *(step for rank in range(-1, 4) for step in FLOOD.advice_for(NOT_CHECKED.model_copy(update={"rank": rank}))),
+    *(step for rank in range(-1, 4) for step in FLOOD.advice_for(UNKNOWN.model_copy(update={"rank": rank}))),
     *FLOOD.met_events, *HOTLINES.values(), *DEPTHS.values(), *KINDS.values(),
     *LAYERS.values(), *(name for name, _ in _districts()),
 ]

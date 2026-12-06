@@ -10,6 +10,7 @@ import { Badge } from "./ui";
 export default function RaisedRivers({ gauges, loaded }: { gauges: GaugeStatus[]; loaded: boolean }) {
   const { t, time } = useWords();
   const raised = gauges.filter((status) => status.severity.rank > 0).sort((a, b) => b.severity.rank - a.severity.rank);
+  const silent = gauges.filter((status) => !status.fresh).map((status) => t(status.gauge.name as Text));
   const latest = Math.max(0, ...gauges.map((status) => status.time));
   return (
     <section>
@@ -19,7 +20,7 @@ export default function RaisedRivers({ gauges, loaded }: { gauges: GaugeStatus[]
       )}
       {gauges.length > 0 && raised.length === 0 && (
         <p className="muted">
-          {t("None. All rivers were at a normal level at the latest readings ({time}).", { time: time(latest) })}
+          {t("None of the rivers we can check were high at the latest readings ({time}).", { time: time(latest) })}
         </p>
       )}
       <ul>
@@ -32,6 +33,9 @@ export default function RaisedRivers({ gauges, loaded }: { gauges: GaugeStatus[]
           </li>
         ))}
       </ul>
+      {silent.length > 0 && (
+        <p className="muted">{t("No readings in the last 6 hours from: {names}.", { names: silent.join(", ") })}</p>
+      )}
     </section>
   );
 }

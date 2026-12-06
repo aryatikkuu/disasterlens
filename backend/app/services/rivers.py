@@ -2,13 +2,19 @@
 
 from ..cache import cached
 from ..geo import km_between
-from ..hazards import HazardProfile
+from ..hazards import UNKNOWN, HazardProfile
 from ..models import Gauge, GaugeHistory, GaugeStatus, now
 from ..store import Collection
 from .readings import ReadingLog
 
 HOUR = 3600
 TREND_WINDOW = 3 * HOUR  # the rise per hour is measured over the last 3 hours
+NEAR_KM = 40  # a normal level at a gauge further away than this does not make a place safe
+
+# Gauges report hourly, but can go silent in a flood (15 of 39 did in Cyclone Ditwah). By a reading's age:
+FRESH = 6 * HOUR  # up to here it shows the river now; after it, only a high level still counts
+KNOWN = 48 * HOUR  # after this the river's level is not known
+LISTED = 7 * 24 * HOUR  # after this the gauge is left out
 
 
 class RiverService:
@@ -21,20 +27,22 @@ class RiverService:
 
     @cached(seconds=5 * 60)
     def current(self) -> list[GaugeStatus]:
-        """The latest reading of every gauge that reported in the last two days."""
-        series = self._log.series(since=now() - 48 * HOUR)
+        """The latest reading of every gauge that reported in the last week, and whether it still counts."""
+        series = self._log.series(since=now() - LISTED)
         statuses = []
         for gauge in self._gauges.find():
             points = _without_spikes(series.get(gauge.id, []))
             if not points:
                 continue
             time, level = points[-1]
+            age = now() - time
             statuses.append(GaugeStatus(
                 gauge=gauge,
                 time=time,
                 level=level,
-                severity=self._hazard.assess(level, gauge.steps),
+                severity=self._hazard.assess(level, gauge.steps) if age <= KNOWN else UNKNOWN,
                 rise_per_hour=_rise_per_hour(points),
+                fresh=age <= FRESH,
             ))
         return statuses
 
@@ -58,10 +66,16 @@ class RiverService:
             ]))
         return histories
 
-    def nearest(self, lat: float, lon: float) -> tuple[GaugeStatus, float] | None:
-        """The closest reporting gauge to a point, and how far away it is in km."""
+    def near(self, lat: float, lon: float) -> list[tuple[GaugeStatus, float]]:
+        """The closest gauge to a point and how far away it is in km. If that gauge has gone silent,
+        the next ones nearby too, up to the first that still reports."""
         options = [(status, km_between(lat, lon, status.gauge.lat, status.gauge.lon)) for status in self.current()]
-        return min(options, key=lambda option: option[1], default=None)
+        found: list[tuple[GaugeStatus, float]] = []
+        for status, km in sorted(options, key=lambda option: option[1]):
+            if found and (found[-1][0].fresh or km > NEAR_KM):
+                break
+            found.append((status, km))
+        return found
 
 
 def _without_spikes(points: list[tuple[int, float]]) -> list[tuple[int, float]]:

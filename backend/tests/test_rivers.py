@@ -51,14 +51,36 @@ def test_a_lone_faulty_reading_is_not_a_flood(rivers):
     assert max(level for _, level, _ in history.points) == 5.5
 
 
-def test_nearest_gauge(rivers):
-    service, _, _ = rivers
-    status, distance = service.nearest(6.9, 80.0)
-    assert status.gauge.id == "g" and distance == 0
-
-
 def test_a_place_names_its_nearest_gauge_and_how_far_it_is(rivers):
     service, _, _ = rivers
-    nearest = service.nearest(6.9, 80.2)  # about 22 km east of the gauge
-    [reason] = _reasons(nearest, [], None, [], 0)
-    assert str(reason) == "The nearest river gauge, G on the Kelani Ganga (22 km away), is at Alert level and rising."
+    near = service.near(6.9, 80.2)  # about 22 km east of the gauge
+    [reason] = _reasons(near, [], None, [], 0)
+    assert str(reason) == "The river gauge G on the Kelani Ganga (22 km away) is at Alert level and rising."
+
+
+@pytest.fixture
+def silent_rivers(tmp_path):
+    """Gauges named after the hours since they last reported, always at a normal level, each 11 km
+    further east. The last one is too far away to count as near."""
+    store = SqliteStore(str(tmp_path / "test.db"))
+    gauges = Collection(store, "gauges", Gauge)
+    log = ReadingLog(Collection(store, "readings", ReadingDay))
+    for km, hours in {0: 10, 11: 60, 22: 1, 33: 2, 110: 200}.items():
+        gauges.put(Gauge(id=f"{hours}h", name=f"{hours}h", basin="R", lat=7, lon=80 + km / 110.5, steps=[5, 6, 7]))
+        log.add([Reading(gauge_id=f"{hours}h", time=now() - hours * HOUR, level=1)])
+    return RiverService(gauges, log, FLOOD)
+
+
+def test_an_old_reading_is_not_taken_as_the_river_now(silent_rivers):
+    found = {s.gauge.id: (s.severity.key, s.fresh) for s in silent_rivers.current()}
+    assert found == {
+        "1h": ("normal", True), "2h": ("normal", True), "10h": ("normal", False), "60h": ("unknown", False),
+    }
+
+
+def test_a_silent_gauge_is_never_swapped_for_one_further_away(silent_rivers):
+    def names(lon: float) -> list[str]:
+        return [status.gauge.id for status, _ in silent_rivers.near(7, lon)]
+
+    assert names(80.0) == ["10h", "60h", "1h"]  # up to the first that still reports
+    assert names(80.3) == ["2h"]
