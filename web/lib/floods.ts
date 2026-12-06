@@ -11,6 +11,7 @@ import type { FloodArea, Info, ModelledFlood, Point } from "./types";
 
 export const PAST_FLOOD = { label: "Flooded before", colour: "#5c6bc0" };
 export const MODELLED_FLOOD = { label: "Worst case (estimate)", colour: "#26c6da" };
+const CREDIT = "Past flood maps: Irrigation Department, Sri Lanka";
 
 type Picked = { point: Point; basin?: string } | null;
 
@@ -45,6 +46,7 @@ function officialAreas(
       geometry: area.geometry,
       colour: shading.colour,
       label: `Flooded in ${area.year} (${area.basin})`,
+      credit: CREDIT,
     }];
   });
 }

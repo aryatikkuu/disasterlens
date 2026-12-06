@@ -22,6 +22,8 @@ export type MapArea = {
   geometry: Geometry;
   colour: string;
   label: string;
+  credit: string; // who the area comes from, shown in the map's corner
+  outline?: boolean; // a dashed outline under everything else, e.g. a large warning area
 };
 
 /** A see-through picture laid over the map, e.g. a flood model. */
@@ -33,7 +35,6 @@ export type MapImage = {
 
 const SRI_LANKA_CENTRE: [number, number] = [7.87, 80.77];
 const PICKED_COLOUR = "#1565c0";
-const FLOOD_MAP_CREDIT = "Past flood maps: Irrigation Department, Sri Lanka";
 const FLOOD_MODEL_CREDIT =
   'Flood model: <a href="https://global-flood.emergency.copernicus.eu/">EU Copernicus GloFAS</a> (ODbL)';
 
@@ -53,12 +54,21 @@ export default function RiverMap({ markers, areas = [], images = [], picked, onP
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <Pane name="areas" style={{ zIndex: 350 }}>{/* under the markers, which Leaflet draws at 400 */}
-        {areas.map((area) => (
+        {areas.filter((area) => area.outline).map((area) => (
+          <GeoJSON
+            key={area.id}
+            data={area.geometry}
+            style={{ color: area.colour, weight: 3, dashArray: "8 6", fillOpacity: 0.04 }}
+            interactive={false} // large, so it would hide the tooltips of what lies inside it
+            attribution={area.credit}
+          />
+        ))}
+        {areas.filter((area) => !area.outline).map((area) => (
           <GeoJSON
             key={area.id}
             data={area.geometry}
             style={{ color: area.colour, weight: 1, fillOpacity: 0.3 }}
-            attribution={FLOOD_MAP_CREDIT}
+            attribution={area.credit}
           >
             <Tooltip sticky>{area.label}</Tooltip>
           </GeoJSON>

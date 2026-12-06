@@ -54,6 +54,23 @@ export type WarningText = {
   ta_back: string;
 };
 
+/** A weather warning from the Department of Meteorology, in its own words in three languages. */
+export type MetWarning = {
+  id: string;
+  event: string; // e.g. "Heavy Rain"
+  level: "yellow" | "amber" | "red";
+  rank: number;
+  label: string; // e.g. "Amber Warning (Be Prepared)"
+  colour: string;
+  headline: Record<Language, string>;
+  description: Record<Language, string>;
+  starts: number;
+  until: number;
+  districts: string[];
+  divisions: string[];
+  geometry: Geometry | null;
+};
+
 export type PublicWarning = {
   id: string;
   status: "draft" | "published";
@@ -73,7 +90,8 @@ export type PlaceStatus = {
   gauge: GaugeStatus | null;
   gauge_distance_km: number | null;
   rain: Rain | null;
-  warnings: PublicWarning[];
+  warnings: PublicWarning[]; // approved by a DMC officer in this app
+  met_warnings: MetWarning[]; // from the Department of Meteorology
 };
 
 export type PhotoCheck = {

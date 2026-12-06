@@ -5,6 +5,7 @@
 import { formatTime, formatTrend } from "../../lib/format";
 import type { GaugeHistory, HelpPlace, Info, Language, PlaceStatus } from "../../lib/types";
 import GaugeChart from "../GaugeChart";
+import MetWarningList from "../MetWarningList";
 import { Badge } from "../ui";
 
 type Props = {
@@ -41,11 +42,12 @@ export default function PlacePanel({ status, help, history, info, language, slid
         <ul>{status.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
       </section>
 
-      {status.warnings.length === 0 ? (
+      {status.warnings.length + status.met_warnings.length === 0 ? (
         <p className="muted">No official warning here right now.</p>
       ) : (
         <section>
           <h3>Official warning</h3>
+          <MetWarningList warnings={status.met_warnings} language={language} />
           {status.warnings.map((warning) => (
             <blockquote key={warning.id}>
               <p>{warning.text[language] || warning.text.en}</p>

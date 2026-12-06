@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import AuditList from "../../components/officer/AuditList";
 import DraftDesk from "../../components/officer/DraftDesk";
 import ReportList from "../../components/officer/ReportList";
+import MetWarningList from "../../components/MetWarningList";
 import RaisedRivers from "../../components/RaisedRivers";
 import type { MapMarker } from "../../components/RiverMap";
 import TimeSlider from "../../components/TimeSlider";
@@ -14,6 +15,7 @@ import { api, setOfficerKey } from "../../lib/api";
 import { formatTime } from "../../lib/format";
 import { useLoad } from "../../lib/hooks";
 import { MODELLED_FLOOD, PAST_FLOOD, useFloods } from "../../lib/floods";
+import { metAreas, metLegend } from "../../lib/met";
 import { gaugeMarkers, useRivers } from "../../lib/rivers";
 import type { Report } from "../../lib/types";
 
@@ -69,6 +71,7 @@ function Console() {
   const info = useLoad(api.info).result;
   const rivers = useRivers();
   const reports = useLoad(api.officer.reports);
+  const met = useLoad(api.metWarnings).result ?? [];
   const [chosen, setChosen] = useState<number | null>(null);
   const [tab, setTab] = useState<keyof typeof TABS>("situation");
 
@@ -80,16 +83,17 @@ function Console() {
     ...reportMarkers(reports.result ?? [], () => setTab("reports")),
   ];
   const floods = useFloods(rivers, info, time);
+  const metNow = chosen === null ? met : []; // only warnings in force now are known
 
   return (
     <>
       <main className="layout">
         <section className="map-area">
-          <RiverMap markers={markers} areas={floods.areas} images={floods.images} />
+          <RiverMap markers={markers} areas={[...metAreas(metNow), ...floods.areas]} images={floods.images} />
           <TimeSlider times={rivers.times} index={index} onChange={(i) => setChosen(i === last ? null : i)} />
           {info && (
             <Legend items={[
-              ...info.hazard.levels, info.hazard.unknown, PAST_FLOOD, MODELLED_FLOOD,
+              ...info.hazard.levels, info.hazard.unknown, PAST_FLOOD, MODELLED_FLOOD, ...metLegend(metNow),
               { label: "Citizen report", colour: REPORT_COLOUR }, { label: "SOS", colour: SOS_COLOUR },
             ]} />
           )}
@@ -100,6 +104,9 @@ function Console() {
           {tab === "situation" && (
             <div className="stack">
               <RaisedRivers gauges={rivers.gauges} />
+              <h3>Weather warnings now</h3>
+              {met.length === 0 && <p className="muted">The Department of Meteorology has no warnings out.</p>}
+              <MetWarningList warnings={met} language="en" showAreas />
               <p className="muted">
                 Last 48 hours: {(reports.result ?? []).filter((report) => report.sos).length} SOS calls,{" "}
                 {reports.result?.length ?? 0} citizen reports in all.
