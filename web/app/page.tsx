@@ -13,19 +13,20 @@ import MetWarningList from "../components/MetWarningList";
 import RaisedRivers from "../components/RaisedRivers";
 import type { MapMarker } from "../components/RiverMap";
 import TimeSlider from "../components/TimeSlider";
-import { Hotlines, Legend, Status, Tabs } from "../components/ui";
+import { Hotlines, Legend, type LegendItem, Status, Tabs } from "../components/ui";
 import { api } from "../lib/api";
 import { useAction, useLoad } from "../lib/hooks";
 import { LANGUAGES } from "../lib/language";
-import { MODELLED_FLOOD, PAST_FLOOD, useFloods } from "../lib/floods";
-import { metAreas, metLegend, useMetWarnings } from "../lib/met";
-import { gaugeMarkers, useRivers } from "../lib/rivers";
+import { useFloods } from "../lib/floods";
+import { metOnMap, useMetWarnings } from "../lib/met";
+import { gaugeMarkers, riverLegend, useRivers } from "../lib/rivers";
 import type { HelpPlace, Language, Point } from "../lib/types";
 
 const RiverMap = dynamic(() => import("../components/RiverMap"), { ssr: false });
 
 const TABS = { status: "My area", ask: "Ask", rumour: "Is it true?", report: "Report", plan: "Family plan" };
-const HELP_COLOUR = "#1565c0";
+const HELP_ICONS: Record<string, string> = { Hospital: "🏥", Police: "👮", "Fire station": "🚒" };
+const OTHER_HELP = "➕";
 
 export default function CitizenPage() {
   const info = useLoad(api.info).result;
@@ -41,8 +42,9 @@ export default function CitizenPage() {
   const index = chosen ?? last;
   const time = rivers.times[index] ?? 0;
   const markers = [...gaugeMarkers(rivers.gauges, rivers.history, info, time), ...helpMarkers(help.result)];
-  const floods = useFloods(rivers, info, time, point && { point, basin: place.result?.gauge?.gauge.basin });
+  const floods = useFloods(rivers, time, point && { point, basin: place.result?.gauge?.gauge.basin });
   const met = useMetWarnings(chosen === null ? null : time);
+  const metMap = metOnMap(met.shown, info);
 
   const pick = (picked: Point) => {
     setPoint(picked);
@@ -64,13 +66,10 @@ export default function CitizenPage() {
 
       <main className="layout">
         <section className="map-area">
-          <RiverMap markers={markers} areas={[...metAreas(met.shown), ...floods.areas]} images={floods.images} picked={point} onPick={pick} />
+          <RiverMap markers={markers} areas={[...metMap.areas, ...floods.areas]} images={floods.images} picked={point} onPick={pick} />
           <TimeSlider times={rivers.times} index={index} onChange={(i) => setChosen(i === last ? null : i)} />
           {info && (
-            <Legend items={[
-              ...info.hazard.levels, info.hazard.unknown, PAST_FLOOD, MODELLED_FLOOD, ...metLegend(met.shown),
-              { label: "Nearby help", colour: HELP_COLOUR },
-            ]} />
+            <Legend items={[...riverLegend(info), ...floods.legend, ...metMap.legend, ...helpLegend(help.result)]} />
           )}
         </section>
 
@@ -112,14 +111,20 @@ export default function CitizenPage() {
   );
 }
 
-/** Hospitals, police and fire stations near the picked place. */
+/** Hospitals, police and fire stations near the picked place, each as its own icon. */
 function helpMarkers(places: HelpPlace[] | null): MapMarker[] {
   return (places ?? []).map((help) => ({
     id: `help-${help.name}-${help.lat}`,
     lat: help.lat,
     lon: help.lon,
-    colour: HELP_COLOUR,
-    size: 6,
+    colour: "",
+    icon: HELP_ICONS[help.kind] ?? OTHER_HELP,
     label: `${help.kind}: ${help.name} (${help.distance_km} km)`,
   }));
+}
+
+/** One legend entry for each kind of help on the map. */
+function helpLegend(places: HelpPlace[] | null): LegendItem[] {
+  const kinds = [...new Set((places ?? []).map((help) => help.kind))];
+  return kinds.map((kind) => ({ label: kind, icon: HELP_ICONS[kind] ?? OTHER_HELP }));
 }

@@ -3,9 +3,10 @@
 
 import { useEffect } from "react";
 import type { MapArea } from "../components/RiverMap";
+import type { LegendItem } from "../components/ui";
 import { api } from "./api";
 import { useAction, useLoad } from "./hooks";
-import type { MetWarning } from "./types";
+import type { Info, MetWarning } from "./types";
 
 const CREDIT = 'Weather warnings: <a href="https://was.meteo.gov.lk">Department of Meteorology, Sri Lanka</a>';
 
@@ -23,22 +24,19 @@ export function useMetWarnings(time: number | null) {
   return { now, shown };
 }
 
-/** Each warning's area as a dashed outline in its colour. */
-export function metAreas(warnings: MetWarning[]): MapArea[] {
-  return warnings.flatMap((warning) => warning.geometry ? [{
+/** The map's warning areas and legend entries. Only warnings that matter for the hazard (heavy
+ *  rain for floods) are drawn, as a pale wash in their colour; the panel lists every warning. */
+export function metOnMap(warnings: MetWarning[], info: Info | null) {
+  const drawn = warnings.filter((warning) => warning.geometry && info?.hazard.met_events.includes(warning.event));
+  const areas: MapArea[] = drawn.map((warning) => ({
     id: `met-${warning.id}`,
-    geometry: warning.geometry,
+    geometry: warning.geometry!,
     colour: warning.colour,
-    label: warning.headline.en,
     credit: CREDIT,
-    outline: true,
-  }] : []);
-}
-
-/** One legend entry per kind of warning, e.g. "Heavy Rain, Amber Warning (dashed)". */
-export function metLegend(warnings: MetWarning[]) {
-  const entries = new Map(warnings.map((warning) => [
-    `${warning.event}, ${warning.label.split(" (")[0]} (dashed)`, warning.colour,
-  ]));
-  return [...entries].map(([label, colour]) => ({ label, colour }));
+  }));
+  const legend = new Map<string, LegendItem>(drawn.map((warning) => {
+    const label = `${warning.event} warning, ${warning.label.split(" (")[0].replace(" Warning", "")} (Met Department)`;
+    return [label, { label, colour: warning.colour, area: true }];
+  }));
+  return { areas, legend: [...legend.values()] };
 }

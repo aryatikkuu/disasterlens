@@ -8,7 +8,14 @@ export type Point = { lat: number; lon: number };
 export type Severity = { rank: number; key: string; label: string; colour: string };
 
 export type Info = {
-  hazard: { name: string; levels: Severity[]; rain_levels: Severity[]; unknown: Severity };
+  hazard: {
+    name: string;
+    levels: Severity[];
+    headlines: string[]; // what each level means, e.g. "Be ready"
+    rain_levels: Severity[];
+    met_events: string[]; // the Met warnings that matter for this hazard, e.g. "Heavy Rain"
+    unknown: Severity;
+  };
   hotlines: { number: string; name: string }[];
   ai_enabled: boolean;
 };

@@ -51,7 +51,9 @@ def info(app: App) -> dict:
         "hazard": {
             "name": hazard.name,
             "levels": hazard.levels,
+            "headlines": hazard.headlines,  # what each level means, e.g. "Be ready"
             "rain_levels": hazard.rain_levels,
+            "met_events": hazard.met_events,  # the Met warnings that matter for this hazard
             "unknown": UNKNOWN,
         },
         "hotlines": [{"number": number, "name": name} for number, name in HOTLINES.items()],

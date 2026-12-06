@@ -14,9 +14,9 @@ import { Hotlines, Legend, Status, Tabs } from "../../components/ui";
 import { api, setOfficerKey } from "../../lib/api";
 import { formatTime } from "../../lib/format";
 import { useLoad } from "../../lib/hooks";
-import { MODELLED_FLOOD, PAST_FLOOD, useFloods } from "../../lib/floods";
-import { metAreas, metLegend, useMetWarnings } from "../../lib/met";
-import { gaugeMarkers, useRivers } from "../../lib/rivers";
+import { useFloods } from "../../lib/floods";
+import { metOnMap, useMetWarnings } from "../../lib/met";
+import { gaugeMarkers, riverLegend, useRivers } from "../../lib/rivers";
 import type { Report } from "../../lib/types";
 
 const RiverMap = dynamic(() => import("../../components/RiverMap"), { ssr: false });
@@ -81,18 +81,19 @@ function Console() {
     ...gaugeMarkers(rivers.gauges, rivers.history, info, time),
     ...reportMarkers(reports.result ?? [], () => setTab("reports")),
   ];
-  const floods = useFloods(rivers, info, time);
+  const floods = useFloods(rivers, time);
   const met = useMetWarnings(chosen === null ? null : time);
+  const metMap = metOnMap(met.shown, info);
 
   return (
     <>
       <main className="layout">
         <section className="map-area">
-          <RiverMap markers={markers} areas={[...metAreas(met.shown), ...floods.areas]} images={floods.images} />
+          <RiverMap markers={markers} areas={[...metMap.areas, ...floods.areas]} images={floods.images} />
           <TimeSlider times={rivers.times} index={index} onChange={(i) => setChosen(i === last ? null : i)} />
           {info && (
             <Legend items={[
-              ...info.hazard.levels, info.hazard.unknown, PAST_FLOOD, MODELLED_FLOOD, ...metLegend(met.shown),
+              ...riverLegend(info), ...floods.legend, ...metMap.legend,
               { label: "Citizen report", colour: REPORT_COLOUR }, { label: "SOS", colour: SOS_COLOUR },
             ]} />
           )}

@@ -1,18 +1,22 @@
 "use client";
-// The map of Sri Lanka. It only draws the markers, areas and pictures it is given, so each screen decides what to show.
+// The map of Sri Lanka. It only draws the markers, areas and pictures it is given, so each screen
+// decides what to show. Kept calm on purpose: a plain grey base map, soft areas without borders,
+// and words next to the few markers that matter.
 
 import "leaflet/dist/leaflet.css";
 import { createLeafletContext, LeafletContext, type LeafletContextInterface } from "@react-leaflet/core";
 import type { Geometry } from "geojson";
-import { Map as LeafletMap } from "leaflet";
+import { type DivIcon, divIcon, Map as LeafletMap } from "leaflet";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { CircleMarker, GeoJSON, ImageOverlay, Pane, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { CircleMarker, GeoJSON, ImageOverlay, Marker, Pane, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { Point } from "../lib/types";
 
 export type MapMarker = Point & {
   id: string;
   colour: string;
-  label: string;
+  label: string; // shown on hover
+  tag?: string; // a short label always shown beside it, for the markers that matter
+  icon?: string; // an emoji drawn instead of a dot, e.g. "🏥"
   size?: number;
   onClick?: () => void;
 };
@@ -21,9 +25,8 @@ export type MapArea = {
   id: string;
   geometry: Geometry;
   colour: string;
-  label: string;
   credit: string; // who the area comes from, shown in the map's corner
-  outline?: boolean; // a dashed outline under everything else, e.g. a large warning area
+  label?: string; // shown on hover; areas without one are a pale background, e.g. a warning area
 };
 
 /** A see-through picture laid over the map, e.g. a flood model. */
@@ -34,7 +37,9 @@ export type MapImage = {
 };
 
 const SRI_LANKA_CENTRE: [number, number] = [7.87, 80.77];
-const PICKED_COLOUR = "#1565c0";
+const PICKED_COLOUR = "#1f2933";
+const BASE_MAP = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const BASE_MAP_CREDIT = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const FLOOD_MODEL_CREDIT =
   'Flood model: <a href="https://global-flood.emergency.copernicus.eu/">EU Copernicus GloFAS</a> (ODbL)';
 
@@ -49,25 +54,22 @@ type Props = {
 export default function RiverMap({ markers, areas = [], images = [], picked, onPick }: Props) {
   return (
     <MapView>
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+      <TileLayer attribution={BASE_MAP_CREDIT} url={BASE_MAP} className="base-map" />
       <Pane name="areas" style={{ zIndex: 350 }}>{/* under the markers, which Leaflet draws at 400 */}
-        {areas.filter((area) => area.outline).map((area) => (
+        {areas.filter((area) => !area.label).map((area) => (
           <GeoJSON
             key={area.id}
             data={area.geometry}
-            style={{ color: area.colour, weight: 3, dashArray: "8 6", fillOpacity: 0.04 }}
+            style={{ stroke: false, fillColor: area.colour, fillOpacity: 0.18, fillRule: "nonzero" }}
             interactive={false} // large, so it would hide the tooltips of what lies inside it
             attribution={area.credit}
           />
         ))}
-        {areas.filter((area) => !area.outline).map((area) => (
+        {areas.filter((area) => area.label).map((area) => (
           <GeoJSON
             key={area.id}
             data={area.geometry}
-            style={{ color: area.colour, weight: 1, fillOpacity: 0.3 }}
+            style={{ color: area.colour, weight: 1, fillOpacity: 0.4 }}
             attribution={area.credit}
           >
             <Tooltip sticky>{area.label}</Tooltip>
@@ -78,34 +80,53 @@ export default function RiverMap({ markers, areas = [], images = [], picked, onP
             key={image.id}
             url={image.url}
             bounds={image.bounds}
-            opacity={0.75}
+            opacity={0.6}
             className="flood-model"
             attribution={FLOOD_MODEL_CREDIT}
           />
         ))}
       </Pane>
-      {markers.map((marker) => (
-        <CircleMarker
-          key={marker.id}
-          center={[marker.lat, marker.lon]}
-          radius={marker.size ?? 8}
-          pathOptions={{ color: "#fff", weight: 2, fillColor: marker.colour, fillOpacity: 0.95 }}
-          eventHandlers={marker.onClick ? { click: marker.onClick } : undefined}
-        >
-          <Tooltip>{marker.label}</Tooltip>
-        </CircleMarker>
-      ))}
+      {markers.map((marker) => <Dot key={marker.id} marker={marker} />)}
       {picked && (
-        <CircleMarker
-          center={[picked.lat, picked.lon]}
-          radius={10}
-          pathOptions={{ color: PICKED_COLOUR, weight: 3, fillOpacity: 0.15 }}
-        />
+        <CircleMarker center={[picked.lat, picked.lon]} radius={12} pathOptions={{ color: PICKED_COLOUR, weight: 3, fillOpacity: 0 }}>
+          <Tooltip permanent direction="top" offset={[0, -10]} className="map-tag">Your place</Tooltip>
+        </CircleMarker>
       )}
       {onPick && <PickOnClick onPick={onPick} />}
       {picked && <FlyTo point={picked} />}
     </MapView>
   );
+}
+
+/** One marker: an emoji, or a coloured dot with its short label beside it when it has one. */
+function Dot({ marker }: { marker: MapMarker }) {
+  const events = marker.onClick ? { click: marker.onClick } : undefined;
+  const label = marker.tag
+    ? <Tooltip permanent direction="right" offset={[8, 0]} className="map-tag">{marker.tag}</Tooltip>
+    : <Tooltip>{marker.label}</Tooltip>;
+  if (marker.icon) {
+    return <Marker position={[marker.lat, marker.lon]} icon={emojiIcon(marker.icon)} eventHandlers={events}>{label}</Marker>;
+  }
+  return (
+    <CircleMarker
+      center={[marker.lat, marker.lon]}
+      radius={marker.size ?? 8}
+      pathOptions={{ color: "#fff", weight: 2, fillColor: marker.colour, fillOpacity: 0.95 }}
+      eventHandlers={events}
+    >
+      {label}
+    </CircleMarker>
+  );
+}
+
+const icons = new Map<string, DivIcon>();
+
+/** A map icon showing one emoji, made once per emoji. */
+function emojiIcon(emoji: string): DivIcon {
+  if (!icons.has(emoji)) {
+    icons.set(emoji, divIcon({ html: emoji, className: "map-icon", iconSize: [26, 26], iconAnchor: [13, 13] }));
+  }
+  return icons.get(emoji)!;
 }
 
 /** Holds the Leaflet map. Used instead of react-leaflet's MapContainer, which keeps using a

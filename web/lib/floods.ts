@@ -4,23 +4,23 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { MapArea, MapImage } from "../components/RiverMap";
+import type { LegendItem } from "../components/ui";
 import { api } from "./api";
 import { useLoad } from "./hooks";
-import { gaugesAt, severityOf, type useRivers } from "./rivers";
-import type { FloodArea, Info, ModelledFlood, Point } from "./types";
+import { gaugesAt, type useRivers } from "./rivers";
+import type { FloodArea, ModelledFlood, Point } from "./types";
 
-export const PAST_FLOOD = { label: "Flooded before", colour: "#5c6bc0" };
-export const MODELLED_FLOOD = { label: "Worst case (estimate)", colour: "#26c6da" };
+const PAST_FLOOD = { label: "Land that flooded before", colour: "#1e88e5", area: true };
+const MODELLED_FLOOD = { label: "Could flood in a very big flood (estimate)", colour: "#4fc3f7", area: true };
 const CREDIT = "Past flood maps: Irrigation Department, Sri Lanka";
 
 type Picked = { point: Point; basin?: string } | null;
 
-/** The flood areas and model pictures to draw at `time`. */
-export function useFloods(rivers: ReturnType<typeof useRivers>, info: Info | null, time: number, picked: Picked = null) {
+/** The flood areas and model pictures to draw at `time`, and their legend entries. */
+export function useFloods(rivers: ReturnType<typeof useRivers>, time: number, picked: Picked = null) {
   const official = useLoad(api.floodAreas).result;
   const high = gaugesAt(rivers.gauges, rivers.history, time).filter(({ point }) => point[2] > 0);
-  const highest = new Map<string, number>(); // each river's highest warning level
-  for (const { gauge, point } of high) highest.set(gauge.basin, Math.max(highest.get(gauge.basin) ?? 0, point[2]));
+  const shown = new Set([...high.map(({ gauge }) => gauge.basin), ...(picked?.basin ? [picked.basin] : [])]);
 
   const mapped = new Set((official ?? []).map((area) => area.basin));
   const unmapped = (basin?: string) => official !== null && !!basin && !mapped.has(basin);
@@ -29,26 +29,20 @@ export function useFloods(rivers: ReturnType<typeof useRivers>, info: Info | nul
     ...(picked && unmapped(picked.basin) ? [picked.point] : []),
   ];
   const images = useModelPictures(modelAround);
-  return { areas: officialAreas(official ?? [], highest, info, picked?.basin), images };
+  const areas = officialAreas(official ?? [], shown);
+  const legend: LegendItem[] = [...(areas.length ? [PAST_FLOOD] : []), ...(images.length ? [MODELLED_FLOOD] : [])];
+  return { areas, images, legend };
 }
 
-/** Official past-flood areas: rivers above normal in their warning colour, and the picked
- *  place's river in a calm colour. */
-function officialAreas(
-  areas: FloodArea[], highest: Map<string, number>, info: Info | null, pickedBasin?: string,
-): MapArea[] {
-  return areas.flatMap((area) => {
-    const rank = highest.get(area.basin);
-    const shading = rank ? severityOf(info, rank) : area.basin === pickedBasin ? PAST_FLOOD : undefined;
-    if (!shading) return [];
-    return [{
-      id: `flood-${area.name}`,
-      geometry: area.geometry,
-      colour: shading.colour,
-      label: `Flooded in ${area.year} (${area.basin})`,
-      credit: CREDIT,
-    }];
-  });
+/** Official past-flood areas of the rivers to show, all in one water colour. */
+function officialAreas(areas: FloodArea[], shown: Set<string>): MapArea[] {
+  return areas.filter((area) => shown.has(area.basin)).map((area) => ({
+    id: `flood-${area.name}`,
+    geometry: area.geometry,
+    colour: PAST_FLOOD.colour,
+    label: `Flooded in ${area.year} (${area.basin})`,
+    credit: CREDIT,
+  }));
 }
 
 /** The flood model's picture around each point, asked for once per point. */

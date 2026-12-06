@@ -30,7 +30,7 @@ DATA = Path(__file__).parent.parent / "data"
 GRID, GRID_INFO = DATA / "flood_model_rp100.png", DATA / "flood_model_rp100.json"
 
 DEPTHS = {1: "under 1 metre", 2: "1 to 3 metres", 3: "3 to 10 metres", 4: "over 10 metres"}  # the model's classes
-COLOURS = {1: "#80deea", 2: "#26c6da", 3: "#00838f", 4: "#006064"}  # light to dark with depth
+COLOUR = "#4fc3f7"  # one calm colour for every depth: the map says where, the reasons say how deep
 KM_PER_DEGREE = 111.32
 RADIUS_KM = 15  # how far around a gauge or place the model is drawn (a prototype choice)
 
@@ -128,9 +128,9 @@ def _read_tile(data: bytes) -> dict:
 
 
 def _palette() -> list[int]:
-    """Colours for depth classes 1-4; class 0 (no flood) is made see-through when saved."""
-    colours = [(0, 0, 0)] + [tuple(int(COLOURS[k][i:i + 2], 16) for i in (1, 3, 5)) for k in sorted(COLOURS)]
-    return [channel for colour in colours for channel in colour]
+    """The colour for depth classes 1-4; class 0 (no flood) is made see-through when saved."""
+    colour = [int(COLOUR[i:i + 2], 16) for i in (1, 3, 5)]
+    return [0, 0, 0] + colour * len(DEPTHS)
 
 
 def _png(picture: Image.Image) -> bytes:

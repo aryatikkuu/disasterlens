@@ -19,13 +19,17 @@ export function Badge({ severity }: { severity: Severity }) {
   );
 }
 
-/** What each marker colour means. */
-export function Legend({ items }: { items: { label: string; colour: string }[] }) {
+/** One thing on the map: a dot, a shaded area, or an emoji icon. */
+export type LegendItem = { label: string; colour?: string; area?: boolean; icon?: string };
+
+/** What each mark on the map means, in plain words. */
+export function Legend({ items }: { items: LegendItem[] }) {
   return (
     <div className="legend">
-      {items.map(({ label, colour }) => (
+      <strong>On the map:</strong>
+      {items.map(({ label, colour, area, icon }) => (
         <span key={label}>
-          <i style={{ background: colour }} /> {label}
+          {icon ?? <i className={area ? "area" : undefined} style={{ background: colour }} />} {label}
         </span>
       ))}
     </div>

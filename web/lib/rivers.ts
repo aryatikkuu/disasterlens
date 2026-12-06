@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import type { MapMarker } from "../components/RiverMap";
+import type { LegendItem } from "../components/ui";
 import { api } from "./api";
 import { useLoad } from "./hooks";
 import type { GaugeHistory, GaugeStatus, HistoryPoint, Info, Severity } from "./types";
@@ -36,19 +37,37 @@ export function gaugesAt(gauges: GaugeStatus[], history: GaugeHistory[], time: n
   });
 }
 
-/** One map marker per gauge, coloured by its warning level at `time`. */
+/** One map marker per gauge, coloured by its warning level at `time`. Rivers above normal get
+ *  a big dot and their name beside it (once per river, highest gauge first); the rest stay small. */
 export function gaugeMarkers(
   gauges: GaugeStatus[], history: GaugeHistory[], info: Info | null, time: number,
 ): MapMarker[] {
-  return gaugesAt(gauges, history, time).flatMap(({ gauge, point }) => {
-    const severity = severityOf(info, point[2]);
-    if (!severity) return [];
-    return [{
-      id: `gauge-${gauge.id}`,
-      lat: gauge.lat,
-      lon: gauge.lon,
-      colour: severity.colour,
-      label: `${gauge.basin} at ${gauge.name}: ${severity.label}`,
-    }];
-  });
+  const named = new Set<string>();
+  return gaugesAt(gauges, history, time)
+    .sort((a, b) => b.point[2] - a.point[2])
+    .flatMap(({ gauge, point }) => {
+      const severity = severityOf(info, point[2]);
+      if (!severity) return [];
+      const high = point[2] > 0;
+      const tag = high && !named.has(gauge.basin) ? `${gauge.basin}: ${severity.label}` : undefined;
+      if (tag) named.add(gauge.basin);
+      return [{
+        id: `gauge-${gauge.id}`,
+        lat: gauge.lat,
+        lon: gauge.lon,
+        colour: severity.colour,
+        label: `${gauge.basin} at ${gauge.name}: ${severity.label}`,
+        size: high ? 11 : 5,
+        tag,
+      }];
+    });
+}
+
+/** The river levels in plain words, e.g. "Alert · Be ready", for the legend. */
+export function riverLegend(info: Info): LegendItem[] {
+  const { levels, headlines, unknown } = info.hazard;
+  return [
+    ...levels.map((level) => ({ label: `${level.label} · ${headlines[level.rank]}`, colour: level.colour })),
+    { label: "River with no warning levels", colour: unknown.colour },
+  ];
 }
