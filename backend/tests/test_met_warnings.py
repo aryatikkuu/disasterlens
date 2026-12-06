@@ -6,7 +6,7 @@ from app.hazards import FLOOD
 from app.services.places import _reasons
 from app.sources import met_warnings
 from app.sources.ds_divisions import DsDivisions
-from app.sources.met_warnings import MetWarnings
+from app.sources.met_warnings import MetWarnings, covering
 
 # Trimmed copies of a real list (one per language) and of the warning's own English file.
 LIST = """<rss version="2.0"><channel><item>
@@ -52,10 +52,11 @@ def test_a_warning_is_read_in_all_three_languages(met):
 
 
 def test_a_place_is_covered_inside_the_outline_or_in_a_named_district_or_ds_division(met):
-    assert met.covering(7.5, 81.5, district=None)
-    assert met.covering(6.97, 80.78, district="Nuwara Eliya")  # outside the outline, but its district is named
-    assert met.covering(6.124, 81.12, district=None)  # Hambantota town, in a named DS division
-    assert not met.covering(6.93, 79.85, district="Colombo")
+    warnings = met.current()
+    assert covering(warnings, 7.5, 81.5, district=None)
+    assert covering(warnings, 6.97, 80.78, district="Nuwara Eliya")  # outside the outline, but its district is named
+    assert covering(warnings, 6.124, 81.12, district=None)  # Hambantota town, in a named DS division
+    assert not covering(warnings, 6.93, 79.85, district="Colombo")
 
 
 def test_the_met_level_sets_the_rain_level_instead_of_the_forecast(met):
