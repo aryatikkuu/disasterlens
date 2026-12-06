@@ -1,6 +1,7 @@
 fastapi
 uvicorn[standard]
 httpx
+pillow
 pydantic
 python-multipart
 google-genai

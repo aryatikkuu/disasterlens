@@ -10,7 +10,9 @@ from ..ai.citizen import FamilyPlan, Household, RumourVerdict
 from ..config import HOTLINES, Language
 from ..container import Container
 from ..hazards import UNKNOWN
-from ..models import FloodArea, GaugeHistory, GaugeStatus, HelpPlace, Place, PlaceStatus, Report, new_id, now
+from ..models import (
+    FloodArea, GaugeHistory, GaugeStatus, HelpPlace, ModelledFlood, Place, PlaceStatus, Report, new_id, now,
+)
 from .deps import Point, services
 
 router = APIRouter(prefix="/api")
@@ -71,6 +73,13 @@ def history(app: App, days: Annotated[int, Query(ge=1, le=30)] = 30) -> list[Gau
 def flood_areas(app: App) -> list[FloodArea]:
     """Where past floods reached on each river, from official flood maps. Not a forecast."""
     return app.flood_maps.all()
+
+
+@router.get("/flood-model")
+def flood_model(app: App, point: Annotated[Point, Query()]) -> ModelledFlood:
+    """Where a modelled 1-in-100-year flood could reach around a point. For rivers without an
+    official flood map; it is a computer model, not an official map."""
+    return app.flood_model.around(point.lat, point.lon)
 
 
 @router.get("/place")

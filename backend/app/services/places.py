@@ -8,6 +8,7 @@ import httpx
 from ..hazards import UNKNOWN, HazardProfile
 from ..models import FloodArea, GaugeStatus, HelpPlace, Place, PlaceStatus, Rain
 from ..sources.flood_maps import FloodMaps
+from ..sources.flood_model import DEPTHS, FloodModel
 from ..sources.geocode import Nominatim
 from ..sources.help import HelpFinder
 from ..sources.weather import OpenMeteo
@@ -20,8 +21,8 @@ Result = TypeVar("Result")
 
 
 class PlaceService:
-    """Joins the river, the rain forecast, past floods and approved warnings for one point,
-    plus nearby help.
+    """Joins the river, the rain forecast, past floods (or, without an official map, the flood
+    model) and approved warnings for one point, plus nearby help.
 
     The warning level and every reason come from rules on real data, never from the AI.
     """
@@ -33,6 +34,7 @@ class PlaceService:
         geocoder: Nominatim,
         help_finder: HelpFinder,
         flood_maps: FloodMaps,
+        flood_model: FloodModel,
         warnings: WarningDesk,
         hazard: HazardProfile,
     ):
@@ -41,6 +43,7 @@ class PlaceService:
         self._geocoder = geocoder
         self._help_finder = help_finder
         self._flood_maps = flood_maps
+        self._flood_model = flood_model
         self._warnings = warnings
         self._hazard = hazard
 
@@ -59,7 +62,7 @@ class PlaceService:
         return PlaceStatus(
             place=place,
             severity=severity,
-            reasons=_reasons(gauge, distance, rain, past_floods),
+            reasons=_reasons(gauge, distance, rain, past_floods, self._flood_model.depth_class(lat, lon)),
             advice=self._hazard.advice_for(severity),
             gauge=gauge,
             gauge_distance_km=distance,
@@ -79,7 +82,11 @@ class PlaceService:
 
 
 def _reasons(
-    gauge: GaugeStatus | None, distance: float | None, rain: Rain | None, past_floods: list[FloodArea]
+    gauge: GaugeStatus | None,
+    distance: float | None,
+    rain: Rain | None,
+    past_floods: list[FloodArea],
+    modelled_depth: int,
 ) -> list[str]:
     """Plain sentences explaining the warning level, built from the numbers."""
     reasons = []
@@ -98,6 +105,11 @@ def _reasons(
         reasons.append(
             "Official flood maps show water reached this place in the "
             + ", ".join(area.name for area in past_floods) + "."
+        )
+    elif modelled_depth:  # official maps come first; the model only fills the gaps
+        reasons.append(
+            "A global flood model (EU Copernicus, not an official map) shows a 1-in-100-year flood "
+            f"could reach this place, about {DEPTHS[modelled_depth]} deep."
         )
     return reasons
 

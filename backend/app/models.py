@@ -109,6 +109,17 @@ class FloodArea(BaseModel):
     geometry: dict  # a GeoJSON Polygon or MultiPolygon
 
 
+class ModelledFlood(BaseModel):
+    """A see-through picture of where a modelled 1-in-100-year flood could reach, and where it
+    sits on the map. From a computer model, not an official map."""
+
+    south: float
+    west: float
+    north: float
+    east: float
+    image: str  # a PNG data URL
+
+
 # --- warnings, reports and the AI log -------------------------------------------
 
 
