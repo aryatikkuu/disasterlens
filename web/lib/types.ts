@@ -1,21 +1,29 @@
 // The records the API sends, mirroring backend/app/models.py.
 
 import type { Geometry } from "geojson";
+import type translations from "./translations.json";
 
 export type Language = "en" | "si" | "ta";
+
+/** A piece of English text that has a Sinhala and a Tamil translation. */
+export type Text = keyof typeof translations;
+
+/** A sentence with gaps, e.g. "There is no river gauge within {km} km.", and what fills them. */
+export type Phrase = { text: Text; values: Record<string, string | number> };
+
 export type Point = { lat: number; lon: number };
 
-export type Severity = { rank: number; key: string; label: string; colour: string };
+export type Severity = { rank: number; key: string; label: Text; colour: string };
 
 export type Info = {
   hazard: {
     name: string;
     levels: Severity[];
-    headlines: string[]; // what each level means, e.g. "Be ready"
+    headlines: Text[]; // what each level means, e.g. "Be ready"
     met_events: string[]; // the Met warnings that matter for this hazard, e.g. "Heavy Rain"
     unknown: Severity;
   };
-  hotlines: { number: string; name: string }[];
+  hotlines: { number: string; name: Text }[];
   ai_enabled: boolean;
 };
 
@@ -40,8 +48,13 @@ export type GaugeStatus = {
 export type HistoryPoint = [time: number, level: number, rank: number];
 export type GaugeHistory = { gauge_id: string; points: HistoryPoint[] };
 
-export type Place = Point & { name: string; district: string | null };
-export type HelpPlace = Point & { kind: string; name: string; distance_km: number; phone: string | null };
+export type Place = Point & {
+  name: string;
+  names: Partial<Record<Language, string>>; // its Sinhala and Tamil names, where known
+  near: boolean; // the point is only near the town or village it is named after
+  district: string | null;
+};
+export type HelpPlace = Point & { kind: Text; name: string; distance_km: number; phone: string | null };
 export type Rain = { next_24h_mm: number; next_72h_mm: number; severity: Severity };
 
 /** Land a past flood reached, from an official flood map. Not a forecast. */
@@ -91,9 +104,9 @@ export type PublicWarning = {
 export type PlaceStatus = {
   place: Place;
   severity: Severity;
-  headline: string; // what the level means, e.g. "Be ready"
-  reasons: string[];
-  advice: string[]; // a few short steps
+  headline: Text; // what the level means, e.g. "Be ready"
+  reasons: Phrase[];
+  advice: Text[]; // a few short steps
   gauge: GaugeStatus | null;
   gauge_distance_km: number | null;
   rain: Rain | null;

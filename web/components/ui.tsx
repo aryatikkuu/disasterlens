@@ -1,20 +1,23 @@
 "use client";
 // Small pieces used on both screens.
 
-import type { Info, Severity } from "../lib/types";
+import { useWords } from "../lib/language";
+import type { Info, Severity, Text } from "../lib/types";
 
 /** "Working…" while busy, the error if something failed, else nothing. */
 export function Status({ busy, error }: { busy: boolean; error: string }) {
-  if (busy) return <p className="muted">Working…</p>;
-  if (error) return <p className="error">{error}</p>;
+  const { t } = useWords();
+  if (busy) return <p className="muted">{t("Working…")}</p>;
+  if (error) return <p className="error">{t(error as Text)}</p>;
   return null;
 }
 
 /** A warning level as a coloured label. */
 export function Badge({ severity }: { severity: Severity }) {
+  const { t } = useWords();
   return (
     <span className="badge" style={{ background: severity.colour }}>
-      {severity.label}
+      {t(severity.label)}
     </span>
   );
 }
@@ -24,9 +27,10 @@ export type LegendItem = { label: string; colour?: string; area?: boolean; icon?
 
 /** What each mark on the map means, in plain words. */
 export function Legend({ items }: { items: LegendItem[] }) {
+  const { t } = useWords();
   return (
     <div className="legend">
-      <strong>On the map:</strong>
+      <strong>{t("On the map:")}</strong>
       {items.map(({ label, colour, area, icon }) => (
         <span key={label}>
           {icon ?? <i className={area ? "area" : undefined} style={{ background: colour }} />} {label}
@@ -42,11 +46,12 @@ export function Tabs<T extends string>({ tabs, active, onChange }: {
   active: T;
   onChange: (tab: T) => void;
 }) {
+  const { t } = useWords();
   return (
     <nav className="tabs">
       {(Object.keys(tabs) as T[]).map((tab) => (
         <button key={tab} className={tab === active ? "active" : ""} onClick={() => onChange(tab)}>
-          {tabs[tab]}
+          {t(tabs[tab] as Text)}
         </button>
       ))}
     </nav>
@@ -55,12 +60,13 @@ export function Tabs<T extends string>({ tabs, active, onChange }: {
 
 /** The emergency numbers, always on screen. */
 export function Hotlines({ hotlines }: { hotlines?: Info["hotlines"] }) {
+  const { t } = useWords();
   if (!hotlines) return null;
   return (
     <footer className="hotlines">
       {hotlines.map(({ number, name }) => (
         <a key={number} href={`tel:${number}`}>
-          <strong>{number}</strong> {name}
+          <strong>{number}</strong> {t(name)}
         </a>
       ))}
     </footer>

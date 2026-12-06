@@ -6,9 +6,12 @@ import type { MapArea } from "../components/RiverMap";
 import type { LegendItem } from "../components/ui";
 import { api } from "./api";
 import { useAction, useLoad } from "./hooks";
-import type { Info, MetWarning } from "./types";
+import type { Words } from "./language";
+import type { Info, MetWarning, Text } from "./types";
 
 const CREDIT = 'Weather warnings: <a href="https://was.meteo.gov.lk">Department of Meteorology, Sri Lanka</a>';
+
+const LEVELS: Record<MetWarning["level"], Text> = { yellow: "Yellow", amber: "Amber", red: "Red" };
 
 /** The warnings in force now, and the ones to draw at the slider's `time` (null for now).
  *  The saved ones are loaded only once the slider moves back, as they can be large. */
@@ -26,7 +29,7 @@ export function useMetWarnings(time: number | null) {
 
 /** The map's warning areas and legend entries. Only warnings that matter for the hazard (heavy
  *  rain for floods) are drawn, as a pale wash in their colour; the panel lists every warning. */
-export function metOnMap(warnings: MetWarning[], info: Info | null) {
+export function metOnMap(warnings: MetWarning[], info: Info | null, t: Words["t"]) {
   const drawn = warnings.filter((warning) => warning.geometry && info?.hazard.met_events.includes(warning.event));
   const areas: MapArea[] = drawn.map((warning) => ({
     id: `met-${warning.id}`,
@@ -35,7 +38,7 @@ export function metOnMap(warnings: MetWarning[], info: Info | null) {
     credit: CREDIT,
   }));
   const legend = new Map<string, LegendItem>(drawn.map((warning) => {
-    const label = `${warning.event} warning, ${warning.label.split(" (")[0].replace(" Warning", "")} (Met Department)`;
+    const label = t("{event} warning, {level} (Met Department)", { event: warning.event, level: LEVELS[warning.level] });
     return [label, { label, colour: warning.colour, area: true }];
   }));
   return { areas, legend: [...legend.values()] };

@@ -37,7 +37,11 @@ def test_a_point_gets_its_nearest_town_and_the_district_it_is_in():
     mahaoya = Geocoder().name_of(7.531, 81.357)
     assert (mahaoya.name, mahaoya.district) == ("Mahaoya", "Ampara")
     at_sea = Geocoder().name_of(6.0, 79.6)
-    assert at_sea.name.startswith("Near ") and at_sea.district
+    assert at_sea.near and at_sea.district
+
+
+def test_a_place_has_its_sinhala_and_tamil_names():
+    assert Geocoder().search("Colombo")[0].names == {"si": "කොළඹ", "ta": "கொழும்பு"}
 
 
 def test_districts_are_spelled_as_the_met_department_spells_them():

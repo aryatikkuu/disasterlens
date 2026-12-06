@@ -67,7 +67,8 @@ def _tools(places: PlaceService, rivers: RiverService, geocoder: Geocoder) -> li
     def place_status(latitude: float, longitude: float) -> dict:
         """Flood warning level and its reasons, the nearest river gauge, the rain forecast,
         and approved official warnings for a place in Sri Lanka."""
-        return places.status(latitude, longitude).model_dump(mode="json")
+        status = places.status(latitude, longitude)
+        return status.model_dump(mode="json") | {"reasons": [str(reason) for reason in status.reasons]}
 
     def nearest_help(latitude: float, longitude: float) -> list[dict]:
         """Hospitals, police and fire stations near a place, nearest first."""

@@ -40,6 +40,10 @@ def place_status(
     ).status(7.531, 81.357)
 
 
+def reasons(**case) -> list[str]:
+    return [str(reason) for reason in place_status(**case).reasons]
+
+
 def test_no_danger_needs_the_river_and_the_rain_to_be_checked():
     assert place_status().headline == "No flood danger now"
 
@@ -59,17 +63,17 @@ def test_missing_data_is_said_instead_of_no_danger(down, headline):
 
 
 def test_everything_missing_is_listed():
-    assert place_status(level=None, rain_mm=None).reasons == [
+    assert reasons(level=None, rain_mm=None) == [
         "We can't get the rain forecast right now.", "We have no river readings right now."
     ]
 
 
 def test_a_far_gauge_or_one_without_levels_is_explained_once():
-    assert place_status(km=123.0).reasons[:2] == [
+    assert reasons(km=123.0)[:2] == [
         "There is no river gauge within 40 km.",
         "The nearest river gauge, G on the Maduru Oya (123 km away), is at Normal level and not changing.",
     ]
-    assert place_status(steps=None).reasons == [
+    assert reasons(steps=None) == [
         "The nearest river gauge, G on the Maduru Oya (24 km away), has no warning levels set.",
         "No heavy rain is expected in the next day.",
     ]
@@ -77,9 +81,8 @@ def test_a_far_gauge_or_one_without_levels_is_explained_once():
 
 def test_a_known_danger_is_shown_even_when_other_data_is_missing():
     assert place_status(level=4.5, km=60.0).headline == "Be ready"  # a far gauge can still warn, such as from upstream
-    status = place_status(level=4.5, rain_mm=None)
-    assert status.headline == "Be ready"
-    assert status.reasons[0] == "We can't get the rain forecast right now."
+    assert place_status(level=4.5, rain_mm=None).headline == "Be ready"
+    assert reasons(level=4.5, rain_mm=None)[0] == "We can't get the rain forecast right now."
 
 
 def test_heavy_rain_where_water_never_reached_is_be_ready_but_very_heavy_rain_is_danger():

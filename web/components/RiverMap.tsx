@@ -9,6 +9,7 @@ import type { Geometry } from "geojson";
 import { type DivIcon, divIcon, Map as LeafletMap } from "leaflet";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { CircleMarker, GeoJSON, ImageOverlay, Marker, Pane, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { useWords } from "../lib/language";
 import type { Point } from "../lib/types";
 
 export type MapMarker = Point & {
@@ -52,6 +53,7 @@ type Props = {
 };
 
 export default function RiverMap({ markers, areas = [], images = [], picked, onPick }: Props) {
+  const { t } = useWords();
   return (
     <MapView>
       <TileLayer attribution={BASE_MAP_CREDIT} url={BASE_MAP} className="base-map" />
@@ -89,7 +91,7 @@ export default function RiverMap({ markers, areas = [], images = [], picked, onP
       {markers.map((marker) => <Dot key={marker.id} marker={marker} />)}
       {picked && (
         <CircleMarker center={[picked.lat, picked.lon]} radius={12} pathOptions={{ color: PICKED_COLOUR, weight: 3, fillOpacity: 0 }}>
-          <Tooltip permanent direction="top" offset={[0, -10]} className="map-tag">Your place</Tooltip>
+          <Tooltip permanent direction="top" offset={[0, -10]} className="map-tag">{t("Your place")}</Tooltip>
         </CircleMarker>
       )}
       {onPick && <PickOnClick onPick={onPick} />}

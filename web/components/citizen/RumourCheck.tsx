@@ -4,19 +4,21 @@
 import { useState } from "react";
 import { api } from "../../lib/api";
 import { useAction } from "../../lib/hooks";
-import type { Language, Point } from "../../lib/types";
+import { useWords } from "../../lib/language";
+import type { Point, Text } from "../../lib/types";
 import { Status } from "../ui";
 
-const VERDICTS: Record<string, string> = {
+const VERDICTS: Record<string, Text> = {
   matches_official: "This matches what officials say",
   not_in_official_data: "Officials have not said this. Don't share it yet",
   contradicts_official: "Officials say something different",
   unclear: "We can't tell",
 };
 
-type Props = { point: Point; language: Language };
+type Props = { point: Point };
 
-export default function RumourCheck({ point, language }: Props) {
+export default function RumourCheck({ point }: Props) {
+  const { language, t } = useWords();
   const [claim, setClaim] = useState("");
   const check = useAction(() => api.rumour({ ...point, claim, language }));
 
@@ -25,14 +27,14 @@ export default function RumourCheck({ point, language }: Props) {
       <textarea
         value={claim}
         onChange={(event) => setClaim(event.target.value)}
-        placeholder="Paste or type what you heard, e.g. 'The Kelani Ganga will flood Kaduwela tonight'"
+        placeholder={t("Paste or type what you heard, e.g. 'The Kelani Ganga will flood Kaduwela tonight'")}
         rows={3}
       />
-      <button disabled={claim.trim().length < 3 || check.busy} onClick={() => check.run()}>Check it</button>
+      <button disabled={claim.trim().length < 3 || check.busy} onClick={() => check.run()}>{t("Check it")}</button>
       <Status busy={check.busy} error={check.error} />
       {check.result && (
         <div>
-          <h3>{VERDICTS[check.result.verdict] ?? check.result.verdict}</h3>
+          <h3>{t(VERDICTS[check.result.verdict] ?? VERDICTS.unclear)}</h3>
           <p>{check.result.explanation}</p>
           <ul className="muted">{check.result.based_on.map((fact) => <li key={fact}>{fact}</li>)}</ul>
         </div>

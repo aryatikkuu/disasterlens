@@ -6,7 +6,7 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 
 ## Screens
 
-**`/` for citizens**
+**`/` for citizens**, in English, Sinhala or Tamil
 
 - A map of Sri Lanka's 40 river gauges, with a slider to look back over 30 days. Rivers that are high are named on the map, such as "Mahaweli Ganga: Alert".
 - The land past floods reached is shaded blue, for rivers above normal and for the picked place's river. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled as a worst-case estimate.
@@ -173,6 +173,7 @@ These are prototype choices, not official rules:
 | Rain levels from the forecast at 75, 100 and 150 mm in 24 hours | `backend/app/hazards/flood.py` |
 | A Met warning covers a place inside its outline, in a district it names, or in a DS division it names. DS names are matched allowing for different spellings, plus a short list of checked aliases (such as Avissawella for Seethawaka). Names still not found are shown to officers to check by hand | `backend/app/sources/met_warnings.py`, `backend/app/sources/ds_divisions.py` |
 | "No flood danger now" shows only when the river, the Met warnings (read in the last hour) and the rain forecast could all be checked. The river counts as checked when a gauge with warning levels is within 40 km. Otherwise the place says what can't be checked. A known danger always shows | `backend/app/services/places.py` |
+| The Sinhala and Tamil on the citizen screens were drafted with AI and still need checking by people who speak them. Warnings from the Department of Meteorology are in its own words. Towns without a Sinhala or Tamil name in OpenStreetMap are shown in English | `web/lib/translations.json` |
 | Approved warnings show for 24 hours | `backend/app/services/records.py` |
 | A lone odd reading is smoothed out; the newest reading is kept as measured | `backend/app/services/rivers.py` |
 | A place's level is the worse of its nearest gauge and its rain. A high gauge counts at any distance, as it may be upstream. The reason names that gauge and how far it is, as it may be on another river | `backend/app/services/places.py` |
@@ -195,6 +196,7 @@ These are prototype choices, not official rules:
 | `backend/app/container.py` | Where every part is created and connected |
 | `web/app` | The citizen and officer pages |
 | `web/components`, `web/lib` | Page parts, and the map, data and language helpers |
+| `web/lib/translations.json` | The Sinhala and Tamil for everything citizens read, next to its English |
 
 ## Adding a hazard
 

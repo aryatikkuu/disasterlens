@@ -5,7 +5,8 @@ import type { MapMarker } from "../components/RiverMap";
 import type { LegendItem } from "../components/ui";
 import { api } from "./api";
 import { useLoad } from "./hooks";
-import type { GaugeHistory, GaugeStatus, HistoryPoint, Info, Severity } from "./types";
+import type { Words } from "./language";
+import type { GaugeHistory, GaugeStatus, HistoryPoint, Info, Severity, Text } from "./types";
 
 /** Load the gauges and their 30-day history, plus every time step the slider can show. */
 export function useRivers() {
@@ -46,7 +47,7 @@ export function gaugesAt(gauges: GaugeStatus[], history: GaugeHistory[], time: n
 /** One map marker per gauge, coloured by its warning level at `time`. Rivers above normal get
  *  a big dot and their name beside it (once per river, highest gauge first); the rest stay small. */
 export function gaugeMarkers(
-  gauges: GaugeStatus[], history: GaugeHistory[], info: Info | null, time: number,
+  gauges: GaugeStatus[], history: GaugeHistory[], info: Info | null, time: number, t: Words["t"],
 ): MapMarker[] {
   const named = new Set<string>();
   return gaugesAt(gauges, history, time)
@@ -55,14 +56,15 @@ export function gaugeMarkers(
       const severity = severityOf(info, point[2]);
       if (!severity) return [];
       const high = point[2] > 0;
-      const tag = high && !named.has(gauge.basin) ? `${gauge.basin}: ${severity.label}` : undefined;
+      const level = t(severity.label);
+      const tag = high && !named.has(gauge.basin) ? `${t(gauge.basin as Text)}: ${level}` : undefined;
       if (tag) named.add(gauge.basin);
       return [{
         id: `gauge-${gauge.id}`,
         lat: gauge.lat,
         lon: gauge.lon,
         colour: severity.colour,
-        label: `${gauge.basin} at ${gauge.name}: ${severity.label}`,
+        label: `${t("{river} at {gauge}", { river: gauge.basin, gauge: gauge.name })}: ${level}`,
         size: high ? 11 : 5,
         tag,
       }];
@@ -70,10 +72,10 @@ export function gaugeMarkers(
 }
 
 /** The river levels in plain words, e.g. "Alert · Be ready", for the legend. */
-export function riverLegend(info: Info): LegendItem[] {
+export function riverLegend(info: Info, t: Words["t"]): LegendItem[] {
   const { levels, headlines, unknown } = info.hazard;
   return [
-    ...levels.map((level) => ({ label: `${level.label} · ${headlines[level.rank]}`, colour: level.colour })),
-    { label: "River with no warning levels", colour: unknown.colour },
+    ...levels.map((level) => ({ label: `${t(level.label)} · ${t(headlines[level.rank])}`, colour: level.colour })),
+    { label: t("River with no warning levels"), colour: unknown.colour },
   ];
 }

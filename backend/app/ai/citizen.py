@@ -49,7 +49,7 @@ class CitizenHelper:
             f"Official river gauges across Sri Lanka:\n{describe_gauges(self._rivers.current())}\n\n"
             "Compare the claim with these facts only. 'not_in_official_data' means the facts neither "
             "confirm nor deny it; do not call it false. "
-            f"Write the explanation in {LANGUAGES[language]}, in two or three sentences."
+            f"Write in {LANGUAGES[language]}: the explanation in two or three sentences, and the facts it rests on."
         )
         return self._gemini.ask("rumour_check", prompt, RumourVerdict, "place status and live gauges")
 

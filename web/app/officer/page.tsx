@@ -14,6 +14,7 @@ import { Hotlines, Legend, Status, Tabs } from "../../components/ui";
 import { api, setOfficerKey } from "../../lib/api";
 import { formatTime } from "../../lib/format";
 import { useLoad } from "../../lib/hooks";
+import { useWords } from "../../lib/language";
 import { useFloods } from "../../lib/floods";
 import { metOnMap, useMetWarnings } from "../../lib/met";
 import { gaugeMarkers, riverLegend, useRivers } from "../../lib/rivers";
@@ -68,6 +69,7 @@ function KeyBar({ onSaved }: { onSaved: () => void }) {
 }
 
 function Console() {
+  const { t } = useWords();
   const info = useLoad(api.info).result;
   const rivers = useRivers();
   const reports = useLoad(api.officer.reports);
@@ -78,12 +80,12 @@ function Console() {
   const index = chosen ?? last;
   const time = rivers.times[index] ?? 0;
   const markers = [
-    ...gaugeMarkers(rivers.gauges, rivers.history, info, time),
+    ...gaugeMarkers(rivers.gauges, rivers.history, info, time, t),
     ...reportMarkers(reports.result ?? [], () => setTab("reports")),
   ];
   const floods = useFloods(rivers, time);
   const met = useMetWarnings(chosen === null ? null : time);
-  const metMap = metOnMap(met.shown, info);
+  const metMap = metOnMap(met.shown, info, t);
 
   return (
     <>
@@ -93,7 +95,7 @@ function Console() {
           <TimeSlider times={rivers.times} index={index} onChange={(i) => setChosen(i === last ? null : i)} />
           {info && (
             <Legend items={[
-              ...riverLegend(info), ...floods.legend, ...metMap.legend,
+              ...riverLegend(info, t), ...floods.legend, ...metMap.legend,
               { label: "Citizen report", colour: REPORT_COLOUR }, { label: "SOS", colour: SOS_COLOUR },
             ]} />
           )}
@@ -106,7 +108,7 @@ function Console() {
               <RaisedRivers gauges={rivers.gauges} loaded={rivers.loaded} />
               <h3>Weather warnings now</h3>
               {met.now.length === 0 && <p className="muted">The Department of Meteorology has no warnings out.</p>}
-              <MetWarningList warnings={met.now} language="en" showAreas />
+              <MetWarningList warnings={met.now} showAreas />
               <p className="muted">
                 Last 48 hours: {(reports.result ?? []).filter((report) => report.sos).length} SOS calls,{" "}
                 {reports.result?.length ?? 0} citizen reports in all.

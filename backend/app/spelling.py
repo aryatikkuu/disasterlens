@@ -1,11 +1,21 @@
 """Comparing Sri Lankan place names, which are spelled in many ways in English."""
 
 import re
+from collections.abc import Iterable
+
+SCRIPTS = {"si": "[\u0d80-\u0dff]", "ta": "[\u0b80-\u0bff]"}  # the letters Sinhala and Tamil are written in
 
 
 def letters(name: str) -> str:
     """e.g. "Nuwara Eliya" -> "nuwaraeliya"."""
     return re.sub(r"[^a-z]", "", name.lower())
+
+
+def by_language(names: Iterable[str]) -> dict[str, str]:
+    """The Sinhala and Tamil names among these, e.g. {"si": "කොළඹ", "ta": "கொழும்பு"}."""
+    return {
+        language: name for name in names for language, script in SCRIPTS.items() if re.match(script, name)
+    }
 
 
 def sounds(name: str) -> str:

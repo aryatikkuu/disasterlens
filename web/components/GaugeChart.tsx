@@ -3,12 +3,12 @@
 // Hover to read any point; the dotted line marks the time chosen on the map slider.
 
 import { useState } from "react";
-import { formatDay, formatTime } from "../lib/format";
+import { useWords } from "../lib/language";
 import type { HistoryPoint, Severity } from "../lib/types";
 
 const WIDTH = 360;
 const HEIGHT = 180;
-const PAD = { top: 12, right: 78, bottom: 22, left: 34 };
+const PAD = { top: 12, right: 100, bottom: 22, left: 34 };
 const INK = "#1f2933";
 const MUTED = "#8a96a3";
 
@@ -20,8 +20,9 @@ type Props = {
 };
 
 export default function GaugeChart({ points, steps, levels, marker }: Props) {
+  const words = useWords();
   const [hover, setHover] = useState<HistoryPoint | null>(null);
-  if (points.length < 2) return <p className="muted">Not enough readings to draw a chart.</p>;
+  if (points.length < 2) return <p className="muted">{words.t("Not enough readings to draw a chart.")}</p>;
 
   const times = points.map(([time]) => time);
   const values = [...points.map(([, level]) => level), ...(steps ?? [])];
@@ -45,7 +46,7 @@ export default function GaugeChart({ points, steps, levels, marker }: Props) {
         <line x1={PAD.left} x2={WIDTH - PAD.right} y1={HEIGHT - PAD.bottom} y2={HEIGHT - PAD.bottom} stroke="#d9dee3" />
         {[t0, t1].map((time) => (
           <text key={time} x={x(time)} y={HEIGHT - 6} fontSize="10" fill={MUTED} textAnchor={time === t0 ? "start" : "end"}>
-            {formatDay(time)}
+            {words.day(time)}
           </text>
         ))}
         {/* level axis: lowest and highest */}
@@ -59,7 +60,7 @@ export default function GaugeChart({ points, steps, levels, marker }: Props) {
           <g key={step}>
             <line x1={PAD.left} x2={WIDTH - PAD.right} y1={y(step)} y2={y(step)} stroke={levels[i + 1]?.colour} strokeDasharray="4 3" />
             <text x={WIDTH - PAD.right + 4} y={y(step) + 3} fontSize="10" fill={INK}>
-              {levels[i + 1]?.label} {step}
+              {levels[i + 1] && words.t(levels[i + 1].label)} {step}
             </text>
           </g>
         ))}
@@ -75,7 +76,9 @@ export default function GaugeChart({ points, steps, levels, marker }: Props) {
         )}
       </svg>
       <figcaption className="muted">
-        {hover ? `${formatTime(hover[0])}: highest level ${hover[1]}` : "River level over the last 30 days. Touch the line to read it."}
+        {hover
+          ? words.t("{time}: highest level {level}", { time: words.time(hover[0]), level: hover[1] })
+          : words.t("River level over the last 30 days. Touch the line to read it.")}
       </figcaption>
     </figure>
   );

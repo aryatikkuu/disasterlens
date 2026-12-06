@@ -4,13 +4,15 @@
 import { useState } from "react";
 import { api } from "../../lib/api";
 import { useAction } from "../../lib/hooks";
-import type { Language, Point } from "../../lib/types";
+import { useWords } from "../../lib/language";
+import type { Point } from "../../lib/types";
 import { Status } from "../ui";
 
-type Props = { point: Point; language: Language };
+type Props = { point: Point };
 type Message = { question: string; answer: string };
 
-export default function AskBox({ point, language }: Props) {
+export default function AskBox({ point }: Props) {
+  const { language, t } = useWords();
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const ask = useAction(async (text: string, voice?: Blob) => {
@@ -19,7 +21,7 @@ export default function AskBox({ point, language }: Props) {
       .forEach(([key, value]) => form.append(key, String(value)));
     if (voice) form.append("audio", voice, "question.webm");
     const { answer } = await api.ask(form);
-    setMessages((previous) => [...previous, { question: text || "(voice note)", answer }]);
+    setMessages((previous) => [...previous, { question: text || t("(voice note)"), answer }]);
     setQuestion("");
   });
   const recorder = useRecorder((voice) => ask.run("", voice));
@@ -35,13 +37,13 @@ export default function AskBox({ point, language }: Props) {
       <textarea
         value={question}
         onChange={(event) => setQuestion(event.target.value)}
-        placeholder="e.g. Is it safe to stay home tonight?"
+        placeholder={t("e.g. Is it safe to stay home tonight?")}
         rows={2}
       />
       <div className="row">
-        <button disabled={!question.trim() || ask.busy} onClick={() => ask.run(question)}>Ask</button>
+        <button disabled={!question.trim() || ask.busy} onClick={() => ask.run(question)}>{t("Ask")}</button>
         <button disabled={ask.busy} onClick={recorder.recording ? recorder.stop : recorder.start}>
-          {recorder.recording ? "Stop and send" : "Record a voice note"}
+          {recorder.recording ? t("Stop and send") : t("Record a voice note")}
         </button>
       </div>
       <Status busy={ask.busy} error={ask.error || recorder.error} />

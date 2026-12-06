@@ -1,15 +1,15 @@
 // Warnings from the Department of Meteorology, in its own words and the reader's language.
 
-import { formatTime } from "../lib/format";
-import type { Language, MetWarning } from "../lib/types";
+import { useWords } from "../lib/language";
+import type { MetWarning } from "../lib/types";
 
 type Props = {
   warnings: MetWarning[];
-  language: Language;
   showAreas?: boolean; // officers see which districts and DS divisions each warning covers
 };
 
-export default function MetWarningList({ warnings, language, showAreas = false }: Props) {
+export default function MetWarningList({ warnings, showAreas = false }: Props) {
+  const { language, t, time } = useWords();
   return warnings.map((warning) => (
     <blockquote key={warning.id} style={{ borderColor: warning.colour }}>
       <p><strong>{warning.headline[language] || warning.headline.en}</strong></p>
@@ -22,7 +22,7 @@ export default function MetWarningList({ warnings, language, showAreas = false }
         </p>
       )}
       <small className="muted">
-        From the Department of Meteorology, {formatTime(warning.starts)} to {formatTime(warning.until)}
+        {t("From the Department of Meteorology, {from} to {until}", { from: time(warning.starts), until: time(warning.until) })}
       </small>
     </blockquote>
   ));

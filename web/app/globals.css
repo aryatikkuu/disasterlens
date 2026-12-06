@@ -33,6 +33,7 @@ blockquote { margin: 6px 0; padding: 8px 10px; border-left: 4px solid #c62828; b
 .stack { display: flex; flex-direction: column; gap: 8px; }
 .row { display: flex; gap: 8px; align-items: center; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.topbar .tabs { margin: 0; }
 .tabs .active { background: #1f2933; color: #fff; }
 .badge.sos { background: #b71c1c; }
 pre { white-space: pre-wrap; font-size: 12px; background: #f3f6f9; padding: 8px; border-radius: 6px; }

@@ -7,17 +7,19 @@ import type { MapArea, MapImage } from "../components/RiverMap";
 import type { LegendItem } from "../components/ui";
 import { api } from "./api";
 import { useLoad } from "./hooks";
+import { useWords, type Words } from "./language";
 import { gaugesAt, type useRivers } from "./rivers";
 import type { FloodArea, ModelledFlood, Point } from "./types";
 
-const PAST_FLOOD = { label: "Land that flooded before", colour: "#1e88e5", area: true };
-const MODELLED_FLOOD = { label: "Could flood in a very big flood (estimate)", colour: "#4fc3f7", area: true };
+const PAST_COLOUR = "#1e88e5";
+const MODEL_COLOUR = "#4fc3f7";
 const CREDIT = "Past flood maps: Irrigation Department, Sri Lanka";
 
 type Picked = { point: Point; basin?: string } | null;
 
 /** The flood areas and model pictures to draw at `time`, and their legend entries. */
 export function useFloods(rivers: ReturnType<typeof useRivers>, time: number, picked: Picked = null) {
+  const { t } = useWords();
   const official = useLoad(api.floodAreas).result;
   const high = gaugesAt(rivers.gauges, rivers.history, time).filter(({ point }) => point[2] > 0);
   const shown = new Set([...high.map(({ gauge }) => gauge.basin), ...(picked?.basin ? [picked.basin] : [])]);
@@ -29,18 +31,20 @@ export function useFloods(rivers: ReturnType<typeof useRivers>, time: number, pi
     ...(picked && unmapped(picked.basin) ? [picked.point] : []),
   ];
   const images = useModelPictures(modelAround);
-  const areas = officialAreas(official ?? [], shown);
-  const legend: LegendItem[] = [...(areas.length ? [PAST_FLOOD] : []), ...(images.length ? [MODELLED_FLOOD] : [])];
+  const areas = officialAreas(official ?? [], shown, t);
+  const legend: LegendItem[] = [];
+  if (areas.length) legend.push({ label: t("Land that flooded before"), colour: PAST_COLOUR, area: true });
+  if (images.length) legend.push({ label: t("Could flood in a very big flood (estimate)"), colour: MODEL_COLOUR, area: true });
   return { areas, images, legend };
 }
 
 /** Official past-flood areas of the rivers to show, all in one water colour. */
-function officialAreas(areas: FloodArea[], shown: Set<string>): MapArea[] {
+function officialAreas(areas: FloodArea[], shown: Set<string>, t: Words["t"]): MapArea[] {
   return areas.filter((area) => shown.has(area.basin)).map((area) => ({
     id: `flood-${area.name}`,
     geometry: area.geometry,
-    colour: PAST_FLOOD.colour,
-    label: `Flooded in ${area.year} (${area.basin})`,
+    colour: PAST_COLOUR,
+    label: t("Flooded in {year} ({river})", { year: area.year, river: area.basin }),
     credit: CREDIT,
   }));
 }

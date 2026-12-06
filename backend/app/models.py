@@ -21,6 +21,21 @@ def new_id() -> str:
     return uuid.uuid4().hex[:12]
 
 
+class Phrase(BaseModel):
+    """A sentence with gaps, e.g. "There is no river gauge within {km} km.", and what fills them.
+    The web app can translate it (web/lib/translations.json); as text it reads in English."""
+
+    text: str
+    values: dict[str, str | int] = {}
+
+    def __str__(self) -> str:
+        return self.text.format(**self.values)
+
+
+def phrase(text: str, **values: str | int) -> Phrase:
+    return Phrase(text=text, values=values)
+
+
 class Severity(BaseModel):
     """One step on a hazard's warning ladder, e.g. "Minor flood"."""
 
@@ -83,6 +98,8 @@ class GaugeHistory(BaseModel):
 
 class Place(BaseModel):
     name: str
+    names: dict[Language, str] = {}  # its Sinhala and Tamil names, where known
+    near: bool = False  # the point is only near the town or village it is named after
     district: str | None
     lat: float
     lon: float
@@ -218,7 +235,7 @@ class PlaceStatus(BaseModel):
     place: Place
     severity: Severity  # the worse of the river and the rain (the Met warning, or else the forecast)
     headline: str  # what the level means, e.g. "Be ready", or what could not be checked
-    reasons: list[str]  # short, plain sentences
+    reasons: list[Phrase]  # short, plain sentences
     advice: list[str]  # a few short steps
     gauge: GaugeStatus | None
     gauge_distance_km: float | None

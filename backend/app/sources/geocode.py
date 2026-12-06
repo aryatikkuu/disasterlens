@@ -18,7 +18,7 @@ import httpx
 from ..cache import cached
 from ..geo import inside, km_between
 from ..models import Place
-from ..spelling import letters, sounds
+from ..spelling import by_language, letters, sounds
 from . import overpass
 from .http import get_json
 from .outlines import load_outlines, save_outlines
@@ -29,7 +29,7 @@ KINDS = ("city", "town", "suburb", "village", "quarter", "neighbourhood", "hamle
 TOWNS_QUERY = f'{overpass.IN_SRI_LANKA}node["place"~"^({"|".join(KINDS)})$"]["name"](area.lk);out;'
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 LIMIT = 5
-HERE_KM = 2  # further than this from the nearest town or village, a place is called "Near" it
+HERE_KM = 2  # further than this from the nearest town or village, a place is only near it
 DAY, FOREVER = 24 * 3600, 10**9
 _turn = threading.Lock()  # one online request at a time, a second apart, as Nominatim asks
 
@@ -45,12 +45,12 @@ class Geocoder:
         km, nearest = min(
             ((km_between(lat, lon, town.lat, town.lon), town) for town, _ in _towns()), key=lambda found: found[0]
         )
-        return Place(
-            name=nearest.name if km <= HERE_KM else f"Near {nearest.name}",
-            district=_district_at(lat, lon) or nearest.district,  # just off the coast, use the nearest town's
-            lat=lat,
-            lon=lon,
-        )
+        return nearest.model_copy(update={
+            "near": km > HERE_KM,
+            "district": _district_at(lat, lon) or nearest.district,  # just off the coast, use the nearest town's
+            "lat": lat,
+            "lon": lon,
+        })
 
 
 def _by_name(query: str) -> list[Place]:
@@ -84,7 +84,11 @@ def _online(query: str) -> list[Place]:
 def _towns() -> list[tuple[Place, list[str]]]:
     """Every saved town and village, biggest first, with the keys its names are found by."""
     towns = json.loads(TOWNS_FILE.read_text(encoding="utf-8"))["towns"]
-    return [(Place(**town), [_key(name) for name in (town["name"], *town.get("also", []))]) for town in towns]
+    return [
+        (Place(**town, names=by_language(also)), [_key(name) for name in (town["name"], *also)])
+        for town in towns
+        for also in [town.get("also", [])]
+    ]
 
 
 @cached(seconds=FOREVER)

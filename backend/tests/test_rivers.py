@@ -60,6 +60,5 @@ def test_nearest_gauge(rivers):
 def test_a_place_names_its_nearest_gauge_and_how_far_it_is(rivers):
     service, _, _ = rivers
     nearest = service.nearest(6.9, 80.2)  # about 22 km east of the gauge
-    assert _reasons(nearest, [], None, [], 0) == [
-        "The nearest river gauge, G on the Kelani Ganga (22 km away), is at Alert level and rising."
-    ]
+    [reason] = _reasons(nearest, [], None, [], 0)
+    assert str(reason) == "The nearest river gauge, G on the Kelani Ganga (22 km away), is at Alert level and rising."

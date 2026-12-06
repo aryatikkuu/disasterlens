@@ -22,9 +22,9 @@ def describe_place(status: PlaceStatus) -> str:
     """The person's place: its warning level, the reasons, and any official warnings."""
     place = status.place
     lines = [
-        f"Place: {place.name}" + (f", {place.district} District" if place.district else ""),
+        f"Place: {'near ' if place.near else ''}{place.name}" + (f", {place.district} District" if place.district else ""),
         f"Warning level here: {status.severity.label}",
-        *status.reasons,
+        *map(str, status.reasons),
         f"Standard advice for this level: {status.headline}. {' '.join(status.advice)}",
     ]
     lines += [f"Approved official warning: {warning.text.en}" for warning in status.warnings]
