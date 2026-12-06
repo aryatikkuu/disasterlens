@@ -56,6 +56,7 @@ gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --
 | github.com/nuuuwan/lk_irrigation | The last 28 days of the same gauges |
 | dmc.gov.lk | Official reports (PDF) for drafting |
 | Department of Meteorology warning feed (CAP, was.meteo.gov.lk) | Weather warnings in force now, in Sinhala, Tamil and English, with their districts, DS divisions and area outline. Public, no key. The feed has no past warnings |
+| geoBoundaries, Sri Lanka DS divisions (OCHA, from the Survey Department) | The outlines of all 330 DS divisions, to place the DS divisions a Met warning names. Licence CC BY 3.0 IGO; the trimmed copy in `backend/app/data` is refreshed with `python -m app.cli ds-divisions` |
 | Open-Meteo | Rain forecast, used where the Department of Meteorology has no warning |
 | OpenStreetMap Nominatim / Google Places | Place names, districts, nearest help |
 
@@ -67,7 +68,7 @@ These are prototype choices, not official rules:
 |---|---|
 | Where the Department of Meteorology has a Heavy Rain warning, its yellow, amber and red set the rain level (Alert, Minor flood and Major flood ranks). Elsewhere the forecast is used and called an estimate | `backend/app/hazards/flood.py`, `backend/app/services/places.py` |
 | Rain levels from the forecast at 75, 100 and 150 mm in 24 hours | `backend/app/hazards/flood.py` |
-| A Met warning covers a place inside its outline or in a district it names. DS divisions named outside the outline are not matched yet, as place names do not come with their DS division | `backend/app/sources/met_warnings.py` |
+| A Met warning covers a place inside its outline, in a district it names, or in a DS division it names. DS names are matched allowing for different spellings, plus a short list of checked aliases (such as Avissawella for Seethawaka). Names still not found are shown to officers to check by hand | `backend/app/sources/met_warnings.py`, `backend/app/sources/ds_divisions.py` |
 | Approved warnings show for 24 hours | `backend/app/services/records.py` |
 | A lone odd reading is smoothed out; the newest reading is kept as measured | `backend/app/services/rivers.py` |
 | A place's level is the worse of its nearest gauge (any distance) and its rain | `backend/app/services/places.py` |

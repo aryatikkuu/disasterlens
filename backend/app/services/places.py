@@ -78,7 +78,7 @@ class PlaceService:
             gauge_distance_km=distance,
             rain=rain,
             warnings=self._warnings.active(place.district),
-            met_warnings=met,
+            met_warnings=[warning.model_copy(update={"geometry": None}) for warning in met],  # the map has it
         )
 
     def help(self, lat: float, lon: float) -> list[HelpPlace]:

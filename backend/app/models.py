@@ -164,6 +164,7 @@ class MetWarning(BaseModel):
     until: int
     districts: list[str]
     divisions: list[str]  # DS divisions named on top of the districts
+    unplaced: list[str]  # named DS divisions whose outline could not be found, so not on the map
     geometry: dict | None  # the warned area as a GeoJSON MultiPolygon, when the warning has one
 
 

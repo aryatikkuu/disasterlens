@@ -23,6 +23,7 @@ from .sources.flood_maps import FloodMaps
 from .sources.flood_model import FloodModel
 from .sources.gauges import IrrigationGauges
 from .sources.geocode import Nominatim
+from .sources.ds_divisions import DsDivisions
 from .sources.help import GooglePlaces, OpenStreetMap
 from .sources.met_warnings import MetWarnings
 from .sources.history import OpenHistory
@@ -61,7 +62,7 @@ def build(settings: Settings) -> Container:
     audit = AuditLog(Collection(store, "ai_log", AuditEntry))
     gemini = Gemini(settings.gemini_model, audit, settings.ai_enabled)
     help_finder = GooglePlaces(settings.maps_key) if settings.maps_key else OpenStreetMap()
-    flood_maps, flood_model, met = FloodMaps(), FloodModel(), MetWarnings()
+    flood_maps, flood_model, met = FloodMaps(), FloodModel(), MetWarnings(DsDivisions())
     places = PlaceService(rivers, OpenMeteo(), geocoder, help_finder, flood_maps, flood_model, met, warnings, hazard)
     citizen = CitizenHelper(gemini, rivers)
     dmc = DmcReports()

@@ -18,6 +18,7 @@ export default function MetWarningList({ warnings, language, showAreas = false }
         <p className="muted">
           Districts: {warning.districts.join(", ") || "none"}
           {warning.divisions.length > 0 && <>. Also these DS divisions: {warning.divisions.join(", ")}</>}
+          {warning.unplaced.length > 0 && <>. Not found on the map, so check by hand: {warning.unplaced.join(", ")}</>}
         </p>
       )}
       <small className="muted">

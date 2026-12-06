@@ -21,6 +21,11 @@ def test_any_part_of_a_multipolygon_counts():
     assert inside(lat=2, lon=12, geometry=shapes)
 
 
+def test_overlapping_polygons_do_not_cancel_out():
+    shapes = {"type": "MultiPolygon", "coordinates": [[SQUARE], [SQUARE]]}
+    assert inside(lat=0.5, lon=0.5, geometry=shapes)
+
+
 def test_flood_names_use_our_river_spelling():
     kelani = _year_and_name("Kelani Ganga", {"Flooding_area": "Kelani Ganag Flood 2016 Major"})
     assert kelani == {"year": 2016, "name": "Kelani Ganga flood 2016 (major)"}

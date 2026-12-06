@@ -68,6 +68,7 @@ export type MetWarning = {
   until: number;
   districts: string[];
   divisions: string[];
+  unplaced: string[]; // named DS divisions not found on the map
   geometry: Geometry | null;
 };
 
