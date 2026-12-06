@@ -23,7 +23,7 @@ GEMINI_API_KEY=... .venv/bin/uvicorn app.main:app --port 8000
 cd web && npm install && npm run dev            # http://localhost:3000
 ```
 
-Tests: `cd backend && .venv/bin/python -m pytest`
+Tests: `cd backend && .venv/bin/python -m pytest` (add `TEST_DATABASE_URL=postgresql://…` to test the Postgres store too)
 
 ## Settings
 
@@ -33,7 +33,21 @@ Tests: `cd backend && .venv/bin/python -m pytest`
 | `GEMINI_MODEL` | Default `gemini-4-hydrogen` |
 | `GOOGLE_MAPS_API_KEY` | Nearest help from Google Places. Without it, the saved OpenStreetMap list is used |
 | `OFFICER_KEY` | Required for officer and job routes. **Set it in any shared deployment** |
-| `STORE` | `sqlite` (default) or `firestore` |
+| `STORE` | `sqlite` (default), `postgres` or `firestore` |
+| `DATABASE_URL` | The Postgres address, when `STORE=postgres` |
+| `COLLECT_EVERY_MINUTES` | Runs the collect job inside the app, for hosts without a timer. `0` (default) leaves it to an outside timer |
+
+## Deploy on Render (free, no card)
+
+1. Put this repository on GitHub.
+2. On render.com, sign in with GitHub, choose **New > Blueprint** and pick the repository. Render reads `render.yaml`.
+3. Check that the app and the database both say **Free**, paste your Gemini key when asked, and apply.
+4. When the build finishes, open the app's link. The officer key is under the app's **Environment** tab.
+
+The app loads the last month of river data each time it starts, then collects every 15 minutes while it is awake. Limits of the free plan:
+
+- The app sleeps after 15 minutes without visitors and takes about a minute to wake. Met warnings that start and end while it sleeps are not saved.
+- Render deletes free databases 30 days after they are created, unless upgraded to a paid plan.
 
 ## Deploy on Google Cloud
 

@@ -7,3 +7,4 @@ python-multipart
 google-genai
 google-adk
 google-cloud-firestore
+psycopg[binary,pool]

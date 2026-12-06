@@ -3,6 +3,8 @@
 Run locally with:  uvicorn app.main:app --reload
 """
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import httpx
@@ -16,13 +18,19 @@ from google.genai import errors as gemini_errors
 from .ai.gemini import AiUnavailable
 from .api import citizen, jobs, officer
 from .config import Settings, load_settings
-from .container import build
+from .container import Container, build
+from .services.data_timer import DataTimer
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
-    app = FastAPI(title="DisasterLens", description="A two-way flood warning line for Sri Lanka.")
-    app.state.container = build(settings)
+    container = build(settings)
+    app = FastAPI(
+        title="DisasterLens",
+        description="A two-way flood warning line for Sri Lanka.",
+        lifespan=_with_timer(container),
+    )
+    app.state.container = container
     app.add_middleware(GZipMiddleware)  # the flood maps and river history are large but compress well
     app.add_middleware(
         CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"]
@@ -46,6 +54,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if Path(settings.web_dir).is_dir():
         app.mount("/", StaticFiles(directory=settings.web_dir, html=True), name="web")
     return app
+
+
+def _with_timer(container: Container):
+    """Start the in-app collect timer when the server starts, if the settings ask for one."""
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        minutes = container.settings.collect_every_minutes
+        if minutes:
+            DataTimer(container.collector, minutes).start()
+        yield
+
+    return lifespan
 
 
 app = create_app()

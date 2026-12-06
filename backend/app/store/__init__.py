@@ -1,4 +1,4 @@
-"""Storage: one small contract, a local and a cloud implementation."""
+"""Storage: one small contract, with a local, a Postgres and a Firestore implementation."""
 
 from ..config import Settings
 from .base import DocumentStore
@@ -11,6 +11,10 @@ def make_store(settings: Settings) -> DocumentStore:
         from .firestore import FirestoreStore  # imported here so laptops need no cloud login
 
         return FirestoreStore()
+    if settings.store == "postgres":
+        from .postgres import PostgresStore
+
+        return PostgresStore(settings.database_url)
     from .sqlite import SqliteStore
 
     return SqliteStore(settings.sqlite_path)

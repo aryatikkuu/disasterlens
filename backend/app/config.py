@@ -18,13 +18,15 @@ HOTLINES = {
 
 @dataclass(frozen=True)
 class Settings:
-    store: str  # "sqlite" on a laptop, "firestore" on Google Cloud
+    store: str  # "sqlite" on a laptop, "postgres" on Render, "firestore" on Google Cloud
     sqlite_path: str
+    database_url: str  # the Postgres address, when store is "postgres"
     gemini_model: str
     ai_enabled: bool  # False when no Gemini key is set: the data still works
     maps_key: str  # Google Maps key for nearest help; empty uses OpenStreetMap
     officer_key: str  # empty means officer and job routes are open (local use only)
     web_dir: str  # the built web app, served at /
+    collect_every_minutes: int  # run the collect job inside the app; 0 leaves it to an outside timer
     cors_origins: list[str]
 
 
@@ -34,6 +36,7 @@ def load_settings() -> Settings:
     return Settings(
         store=env.get("STORE", "sqlite"),
         sqlite_path=env.get("SQLITE_PATH", "disasterlens.db"),
+        database_url=env.get("DATABASE_URL", ""),
         gemini_model=env.get("GEMINI_MODEL", "gemini-4-hydrogen"),
         ai_enabled=any(
             env.get(name)
@@ -42,5 +45,6 @@ def load_settings() -> Settings:
         maps_key=env.get("GOOGLE_MAPS_API_KEY", ""),
         officer_key=env.get("OFFICER_KEY", ""),
         web_dir=env.get("WEB_DIR", "../web/out"),
+        collect_every_minutes=int(env.get("COLLECT_EVERY_MINUTES", "0")),
         cors_origins=env.get("CORS_ORIGINS", "http://localhost:3000").split(","),
     )

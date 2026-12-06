@@ -1,4 +1,4 @@
-# One container for Cloud Run: the Python API, serving the built web app at /.
+# One container for Cloud Run or Render: the Python API, serving the built web app at /.
 
 # 1. Build the web app into plain files (web/out).
 FROM node:22-slim AS web
