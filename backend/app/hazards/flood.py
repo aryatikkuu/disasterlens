@@ -30,7 +30,7 @@ FLOOD = HazardProfile(
     # the Met's own amber says "Be Prepared". Very heavy rain (red) is never lowered.
     rain_needs_history=2,
     # What each level means for a family, in a few words, then what to do. Kept short on purpose.
-    headlines=("No danger now", "Be ready", "Get ready to leave", "Danger: move to safety"),
+    headlines=("No flood danger now", "Be ready", "Get ready to leave", "Danger: move to safety"),
     advice=(
         ("Know where your nearest high ground is.", "Keep important papers in a waterproof bag."),
         ("Pack papers, medicines, water and a torch.", "Charge your phone.", "Listen for DMC news."),

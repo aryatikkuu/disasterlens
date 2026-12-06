@@ -22,8 +22,7 @@ def test_rain_levels():
     assert FLOOD.assess_rain(150).key == "very_heavy"
 
 
-def test_a_place_that_could_not_be_checked_never_sounds_safe():
-    assert FLOOD.headline_for(NOT_CHECKED, ["river", "rain"]) == "We can't check the river or the rain right now"
+def test_a_place_that_could_not_be_checked_gets_its_own_advice():
     assert FLOOD.advice_for(NOT_CHECKED) == ["Listen for DMC news.", "Call 117 to ask."]
 
 

@@ -3,7 +3,7 @@
 These rules, never the AI, decide how serious things are.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from ..models import MetWarning, Severity
@@ -56,10 +56,7 @@ class HazardProfile:
         """Whether a Met warning sets this hazard's rain level."""
         return warning.event in self.met_events
 
-    def headline_for(self, severity: Severity, unchecked: Iterable[str] = ()) -> str:
-        """What a place's level means or, when there is none, what could not be checked."""
-        if severity.rank < 0:
-            return f"We can't check the {' or the '.join(unchecked)} right now"
+    def headline_for(self, severity: Severity) -> str:
         return self.headlines[severity.rank]
 
     def advice_for(self, severity: Severity) -> list[str]:

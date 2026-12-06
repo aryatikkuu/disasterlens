@@ -19,6 +19,7 @@ from .records import WarningDesk
 from .rivers import RiverService
 
 STEADY_PER_HOUR = 0.02  # smaller changes than this count as steady, not rising or falling
+NEAR_KM = 40  # a normal level at a gauge further away than this does not make a place safe
 SRI_LANKA_TIME = timezone(timedelta(hours=5, minutes=30))
 
 Result = TypeVar("Result")
@@ -58,7 +59,7 @@ class PlaceService:
         lat, lon = _nearby(lat, lon)
         place = self._geocoder.name_of(lat, lon)
         nearest = self._rivers.nearest(lat, lon)
-        gauge, distance = nearest if nearest else (None, None)
+        gauge, distance = nearest or (None, None)
         rain = _or_fallback(lambda: self.rain(lat, lon), None)
         met = _or_fallback(lambda: covering(self._met.in_force(), lat, lon, place.district), [])
         met_rain = [warning for warning in met if self._hazard.sets_rain(warning)]
@@ -66,16 +67,16 @@ class PlaceService:
         flooded_before = past_floods is None or bool(past_floods)  # maps not reachable: stay on the safe side
         rain_level = self._rain_level(met_rain, rain, flooded_before)
         met_checked = self._met.up_to_date()
-        unchecked = _unchecked(gauge, met_rain, met_checked, rain)
+        unchecked = _unchecked(nearest, met_rain, met_checked, rain)
         severity = max(
             [s for s in (gauge and gauge.severity, rain_level) if s], key=lambda s: s.rank, default=NOT_CHECKED
         )
         if unchecked and severity.rank <= 0:
-            severity = NOT_CHECKED  # never say "No danger now" without checking both the river and the rain
+            severity = NOT_CHECKED  # never say there is no danger without checking both the river and the rain
         return PlaceStatus(
             place=place,
             severity=severity,
-            headline=self._hazard.headline_for(severity, unchecked),
+            headline=next(iter(unchecked)) if severity == NOT_CHECKED else self._hazard.headline_for(severity),
             reasons=[
                 *unchecked.values(),
                 *_reasons(nearest, met_rain, rain, past_floods or [], self._flood_model.depth_class(lat, lon)),
@@ -107,16 +108,22 @@ class PlaceService:
 
 
 def _unchecked(
-    gauge: GaugeStatus | None, met_rain: list[MetWarning], met_checked: bool, rain: Rain | None
+    nearest: tuple[GaugeStatus, float] | None, met_rain: list[MetWarning], met_checked: bool, rain: Rain | None
 ) -> dict[str, str]:
-    """What could not be checked, the river or the rain, each with a sentence that says so."""
+    """What could not be checked, the rain or the river: a headline for each, and why."""
     missing = {}
+    if not met_rain and not (met_checked and rain):
+        missing["We can't check the rain right now"] = (
+            "We can't get the rain forecast right now." if met_checked
+            else "We can't read the Department of Meteorology's warnings right now."
+        )
+    gauge, km = nearest or (None, None)
     if not gauge:
-        missing["river"] = "We have no river readings right now."
-    if not met_rain and not met_checked:
-        missing["rain"] = "We can't read the Department of Meteorology's warnings right now."
-    elif not met_rain and not rain:
-        missing["rain"] = "We can't get the rain forecast right now."
+        missing["We can't check the river right now"] = "We have no river readings right now."
+    elif km > NEAR_KM:
+        missing["No river gauge near here"] = f"There is no river gauge within {NEAR_KM} km."
+    elif gauge.severity.rank < 0:
+        missing["We can't check the river here"] = f"{_gauge_name(gauge, km)} has no warning levels set."
     return missing
 
 
@@ -130,12 +137,10 @@ def _reasons(
     """Why the place has its level, in short plain sentences built from the numbers.
     The exact numbers stay in the details below them."""
     reasons = []
-    if nearest:  # named with its distance, as the nearest gauge may be on another river
-        gauge, km = nearest
-        where = f"The nearest river gauge, {gauge.gauge.name} on the {gauge.gauge.basin} ({_distance(km)} away),"
+    gauge, km = nearest or (None, None)
+    if gauge and gauge.severity.rank >= 0:
         reasons.append(
-            f"{where} has no warning levels set." if gauge.severity.rank < 0
-            else f"{where} is at {gauge.severity.label} level and {_trend(gauge.rise_per_hour)}."
+            f"{_gauge_name(gauge, km)} is at {gauge.severity.label} level and {_trend(gauge.rise_per_hour)}."
         )
     if met_rain:  # the Department's own warning comes first; the forecast only fills the gaps
         reasons += [
@@ -164,8 +169,10 @@ def _trend(rise_per_hour: float | None) -> str:
     return "rising" if rise > STEADY_PER_HOUR else "falling" if rise < -STEADY_PER_HOUR else "not changing"
 
 
-def _distance(km: float) -> str:
-    return "less than 1 km" if km < 1 else f"{round(km)} km"
+def _gauge_name(gauge: GaugeStatus, km: float) -> str:
+    """A gauge with its distance, as the nearest one may be on another river."""
+    distance = "less than 1 km" if km < 1 else f"{round(km)} km"
+    return f"The nearest river gauge, {gauge.gauge.name} on the {gauge.gauge.basin} ({distance} away),"
 
 
 def _past(floods: list[FloodArea]) -> str:
