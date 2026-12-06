@@ -1,4 +1,4 @@
-"""The last 28 days of the same gauges, saved hourly by the open lk_irrigation project.
+"""Past readings of the same gauges, saved hourly by the open lk_irrigation project.
 
 github.com/nuuuwan/lk_irrigation copies the Irrigation Department's readings every hour,
 so we can show a month of history from day one, longer than the official 7 days.
@@ -9,15 +9,17 @@ from datetime import datetime, timedelta, timezone
 from ..models import Gauge, Reading
 from .http import get_json
 
-URL = "https://raw.githubusercontent.com/nuuuwan/lk_irrigation/main/data/alert_data.last_28_days.json"
+DATA = "https://raw.githubusercontent.com/nuuuwan/lk_irrigation/main/data"
+LAST_28_DAYS = f"{DATA}/alert_data.last_28_days.json"
+SINCE_NOVEMBER_2025 = f"{DATA}/alert_data.all.json"
 SRI_LANKA_TIME = timezone(timedelta(hours=5, minutes=30))  # the file's dates are local time
 
 
 class OpenHistory:
-    """Reads the 28-day history file: station name -> day -> time -> level."""
+    """Reads a history file: station name -> day -> time -> level."""
 
-    def fetch(self) -> list[Reading]:
-        stations = get_json(URL)["event_data"]
+    def fetch(self, url: str = LAST_28_DAYS) -> list[Reading]:
+        stations = get_json(url)["event_data"]
         return [
             Reading(gauge_id=Gauge.id_for(name), time=_to_time(day, clock), level=level)
             for name, days in stations.items()

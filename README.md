@@ -11,6 +11,7 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 - A map of Sri Lanka's 40 river gauges, with a slider to look back over 30 days. Rivers that are high are named on the map, such as "Mahaweli Ganga: Alert".
 - The land past floods reached is shaded blue, for rivers above normal and for the picked place's river. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled as a worst-case estimate.
 - The Department of Meteorology's warnings in force now are listed, and its heavy-rain warnings are shaded on the map.
+- A replay of Cyclone Ditwah (November 2025) from the real river readings: 19 of 39 gauges reached Major flood. Pick a place to see when the app would have warned it.
 - Tap, search or use your location to pick a place. It shows the level in plain words and why, any official warning (from the Department of Meteorology or the DMC), a 30-day river chart, the rain forecast, and the nearest hospitals, police and fire stations (also on the map as 🏥 👮 🚒).
 - Tabs to ask a question (text or voice), check a rumour, send a report (photo or SOS) and make a family plan.
 
@@ -50,6 +51,7 @@ Data jobs, run from `backend` with `.venv/bin/python -m app.cli <job>`:
 |---|---|
 | `backfill` | Loads the last month of river readings. Safe to run again |
 | `collect` | Saves the latest readings and Met warnings |
+| `ditwah` | Rebuilds the saved Cyclone Ditwah replay |
 | `flood-model` | Rebuilds the saved flood model grid |
 | `ds-divisions` | Rebuilds the saved DS division outlines |
 | `help-places` | Rebuilds the saved list of hospitals, police and fire stations |
@@ -151,7 +153,7 @@ gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --
 | Source | Gives |
 |---|---|
 | Irrigation Department gauge service (ArcGIS) | Live levels for about the last 7 days, and each gauge's alert, minor and major flood levels |
-| github.com/nuuuwan/lk_irrigation | The last 28 days of the same gauges, so the history covers a month from the start |
+| github.com/nuuuwan/lk_irrigation | The last 28 days of the same gauges, so the history covers a month from the start, and Cyclone Ditwah's readings for the replay. Licence MIT |
 | Irrigation Department flood maps (ArcGIS) | The land 17 past floods reached on 15 rivers |
 | EU Copernicus GloFAS global river flood hazard maps (JRC) | A modelled 1-in-100-year flood at about 90 m, for rivers without an official map. Licence ODbL 1.0: the Sri Lanka grid in `backend/app/data` is made from it and shared under the same licence |
 | Department of Meteorology warning feed (CAP, was.meteo.gov.lk) | Weather warnings in force now, in Sinhala, Tamil and English, with their districts, DS divisions and area outline. Public, no key. The feed keeps no past warnings, so each collect run saves them, and the slider shows them from the day collecting began |
@@ -174,7 +176,8 @@ These are prototype choices, not official rules:
 | A Met warning covers a place inside its outline, in a district it names, or in a DS division it names. DS names are matched allowing for different spellings, plus a short list of checked aliases (such as Avissawella for Seethawaka). Names still not found are shown to officers to check by hand | `backend/app/sources/met_warnings.py`, `backend/app/sources/ds_divisions.py` |
 | "No flood danger now" shows only when the river, the Met warnings (read in the last hour) and the rain forecast could all be checked. The river counts as checked when the nearest gauge has warning levels, is within 40 km and reported in the last 6 hours. Otherwise the place says what can't be checked. A known danger always shows | `backend/app/services/places.py` |
 | The Sinhala and Tamil on the citizen screens were drafted with AI and still need checking by people who speak them. Warnings from the Department of Meteorology are in its own words. Towns without a Sinhala or Tamil name in OpenStreetMap are shown in English | `web/lib/translations.json` |
-| Gauges can go silent in a flood, as 15 of 39 did in Cyclone Ditwah. A reading over 6 hours old can still show danger, but never that there is none. After 48 hours the river's level is not known, and after 7 days the gauge is left out. While the nearest gauge is silent, the next ones within 40 km are used too, up to the first that still reports | `backend/app/services/rivers.py` |
+| Gauges can go silent in a flood, as 13 of 39 did for a day or more in Cyclone Ditwah. A reading over 6 hours old can still show danger, but never that there is none. After 48 hours the river's level is not known, and after 7 days the gauge is left out. While the nearest gauge is silent, the next ones within 40 km are used too, up to the first that still reports | `backend/app/services/rivers.py` |
+| The Cyclone Ditwah replay uses today's warning levels, and river levels only: no rain or official warnings from then | `backend/app/services/replay.py` |
 | Approved warnings show for 24 hours | `backend/app/services/records.py` |
 | A lone odd reading is smoothed out; the newest reading is kept as measured | `backend/app/services/rivers.py` |
 | A place's level is the worse of its nearest gauge and its rain. A high gauge counts at any distance, as it may be upstream. The reason names that gauge and how far it is, as it may be on another river | `backend/app/services/places.py` |

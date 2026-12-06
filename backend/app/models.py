@@ -94,6 +94,15 @@ class GaugeHistory(BaseModel):
     points: list[tuple[int, float, int]]  # (time, level, severity rank)
 
 
+class Replay(BaseModel):
+    """A past flood's real river readings, to watch on the map. Never mixed with what is happening now."""
+
+    gauges: list[Gauge]
+    history: list[GaugeHistory]
+    reached: dict[str, list[int | None]]  # gauge id -> when it first reached each of its warning levels
+    facts: list[Phrase]  # what happened, in short sentences
+
+
 # --- a place on the map ---------------------------------------------------------
 
 

@@ -5,6 +5,7 @@
     python -m app.cli flood-model   # once: save Sri Lanka's part of the global flood model
     python -m app.cli ds-divisions  # once: save the DS division outlines
     python -m app.cli help-places   # once: save Sri Lanka's hospitals, police and fire stations
+    python -m app.cli ditwah        # once: save Cyclone Ditwah's river readings for the replay
     python -m app.cli place-names   # once: save Sri Lanka's towns, villages and district outlines
 """
 
@@ -13,21 +14,24 @@ import sys
 
 from .config import load_settings
 from .container import build
+from .services.replay import build_file as save_ditwah
 from .sources.ds_divisions import build_file as save_ds_divisions
 from .sources.flood_model import build_grid
 from .sources.geocode import build_file as save_place_names
 from .sources.help import build_file as save_help_places
 
+SAVE_JOBS = {
+    "ditwah": save_ditwah,
+    "flood-model": build_grid,
+    "ds-divisions": save_ds_divisions,
+    "help-places": save_help_places,
+    "place-names": save_place_names,
+}
+
 if __name__ == "__main__":
     job = sys.argv[1] if len(sys.argv) > 1 else ""
-    if job == "flood-model":
-        print(json.dumps(build_grid()))
-    elif job == "ds-divisions":
-        print(json.dumps(save_ds_divisions()))
-    elif job == "help-places":
-        print(json.dumps(save_help_places()))
-    elif job == "place-names":
-        print(json.dumps(save_place_names()))
+    if job in SAVE_JOBS:
+        print(json.dumps(SAVE_JOBS[job]()))
     elif job in ("collect", "backfill"):
         print(json.dumps(getattr(build(load_settings()).collector, job)()))
     else:

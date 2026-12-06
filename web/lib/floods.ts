@@ -8,7 +8,7 @@ import type { LegendItem } from "../components/ui";
 import { api } from "./api";
 import { useLoad } from "./hooks";
 import { useWords, type Words } from "./language";
-import { gaugesAt, type useRivers } from "./rivers";
+import { gaugesAt, type RiverView } from "./rivers";
 import type { FloodArea, ModelledFlood, Point } from "./types";
 
 const PAST_COLOUR = "#1e88e5";
@@ -18,10 +18,10 @@ const CREDIT = "Past flood maps: Irrigation Department, Sri Lanka";
 type Picked = { point: Point; basin?: string } | null;
 
 /** The flood areas and model pictures to draw at `time`, and their legend entries. */
-export function useFloods(rivers: ReturnType<typeof useRivers>, time: number, picked: Picked = null) {
+export function useFloods(rivers: RiverView, time: number, picked: Picked = null) {
   const { t } = useWords();
   const official = useLoad(api.floodAreas).result;
-  const high = gaugesAt(rivers.gauges, rivers.history, time).filter(({ point }) => point[2] > 0);
+  const high = gaugesAt(rivers, time).filter(({ point }) => point[2] > 0);
   const shown = new Set([...high.map(({ gauge }) => gauge.basin), ...(picked?.basin ? [picked.basin] : [])]);
 
   const mapped = new Set((official ?? []).map((area) => area.basin));

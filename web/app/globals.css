@@ -20,8 +20,9 @@ blockquote { margin: 6px 0; padding: 8px 10px; border-left: 4px solid #c62828; b
 .panel.wide { width: 520px; }
 .panel { width: 420px; overflow-y: auto; padding: 12px; border-left: 1px solid #e3e7eb; }
 
-.slider { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid #e3e7eb; }
-.slider input { flex: 1; }
+.replay-banner { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 8px 12px; background: #4a148c; color: #fff; }
+.slider { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid #e3e7eb; }
+.slider input { flex: 1; min-width: 120px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 4px 12px 10px; font-size: 15px; }
 .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; border: 1px solid rgba(0, 0, 0, 0.15); }
 .legend i.area { border-radius: 3px; opacity: 0.6; }

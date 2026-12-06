@@ -9,7 +9,7 @@ from pathlib import Path
 
 from app.config import HOTLINES
 from app.hazards import FLOOD, UNKNOWN
-from app.services import places
+from app.services import places, replay
 from app.sources.flood_maps import LAYERS
 from app.sources.flood_model import DEPTHS
 from app.sources.geocode import _districts
@@ -20,12 +20,14 @@ TRANSLATIONS = json.loads(
 )
 
 
-def place_texts() -> list[str]:
-    """Every sentence and headline written in places.py."""
-    nodes = list(ast.walk(ast.parse(inspect.getsource(places))))
+def texts_in(module) -> list[str]:
+    """Every sentence and headline written in a module."""
+    nodes = list(ast.walk(ast.parse(inspect.getsource(module))))
     sentences = [n.args[0].value for n in nodes if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "phrase"]
-    headlines = [n.slice.value for n in nodes if isinstance(n, ast.Subscript) and isinstance(n.slice, ast.Constant)]
-    return sentences + [text for text in headlines if isinstance(text, str)]
+    headlines = [  # places.py keeps them as missing["headline"] = reason
+        n.slice.value for n in nodes if isinstance(n, ast.Subscript) and getattr(n.value, "id", "") == "missing"
+    ]
+    return sentences + headlines
 
 
 def gaps(text: str) -> set[str]:
@@ -33,7 +35,7 @@ def gaps(text: str) -> set[str]:
 
 
 SERVER_TEXTS = [
-    *place_texts(),
+    *texts_in(places), *texts_in(replay),
     *(places._trend(rise) for rise in (-1, 0, 1)),
     *(level.label for level in (*FLOOD.levels, *FLOOD.rain_levels, UNKNOWN)),
     *FLOOD.headlines,

@@ -11,9 +11,10 @@ from ..config import HOTLINES, Language
 from ..container import Container
 from ..hazards import UNKNOWN
 from ..models import (
-    FloodArea, GaugeHistory, GaugeStatus, HelpPlace, MetWarning, ModelledFlood, Place, PlaceStatus, Report, new_id,
-    now,
+    FloodArea, GaugeHistory, GaugeStatus, HelpPlace, MetWarning, ModelledFlood, Place, PlaceStatus, Replay, Report,
+    new_id, now,
 )
+from ..services.replay import ditwah
 from .deps import Point, services
 
 router = APIRouter(prefix="/api")
@@ -69,6 +70,12 @@ def gauges(app: App) -> list[GaugeStatus]:
 def history(app: App, days: Annotated[int, Query(ge=1, le=30)] = 30) -> list[GaugeHistory]:
     """Every gauge every 3 hours, for the map's time slider and the place chart."""
     return app.rivers.history(days)
+
+
+@router.get("/replay")
+def replay() -> Replay:
+    """Cyclone Ditwah's real river readings, to watch on the map."""
+    return ditwah()
 
 
 @router.get("/flood-areas")

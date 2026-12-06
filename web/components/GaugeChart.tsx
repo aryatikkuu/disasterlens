@@ -1,10 +1,10 @@
 "use client";
-// One gauge's level over the last 30 days, with its warning levels drawn across.
+// One gauge's level over time, with its warning levels drawn across.
 // Hover to read any point; the dotted line marks the time chosen on the map slider.
 
 import { useState } from "react";
 import { useWords } from "../lib/language";
-import type { HistoryPoint, Severity } from "../lib/types";
+import type { HistoryPoint, Severity, Text } from "../lib/types";
 
 const WIDTH = 360;
 const HEIGHT = 180;
@@ -17,9 +17,12 @@ type Props = {
   steps: number[] | null; // the level where each warning level starts
   levels: Severity[]; // levels[i + 1] starts at steps[i]
   marker?: number; // the slider's time
+  caption?: Text;
 };
 
-export default function GaugeChart({ points, steps, levels, marker }: Props) {
+const LAST_30_DAYS = "River level over the last 30 days. Touch the line to read it.";
+
+export default function GaugeChart({ points, steps, levels, marker, caption = LAST_30_DAYS }: Props) {
   const words = useWords();
   const [hover, setHover] = useState<HistoryPoint | null>(null);
   if (points.length < 2) return <p className="muted">{words.t("Not enough readings to draw a chart.")}</p>;
@@ -78,7 +81,7 @@ export default function GaugeChart({ points, steps, levels, marker }: Props) {
       <figcaption className="muted">
         {hover
           ? words.t("{time}: highest level {level}", { time: words.time(hover[0]), level: hover[1] })
-          : words.t("River level over the last 30 days. Touch the line to read it.")}
+          : words.t(caption)}
       </figcaption>
     </figure>
   );

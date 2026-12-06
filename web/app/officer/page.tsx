@@ -17,7 +17,7 @@ import { useLoad } from "../../lib/hooks";
 import { useWords } from "../../lib/language";
 import { useFloods } from "../../lib/floods";
 import { metOnMap, useMetWarnings } from "../../lib/met";
-import { gaugeMarkers, riverLegend, useRivers } from "../../lib/rivers";
+import { gaugeMarkers, riverLegend, useRivers, useTimes } from "../../lib/rivers";
 import type { Report } from "../../lib/types";
 
 const RiverMap = dynamic(() => import("../../components/RiverMap"), { ssr: false });
@@ -76,11 +76,12 @@ function Console() {
   const [chosen, setChosen] = useState<number | null>(null);
   const [tab, setTab] = useState<keyof typeof TABS>("situation");
 
-  const last = rivers.times.length - 1;
+  const times = useTimes(rivers.history);
+  const last = times.length - 1;
   const index = chosen ?? last;
-  const time = rivers.times[index] ?? 0;
+  const time = times[index] ?? 0;
   const markers = [
-    ...gaugeMarkers(rivers.gauges, rivers.history, info, time, t),
+    ...gaugeMarkers(rivers, info, time, t),
     ...reportMarkers(reports.result ?? [], () => setTab("reports")),
   ];
   const floods = useFloods(rivers, time);
@@ -92,7 +93,7 @@ function Console() {
       <main className="layout">
         <section className="map-area">
           <RiverMap markers={markers} areas={[...metMap.areas, ...floods.areas]} images={floods.images} />
-          <TimeSlider times={rivers.times} index={index} onChange={(i) => setChosen(i === last ? null : i)} />
+          <TimeSlider times={times} index={index} onChange={(i) => setChosen(i === last ? null : i)} />
           {info && (
             <Legend items={[
               ...riverLegend(info, t), ...floods.legend, ...metMap.legend,

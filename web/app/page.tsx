@@ -7,6 +7,7 @@ import AskBox from "../components/citizen/AskBox";
 import FamilyPlanForm from "../components/citizen/FamilyPlanForm";
 import PlacePanel from "../components/citizen/PlacePanel";
 import PlaceSearch from "../components/citizen/PlaceSearch";
+import ReplayPanel from "../components/citizen/ReplayPanel";
 import ReportForm from "../components/citizen/ReportForm";
 import RumourCheck from "../components/citizen/RumourCheck";
 import MetWarningList from "../components/MetWarningList";
@@ -19,7 +20,7 @@ import { useAction, useLoad } from "../lib/hooks";
 import { LanguageProvider, LANGUAGES, useWords, type Words } from "../lib/language";
 import { useFloods } from "../lib/floods";
 import { metOnMap, useMetWarnings } from "../lib/met";
-import { gaugeMarkers, riverLegend, useRivers } from "../lib/rivers";
+import { gaugeMarkers, type RiverView, riverLegend, useRivers, useTimes } from "../lib/rivers";
 import type { HelpPlace, Point, Text } from "../lib/types";
 
 const RiverMap = dynamic(() => import("../components/RiverMap"), { ssr: false });
@@ -36,18 +37,22 @@ function CitizenApp() {
   const { language, choose, t } = useWords();
   const info = useLoad(api.info).result;
   const rivers = useRivers();
+  const replay = useAction(api.replay); // a past flood, while it is being replayed
   const [chosen, setChosen] = useState<number | null>(null); // a slider step, or null for now
   const [point, setPoint] = useState<Point | null>(null);
   const [tab, setTab] = useState<keyof typeof TABS>("status");
   const place = useAction(api.place);
   const help = useAction(api.help);
 
-  const last = rivers.times.length - 1;
+  const past = replay.result;
+  const view: RiverView = past ? { gauges: past.gauges.map((gauge) => ({ gauge })), history: past.history } : rivers;
+  const times = useTimes(view.history);
+  const last = times.length - 1;
   const index = chosen ?? last;
-  const time = rivers.times[index] ?? 0;
-  const markers = [...gaugeMarkers(rivers.gauges, rivers.history, info, time, t), ...helpMarkers(help.result, t)];
-  const floods = useFloods(rivers, time, point && { point, basin: place.result?.gauge?.gauge.basin });
-  const met = useMetWarnings(chosen === null ? null : time);
+  const time = times[index] ?? 0;
+  const markers = [...gaugeMarkers(view, info, time, t), ...helpMarkers(help.result, t)];
+  const floods = useFloods(view, time, point && { point, basin: place.result?.gauge?.gauge.basin });
+  const met = useMetWarnings(chosen === null && !past ? null : time);
   const metMap = metOnMap(met.shown, info, t);
 
   const pick = (picked: Point) => {
@@ -58,6 +63,14 @@ function CitizenApp() {
     help.run(picked);
   };
 
+  const startReplay = async () => {
+    if (await replay.run()) setChosen(0);
+  };
+  const endReplay = () => {
+    replay.setResult(null);
+    setChosen(null);
+  };
+
   return (
     <div className="app">
       <header className="topbar">
@@ -66,18 +79,31 @@ function CitizenApp() {
         <PlaceSearch onPick={pick} />
       </header>
 
+      {past && (
+        <div className="replay-banner" role="status">
+          <strong>{t("Cyclone Ditwah, November 2025")}</strong>
+          <span>{t("This already happened. It is not happening now.")}</span>
+          <button onClick={endReplay}>{t("Back to now")}</button>
+        </div>
+      )}
+
       <main className="layout">
         <section className="map-area">
           <RiverMap markers={markers} areas={[...metMap.areas, ...floods.areas]} images={floods.images} picked={point} onPick={pick} />
-          <TimeSlider times={rivers.times} index={index} onChange={(i) => setChosen(i === last ? null : i)} />
+          <TimeSlider key={past ? "replay" : "now"} replay={!!past} times={times} index={index}
+            onChange={(i) => setChosen(i === last ? null : i)}>
+            {!past && <button disabled={replay.busy} onClick={startReplay}>{t("Replay Cyclone Ditwah")}</button>}
+          </TimeSlider>
           {info && (
             <Legend items={[...riverLegend(info, t), ...floods.legend, ...metMap.legend, ...helpLegend(help.result, t)]} />
           )}
         </section>
 
         <aside className="panel">
-          <Status busy={false} error={rivers.error} />
-          {!point ? (
+          <Status busy={false} error={rivers.error || replay.error} />
+          {past && info ? (
+            <ReplayPanel replay={past} place={place.result} info={info} sliderTime={time} />
+          ) : !point ? (
             <div className="stack">
               <p>{t("Tap your area on the map, search for it, or use your location.")}</p>
               {met.now.length > 0 && (

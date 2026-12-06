@@ -49,6 +49,14 @@ export type GaugeStatus = {
 export type HistoryPoint = [time: number, level: number, rank: number];
 export type GaugeHistory = { gauge_id: string; points: HistoryPoint[] };
 
+/** A past flood's real river readings, to watch on the map. */
+export type Replay = {
+  gauges: Gauge[];
+  history: GaugeHistory[];
+  reached: Record<string, (number | null)[]>; // gauge id -> when it first reached each of its warning levels
+  facts: Phrase[];
+};
+
 export type Place = Point & {
   name: string;
   names: Partial<Record<Language, string>>; // its Sinhala and Tamil names, where known

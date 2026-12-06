@@ -2,7 +2,7 @@
 
 import type {
   AuditEntry, DmcReport, FamilyPlan, FloodArea, GaugeHistory, GaugeStatus, HelpPlace, Household, Info, Language,
-  MetWarning, ModelledFlood, Place, PlaceStatus, Point, PublicWarning, Report, RumourVerdict, WarningText,
+  MetWarning, ModelledFlood, Place, PlaceStatus, Point, PublicWarning, Replay, Report, RumourVerdict, WarningText,
 } from "./types";
 
 // Empty in production (same server); http://localhost:8000 in development (.env.development).
@@ -45,6 +45,7 @@ export const api = {
   info: () => request<Info>("/api/info"),
   gauges: () => request<GaugeStatus[]>("/api/gauges"),
   history: () => request<GaugeHistory[]>("/api/gauges/history?days=30"),
+  replay: () => request<Replay>("/api/replay"),
   floodAreas: () => request<FloodArea[]>("/api/flood-areas"),
   floodModel: ({ lat, lon }: Point) => request<ModelledFlood>(`/api/flood-model?lat=${lat}&lon=${lon}`),
   metWarnings: () => request<MetWarning[]>("/api/met-warnings"),

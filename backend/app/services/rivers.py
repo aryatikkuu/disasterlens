@@ -11,7 +11,7 @@ HOUR = 3600
 TREND_WINDOW = 3 * HOUR  # the rise per hour is measured over the last 3 hours
 NEAR_KM = 40  # a normal level at a gauge further away than this does not make a place safe
 
-# Gauges report hourly, but can go silent in a flood (15 of 39 did in Cyclone Ditwah). By a reading's age:
+# Gauges report hourly, but can go silent in a flood (13 of 39 did, for a day or more, in Cyclone Ditwah). By a reading's age:
 FRESH = 6 * HOUR  # up to here it shows the river now; after it, only a high level still counts
 KNOWN = 48 * HOUR  # after this the river's level is not known
 LISTED = 7 * 24 * HOUR  # after this the gauge is left out
@@ -31,7 +31,7 @@ class RiverService:
         series = self._log.series(since=now() - LISTED)
         statuses = []
         for gauge in self._gauges.find():
-            points = _without_spikes(series.get(gauge.id, []))
+            points = without_spikes(series.get(gauge.id, []))
             if not points:
                 continue
             time, level = points[-1]
@@ -48,23 +48,13 @@ class RiverService:
 
     @cached(seconds=5 * 60)
     def history(self, days: int = 30, step_hours: int = 3) -> list[GaugeHistory]:
-        """Each gauge's highest level in every few-hour window, with its warning level.
-
-        The highest, not the average, so a short flood peak is never hidden.
-        """
-        steps = {gauge.id: gauge.steps for gauge in self._gauges.find()}
-        window = step_hours * HOUR
-        histories = []
-        for gauge_id, points in self._log.series(since=now() - days * 24 * HOUR).items():
-            peaks: dict[int, float] = {}
-            for time, level in _without_spikes(points):
-                start = time - time % window
-                peaks[start] = max(level, peaks.get(start, level))
-            histories.append(GaugeHistory(gauge_id=gauge_id, points=[
-                (start, level, self._hazard.assess(level, steps.get(gauge_id)).rank)
-                for start, level in sorted(peaks.items())
-            ]))
-        return histories
+        """Each gauge over the last `days`, one point every few hours."""
+        gauges = {gauge.id: gauge for gauge in self._gauges.find()}
+        series = self._log.series(since=now() - days * 24 * HOUR)
+        return [
+            summary(gauges[gauge_id], without_spikes(points), self._hazard, step_hours)
+            for gauge_id, points in series.items() if gauge_id in gauges
+        ]
 
     def near(self, lat: float, lon: float) -> list[tuple[GaugeStatus, float]]:
         """The closest gauge to a point and how far away it is in km. If that gauge has gone silent,
@@ -78,7 +68,21 @@ class RiverService:
         return found
 
 
-def _without_spikes(points: list[tuple[int, float]]) -> list[tuple[int, float]]:
+def summary(gauge: Gauge, points: list[tuple[int, float]], hazard: HazardProfile, step_hours: int = 3) -> GaugeHistory:
+    """A gauge's highest level in every few-hour window, with its warning level.
+
+    The highest, not the average, so a short flood peak is never hidden.
+    """
+    peaks: dict[int, float] = {}
+    for time, level in points:
+        start = time - time % (step_hours * HOUR)
+        peaks[start] = max(level, peaks.get(start, level))
+    return GaugeHistory(gauge_id=gauge.id, points=[
+        (start, level, hazard.assess(level, gauge.steps).rank) for start, level in sorted(peaks.items())
+    ])
+
+
+def without_spikes(points: list[tuple[int, float]]) -> list[tuple[int, float]]:
     """Replace each level with the middle of itself and its two neighbours.
 
     The real data has single faulty readings (e.g. 1.27 -> 11.25 -> 1.25 in one hour) that would
