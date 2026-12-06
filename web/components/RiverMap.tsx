@@ -1,9 +1,11 @@
 "use client";
-// The map of Sri Lanka. It only draws markers it is given, so each screen decides what to show.
+// The map of Sri Lanka. It only draws the markers it is given, so each screen decides what to show.
 
 import "leaflet/dist/leaflet.css";
-import { useEffect } from "react";
-import { CircleMarker, MapContainer, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { createLeafletContext, LeafletContext, type LeafletContextInterface } from "@react-leaflet/core";
+import { Map as LeafletMap } from "leaflet";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { CircleMarker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { Point } from "../lib/types";
 
 export type MapMarker = Point & {
@@ -25,7 +27,7 @@ type Props = {
 
 export default function RiverMap({ markers, picked, onPick }: Props) {
   return (
-    <MapContainer center={SRI_LANKA_CENTRE} zoom={8} minZoom={7} className="map">
+    <MapView>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -50,7 +52,29 @@ export default function RiverMap({ markers, picked, onPick }: Props) {
       )}
       {onPick && <PickOnClick onPick={onPick} />}
       {picked && <FlyTo point={picked} />}
-    </MapContainer>
+    </MapView>
+  );
+}
+
+/** Holds the Leaflet map. Used instead of react-leaflet's MapContainer, which keeps using a
+ *  removed map when React re-runs effects (after a crash or a hot reload), so nothing draws. */
+function MapView({ children }: { children: ReactNode }) {
+  const element = useRef<HTMLDivElement>(null);
+  const [context, setContext] = useState<LeafletContextInterface | null>(null);
+
+  useEffect(() => {
+    const map = new LeafletMap(element.current!, { minZoom: 7 }).setView(SRI_LANKA_CENTRE, 8);
+    setContext(createLeafletContext(map));
+    return () => {
+      setContext(null);
+      map.remove();
+    };
+  }, []);
+
+  return (
+    <div ref={element} className="map">
+      {context && <LeafletContext value={context}>{children}</LeafletContext>}
+    </div>
   );
 }
 
