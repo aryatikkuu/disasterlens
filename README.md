@@ -8,7 +8,7 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 
 | Screen | What it does |
 |---|---|
-| `/` citizens | A map of 40 river gauges with a 30-day slider. When a river is above normal, the land its past floods reached is shaded in the river's warning colour. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled calmly as a worst-case estimate. The Department of Meteorology's warnings in force now are listed and outlined on the map. Tap or search a place to see its level, reasons (including whether past floods reached it), official warnings (the Department of Meteorology's and the DMC's), a 30-day river chart, rain forecast and nearest help. You can also ask (text or voice), check a rumour, report (photo or SOS) or make a family plan |
+| `/` citizens | A map of 40 river gauges with a 30-day slider. Rivers that are high are labelled in words, such as "Mahaweli Ganga: Alert". When a river is above normal, the land its past floods reached is shaded blue. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled calmly as a worst-case estimate. The Department of Meteorology's warnings in force now are listed and shaded on the map. Hospitals, police and fire stations near the picked place show as pictures (🏥 👮 🚒). Tap or search a place to see its level, reasons (including whether past floods reached it), official warnings (the Department of Meteorology's and the DMC's), a 30-day river chart, rain forecast and nearest help. You can also ask (text or voice), check a rumour, report (photo or SOS) or make a family plan |
 | `/officer/` officers | The current situation, including the Department of Meteorology's warnings and the districts and DS divisions they cover. Draft warnings from live gauges or a DMC PDF, check them with English read-backs, edit, then approve. Also shows citizen reports and SOS calls, and the AI log |
 
 ## Run locally
@@ -31,7 +31,7 @@ Tests: `cd backend && .venv/bin/python -m pytest`
 |---|---|
 | `GEMINI_API_KEY` | Turns on the AI features. Without it, the data still works |
 | `GEMINI_MODEL` | Default `gemini-4-hydrogen` |
-| `GOOGLE_MAPS_API_KEY` | Nearest help from Google Places. Without it, OpenStreetMap is used (free but often slow) |
+| `GOOGLE_MAPS_API_KEY` | Nearest help from Google Places. Without it, the saved OpenStreetMap list is used |
 | `OFFICER_KEY` | Required for officer and job routes. **Set it in any shared deployment** |
 | `STORE` | `sqlite` (default) or `firestore` |
 
@@ -58,7 +58,9 @@ gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --
 | Department of Meteorology warning feed (CAP, was.meteo.gov.lk) | Weather warnings in force now, in Sinhala, Tamil and English, with their districts, DS divisions and area outline. Public, no key. The feed keeps no past warnings, so the collect job saves them every 15 minutes and the slider shows them from the day it first ran |
 | geoBoundaries, Sri Lanka DS divisions (OCHA, from the Survey Department) | The outlines of all 330 DS divisions, to place the DS divisions a Met warning names. Licence CC BY 3.0 IGO; the trimmed copy in `backend/app/data` is refreshed with `python -m app.cli ds-divisions` |
 | Open-Meteo | Rain forecast, used where the Department of Meteorology has no warning |
-| OpenStreetMap Nominatim / Google Places | Place names, districts, nearest help |
+| OpenStreetMap Nominatim | Place names and districts |
+| OpenStreetMap hospitals, police and fire stations (through the Overpass API) / Google Places | Nearest help. The public Overpass servers are often too busy to ask live, so Sri Lanka's 1,418 places are saved in `backend/app/data` (licence ODbL 1.0, shared under the same licence). Refresh with `python -m app.cli help-places` |
+| OpenStreetMap map tiles | The base map, shown in grey so the coloured marks stand out |
 
 ## Rules to confirm with the DMC
 
