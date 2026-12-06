@@ -12,8 +12,9 @@ from ..sources.flood_maps import FloodMaps
 from ..sources.flood_model import DEPTHS, FloodModel
 from ..sources.geocode import Nominatim
 from ..sources.help import HelpFinder
-from ..sources.met_warnings import MetWarnings
+from ..sources.met_warnings import covering
 from ..sources.weather import OpenMeteo
+from .met_archive import MetArchive
 from .records import WarningDesk
 from .rivers import RiverService
 
@@ -39,7 +40,7 @@ class PlaceService:
         help_finder: HelpFinder,
         flood_maps: FloodMaps,
         flood_model: FloodModel,
-        met: MetWarnings,
+        met: MetArchive,
         warnings: WarningDesk,
         hazard: HazardProfile,
     ):
@@ -61,7 +62,7 @@ class PlaceService:
         nearest = self._rivers.nearest(lat, lon)
         gauge, distance = nearest if nearest else (None, None)
         rain = _or_fallback(lambda: self.rain(lat, lon), None)
-        met = _or_fallback(lambda: self._met.covering(lat, lon, place.district), [])
+        met = _or_fallback(lambda: covering(self._met.in_force(), lat, lon, place.district), [])
         met_rain = [warning for warning in met if self._hazard.sets_rain(warning)]
         rain_level = self._hazard.assess_met(met_rain) if met_rain else rain and rain.severity  # official first
         past_floods = _or_fallback(lambda: self._flood_maps.covering(lat, lon), [])

@@ -52,7 +52,6 @@ def info(app: App) -> dict:
             "name": hazard.name,
             "levels": hazard.levels,
             "headlines": hazard.headlines,  # what each level means, e.g. "Be ready"
-            "rain_levels": hazard.rain_levels,
             "met_events": hazard.met_events,  # the Met warnings that matter for this hazard
             "unknown": UNKNOWN,
         },
@@ -87,8 +86,9 @@ def flood_model(app: App, point: Annotated[Point, Query()]) -> ModelledFlood:
 
 @router.get("/met-warnings")
 def met_warnings(app: App) -> list[MetWarning]:
-    """The Department of Meteorology's warnings in force now, with their areas, for the maps."""
-    return app.met.current()
+    """The Department of Meteorology's warnings in force now, with their areas, for the maps. While
+    the Department's feed is busy, the saved copies are used."""
+    return app.met_archive.in_force()
 
 
 @router.get("/met-warnings/history")

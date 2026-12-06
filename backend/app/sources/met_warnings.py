@@ -32,7 +32,7 @@ FIVE_MINUTES, DAY = 5 * 60, 24 * 3600
 
 
 class MetWarnings:
-    """The warnings in force now, and the ones covering a place."""
+    """The warnings in force now, read from the feed."""
 
     def __init__(self, divisions: DsDivisions):
         self._divisions = divisions
@@ -42,16 +42,6 @@ class MetWarnings:
         with self._turn:  # one refresh at a time, so the feed is never asked twice at once
             lists = {language: _items(self._list(language)) for language in LANGUAGES}
             return [self._warning(cap_id, lists) for cap_id in lists["en"]]
-
-    def covering(self, lat: float, lon: float, district: str | None) -> list[MetWarning]:
-        """Warnings whose area (their outline and named DS divisions) holds the point, or that
-        name its district."""
-        wanted = letters(district or "")
-        return [
-            warning for warning in self.current()
-            if (warning.geometry and inside(lat, lon, warning.geometry))
-            or wanted in map(letters, warning.districts)
-        ]
 
     @cached(seconds=FIVE_MINUTES)
     def _list(self, language: str) -> str:
@@ -94,6 +84,16 @@ class MetWarnings:
             "unplaced": [name for name, outline in zip(divisions, outlines) if not outline],
             "geometry": {"type": "MultiPolygon", "coordinates": shapes} if shapes else None,
         }
+
+
+def covering(warnings: list[MetWarning], lat: float, lon: float, district: str | None) -> list[MetWarning]:
+    """The warnings whose area (their outline and named DS divisions) holds the point, or that
+    name its district."""
+    wanted = letters(district or "")
+    return [
+        warning for warning in warnings
+        if (warning.geometry and inside(lat, lon, warning.geometry)) or wanted in map(letters, warning.districts)
+    ]
 
 
 def _get(url: str) -> str:

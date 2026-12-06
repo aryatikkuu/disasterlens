@@ -12,7 +12,6 @@ export type Info = {
     name: string;
     levels: Severity[];
     headlines: string[]; // what each level means, e.g. "Be ready"
-    rain_levels: Severity[];
     met_events: string[]; // the Met warnings that matter for this hazard, e.g. "Heavy Rain"
     unknown: Severity;
   };

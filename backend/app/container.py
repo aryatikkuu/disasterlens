@@ -40,7 +40,6 @@ class Container:
     places: PlaceService
     flood_maps: FloodMaps
     flood_model: FloodModel
-    met: MetWarnings
     met_archive: MetArchive
     geocoder: Nominatim
     warnings: WarningDesk
@@ -64,9 +63,11 @@ def build(settings: Settings) -> Container:
     audit = AuditLog(Collection(store, "ai_log", AuditEntry))
     gemini = Gemini(settings.gemini_model, audit, settings.ai_enabled)
     help_finder = GooglePlaces(settings.maps_key) if settings.maps_key else OpenStreetMap()
-    flood_maps, flood_model, met = FloodMaps(), FloodModel(), MetWarnings(DsDivisions())
-    places = PlaceService(rivers, OpenMeteo(), geocoder, help_finder, flood_maps, flood_model, met, warnings, hazard)
-    met_archive = MetArchive(met, Collection(store, "met_warnings", SavedMetWarning))
+    flood_maps, flood_model = FloodMaps(), FloodModel()
+    met_archive = MetArchive(MetWarnings(DsDivisions()), Collection(store, "met_warnings", SavedMetWarning))
+    places = PlaceService(
+        rivers, OpenMeteo(), geocoder, help_finder, flood_maps, flood_model, met_archive, warnings, hazard
+    )
     citizen = CitizenHelper(gemini, rivers)
     dmc = DmcReports()
     return Container(
@@ -76,7 +77,6 @@ def build(settings: Settings) -> Container:
         places=places,
         flood_maps=flood_maps,
         flood_model=flood_model,
-        met=met,
         met_archive=met_archive,
         geocoder=geocoder,
         warnings=warnings,

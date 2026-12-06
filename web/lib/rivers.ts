@@ -25,12 +25,12 @@ export function useRivers() {
 }
 
 /** The gauge's last reading at or before `time`. */
-export function pointAt(history: GaugeHistory | undefined, time: number): HistoryPoint | undefined {
+function pointAt(history: GaugeHistory | undefined, time: number): HistoryPoint | undefined {
   return history?.points.findLast(([pointTime]) => pointTime <= time);
 }
 
 /** The warning level for a rank sent by the API (-1 means no published levels). */
-export function severityOf(info: Info | null, rank: number): Severity | undefined {
+function severityOf(info: Info | null, rank: number): Severity | undefined {
   return rank < 0 ? info?.hazard.unknown : info?.hazard.levels[rank];
 }
 
