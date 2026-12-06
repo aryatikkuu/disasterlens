@@ -14,7 +14,7 @@ export default function ListenButton({ text }: { text: string }) {
     try {
       return URL.createObjectURL(await api.speech(text));
     } catch (problem) {
-      const voice = speechSynthesis.getVoices().find((voice) => voice.lang.startsWith(language));
+      const voice = window.speechSynthesis?.getVoices().find((voice) => voice.lang.startsWith(language));
       if (!voice) throw problem;
       speechSynthesis.cancel();
       speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(text), { voice }));
@@ -24,7 +24,7 @@ export default function ListenButton({ text }: { text: string }) {
   const url = sound.result;
 
   useEffect(() => () => {
-    speechSynthesis.cancel();
+    window.speechSynthesis?.cancel(); // not every phone has it
     if (url) URL.revokeObjectURL(url);
   }, [url]);
 

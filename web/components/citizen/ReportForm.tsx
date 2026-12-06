@@ -52,6 +52,7 @@ export default function ReportForm({ point }: Props) {
         const file = event.target.files?.[0];
         setPhoto(file ? await shrink(file) : null);
       }} />
+      <p className="muted">{t("Google's Gemini AI checks photos you send, and Google may use them to improve its products.")}</p>
       {photo && <img src={photo} alt={t("Your photo")} className="thumb" />}
       <button disabled={send.busy || (!text && !photo && !sos)} onClick={() => send.run()}>{t("Send report")}</button>
       <Status busy={send.busy} error={send.error} />

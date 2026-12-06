@@ -13,6 +13,16 @@ export function Status({ busy, error }: { busy: boolean; error: string }) {
   return null;
 }
 
+/** What happens to anything a person sends to the AI. */
+export function PrivacyNote() {
+  const { t } = useWords();
+  return (
+    <p className="muted">
+      {t("Officers and Google's Gemini AI can read what you send here, and Google may use it to improve its products. Leave out names, phone numbers and other private details.")}
+    </p>
+  );
+}
+
 /** A warning level as a coloured label. */
 export function Badge({ severity }: { severity: Severity }) {
   const { t } = useWords();

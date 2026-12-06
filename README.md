@@ -2,7 +2,7 @@
 
 A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings in Sinhala, Tamil and English. Citizens see their area on a map, ask questions by text or voice, check rumours and send reports.
 
-**Numbers come from the data; Gemini only writes the words.** Code checks every number Gemini writes against the data: drafts show officers the numbers to check, and an answer with a number that isn't in the data is never shown. Every AI answer is logged with its source, and no warning reaches citizens until an officer approves it.
+**Numbers come from the data; Gemini only writes the words.** Code checks every number Gemini writes against the data: drafts show officers the numbers to check, and a rumour check or an assistant's answer with a number that isn't in the data is never shown. Every AI answer is logged with its source, and no warning reaches citizens until an officer approves it.
 
 ## Screens
 
@@ -101,7 +101,7 @@ Limits and costs of the free plan:
 - The app sleeps after 15 minutes without visitors and takes about a minute to wake. With SQLite, everything saved (readings, approved warnings, reports) is wiped each time it sleeps, restarts or redeploys. The river history is loaded again when it wakes, but Met warnings that start and end while it sleeps are missed.
 - Each workspace gets 750 free hours a month, more than one app can use. If they run out, Render pauses the app rather than charging.
 - Keep the build spend limit at $0 (**Workspace settings > Build Pipeline**). Past 500 free minutes a month, builds then stop rather than charge.
-- Bandwidth is the one cost that can reach the card: 5 GB a month is free, then $0.15 per GB, with no cap. One visit is about 0.5 MB. Render emails before the limit. Delete the service when it is no longer needed.
+- Bandwidth is the one cost that can reach the card: 5 GB a month is free, then $0.15 per GB, with no cap. One visit is about 0.5 MB, and each Listen about 1 MB. Render emails before the limit. Delete the service when it is no longer needed.
 
 ## Deploy on Google Cloud
 
@@ -190,6 +190,19 @@ These are prototype choices, not official rules:
 | On rivers without an official map, the flood model is drawn within 15 km of a gauge above normal or of the picked place. A place's reasons mention the model only when no official map covers it | `backend/app/sources/flood_model.py`, `web/lib/floods.ts` |
 | Nearest help is the 10 closest places within 10 km | `backend/app/sources/help.py` |
 | Gauge levels are shown as published, without units (some gauges use feet) | — |
+
+## Privacy
+
+There are no logins, and no names or phone numbers are asked for.
+
+| What | Who gets it |
+|---|---|
+| Questions, rumours and family plans | Google's Gemini, and officers through the AI log |
+| A report's photo | Gemini and officers |
+| A report's place and words | Officers only |
+| A voice note | Gemini. Officers see the answer, which repeats the question |
+
+On Gemini's free tier, Google may use what it is sent to improve its products, so the screens tell people to leave out private details.
 
 ## How the code is laid out
 

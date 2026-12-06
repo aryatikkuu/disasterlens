@@ -6,7 +6,7 @@ import { api } from "../../lib/api";
 import { useAction } from "../../lib/hooks";
 import { useWords } from "../../lib/language";
 import type { Point } from "../../lib/types";
-import { Status } from "../ui";
+import { PrivacyNote, Status } from "../ui";
 import ListenButton from "./ListenButton";
 
 type Props = { point: Point };
@@ -49,6 +49,7 @@ export default function AskBox({ point }: Props) {
         </button>
       </div>
       <Status busy={ask.busy} error={ask.error || recorder.error} />
+      <PrivacyNote />
     </div>
   );
 }

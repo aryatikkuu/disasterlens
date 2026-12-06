@@ -80,6 +80,8 @@
   "Family plan": { "si": "පවුලේ සැලැස්ම", "ta": "குடும்பத் திட்டம்" },
   "Working…": { "si": "මොහොතක් රැඳී සිටින්න…", "ta": "சற்றுப் பொறுங்கள்…" },
   "Please check what you entered. Places must be in Sri Lanka.": { "si": "ඔබ ඇතුළත් කළ දේ නැවත බලන්න. තැන ශ්‍රී ලංකාවේ විය යුතුය.", "ta": "நீங்கள் உள்ளிட்டதைச் சரிபாருங்கள். இடம் இலங்கையில் இருக்க வேண்டும்." },
+  "Officers and Google's Gemini AI can read what you send here, and Google may use it to improve its products. Leave out names, phone numbers and other private details.": { "si": "ඔබ මෙතැනින් යවන දේ නිලධාරීන්ටත් Google සමාගමේ Gemini AI සේවාවටත් කියවිය හැක. Google තම සේවා දියුණු කිරීමට එය යොදාගත හැක. නම්, දුරකථන අංක වැනි පෞද්ගලික විස්තර යවන්න එපා.", "ta": "நீங்கள் இங்கு அனுப்புவதை அதிகாரிகளும் Google நிறுவனத்தின் Gemini AI சேவையும் படிக்கலாம். Google தன் சேவைகளை மேம்படுத்த அதைப் பயன்படுத்தலாம். பெயர், தொலைபேசி எண் போன்ற தனிப்பட்ட விவரங்களை அனுப்ப வேண்டாம்." },
+  "Google's Gemini AI checks photos you send, and Google may use them to improve its products.": { "si": "ඔබ යවන ඡායාරූප Google සමාගමේ Gemini AI සේවාව පරීක්ෂා කරයි. Google තම සේවා දියුණු කිරීමට ඒවා යොදාගත හැක.", "ta": "நீங்கள் அனுப்பும் படங்களை Google நிறுவனத்தின் Gemini AI சேவை சரிபார்க்கும். Google தன் சேவைகளை மேம்படுத்த அவற்றைப் பயன்படுத்தலாம்." },
 
   "On the map:": { "si": "සිතියමේ:", "ta": "வரைபடத்தில்:" },
   "Your place": { "si": "ඔබේ තැන", "ta": "உங்கள் இடம்" },

@@ -6,7 +6,7 @@ import { api } from "../../lib/api";
 import { useAction } from "../../lib/hooks";
 import { useWords } from "../../lib/language";
 import type { FamilyPlan, Household, Point } from "../../lib/types";
-import { Status } from "../ui";
+import { PrivacyNote, Status } from "../ui";
 
 const SAVED = "disasterlens-plan";
 const COUNTS = { people: "People at home", children: "Children", elderly: "Elderly" } as const;
@@ -48,6 +48,7 @@ export default function FamilyPlanForm({ point }: Props) {
         </label>
       ))}
       <button disabled={make.busy} onClick={() => make.run()}>{t("Make our plan")}</button>
+      <PrivacyNote />
       <Status busy={make.busy} error={make.error} />
       {make.result && (
         <div>

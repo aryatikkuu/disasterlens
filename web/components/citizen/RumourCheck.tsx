@@ -6,7 +6,7 @@ import { api } from "../../lib/api";
 import { useAction } from "../../lib/hooks";
 import { useWords } from "../../lib/language";
 import type { Point, Text } from "../../lib/types";
-import { Status } from "../ui";
+import { PrivacyNote, Status } from "../ui";
 import ListenButton from "./ListenButton";
 
 const VERDICTS: Record<string, Text> = {
@@ -32,6 +32,7 @@ export default function RumourCheck({ point }: Props) {
         rows={3}
       />
       <button disabled={claim.trim().length < 3 || check.busy} onClick={() => check.run()}>{t("Check it")}</button>
+      <PrivacyNote />
       <Status busy={check.busy} error={check.error} />
       {check.result && (
         <div>
