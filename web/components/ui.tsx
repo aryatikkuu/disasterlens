@@ -1,6 +1,7 @@
 "use client";
 // Small pieces used on both screens.
 
+import type { CSSProperties, ReactNode } from "react";
 import { useWords } from "../lib/language";
 import type { Info, Severity, Text } from "../lib/types";
 
@@ -19,6 +20,15 @@ export function Badge({ severity }: { severity: Severity }) {
     <span className="badge" style={{ background: severity.colour }}>
       {t(severity.label)}
     </span>
+  );
+}
+
+/** The answer in a few big words, in its warning level's colour. */
+export function Headline({ severity, children }: { severity: Severity; children: ReactNode }) {
+  return (
+    <p className="headline" style={{ "--level": severity.colour } as CSSProperties}>
+      <Badge severity={severity} /> {children}
+    </p>
   );
 }
 

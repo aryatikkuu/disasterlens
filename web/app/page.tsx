@@ -58,6 +58,7 @@ function CitizenApp() {
   const pick = (picked: Point) => {
     setPoint(picked);
     setTab("status");
+    window.scrollTo({ top: 0 }); // on a phone, to the answer
     help.setResult(null);
     place.run(picked);
     help.run(picked);
@@ -87,8 +88,8 @@ function CitizenApp() {
         </div>
       )}
 
-      <main className="layout">
-        <section className="map-area">
+      <main className={point && !past ? "layout picked" : "layout"}>
+        <section className="map-area" id="map">
           <RiverMap markers={markers} areas={[...metMap.areas, ...floods.areas]} images={floods.images} picked={point} onPick={pick} />
           <TimeSlider key={past ? "replay" : "now"} replay={!!past} times={times} index={index}
             onChange={(i) => setChosen(i === last ? null : i)}>
@@ -117,6 +118,7 @@ function CitizenApp() {
           ) : (
             <>
               <Tabs tabs={TABS} active={tab} onChange={setTab} />
+              <a className="phone-only" href="#map">{t("See the map")} ↓</a>
               {tab === "status" && (
                 <>
                   <Status busy={place.busy} error={place.error} />

@@ -8,7 +8,7 @@ import type { GaugeHistory, HelpPlace, Info, PlaceStatus, PublicWarning, Text } 
 import GaugeChart from "../GaugeChart";
 import MetWarningList from "../MetWarningList";
 import ListenButton from "./ListenButton";
-import { Badge } from "../ui";
+import { Headline } from "../ui";
 
 const MOST_SPOKEN = 1500; // letters the server reads aloud at once
 
@@ -41,9 +41,7 @@ export default function PlacePanel({ status, help, history, info, sliderTime }: 
         {place.district && <p className="muted">{t("{district} District", { district: place.district })}</p>}
       </div>
 
-      <p className="headline" style={{ borderColor: status.severity.colour }}>
-        <Badge severity={status.severity} /> {t(status.headline)}
-      </p>
+      <Headline severity={status.severity}>{t(status.headline)}</Headline>
       <ListenButton key={spoken} text={spoken} />
 
       <section>

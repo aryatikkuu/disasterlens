@@ -4,7 +4,7 @@
 import { useWords } from "../../lib/language";
 import type { Info, PlaceStatus, Replay } from "../../lib/types";
 import GaugeChart from "../GaugeChart";
-import { Badge } from "../ui";
+import { Headline } from "../ui";
 
 const NEAR_KM = 40; // a gauge further away than this says too little about a place
 
@@ -42,9 +42,7 @@ function PlaceReplay({ replay, place, info, sliderTime }: Props & { place: Place
       <h3>{t("What this app would have said in {place}", { place: nameOf(place.place) })}</h3>
       {reached.length === 0 && <p>{t("The river near here stayed at a normal level.")}</p>}
       {reached.map(({ when, rank }) => (
-        <p key={rank} className="headline" style={{ borderColor: levels[rank].colour }}>
-          {time(when)} <Badge severity={levels[rank]} /> {t(headlines[rank])}
-        </p>
+        <Headline key={rank} severity={levels[rank]}>{time(when)}: {t(headlines[rank])}</Headline>
       ))}
       <GaugeChart points={points} steps={gauge.steps} levels={levels} marker={sliderTime}
         caption="River level during the cyclone. Touch the line to read it." />
