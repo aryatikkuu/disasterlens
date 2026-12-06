@@ -24,6 +24,7 @@ class HazardProfile:
     rain_levels: tuple[Severity, ...]  # same ranks as `levels`
     rain_steps_mm: tuple[float, ...]  # 24-hour rain where each rain level starts
     met_events: tuple[str, ...]  # Department of Meteorology warnings that set the rain level, e.g. "Heavy Rain"
+    rain_alone_up_to: int  # the highest rank rain can set where the hazard has not happened before
     headlines: tuple[str, ...]  # what each rank means for a family, in a few words
     advice: tuple[tuple[str, ...], ...]  # a few short steps for each rank
 
@@ -40,6 +41,13 @@ class HazardProfile:
     def assess_met(self, warnings: Sequence[MetWarning]) -> Severity:
         """The rain level set by the Department of Meteorology's own warnings (yellow, amber, red)."""
         return self.rain_levels[max(warning.rank for warning in warnings)]
+
+    def rain_here(self, rain: Severity, happened_here: bool) -> Severity:
+        """The level rain sets for one place. Rain alone is not a flood, so where the hazard has
+        not happened before, rain raises a place only up to `rain_alone_up_to`."""
+        if happened_here or rain.rank <= self.rain_alone_up_to:
+            return rain
+        return self.levels[self.rain_alone_up_to]
 
     def sets_rain(self, warning: MetWarning) -> bool:
         """Whether a Met warning sets this hazard's rain level."""

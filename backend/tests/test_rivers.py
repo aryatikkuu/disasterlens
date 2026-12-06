@@ -5,6 +5,7 @@ import pytest
 from app.hazards import FLOOD
 from app.models import Gauge, GaugeHistory, Reading, ReadingDay, now
 from app.services.readings import ReadingLog
+from app.services.places import _reasons
 from app.services.rivers import RiverService
 from app.store import Collection
 from app.store.sqlite import SqliteStore
@@ -54,3 +55,11 @@ def test_nearest_gauge(rivers):
     service, _, _ = rivers
     status, distance = service.nearest(6.9, 80.0)
     assert status.gauge.id == "g" and distance == 0
+
+
+def test_a_place_names_its_nearest_gauge_and_how_far_it_is(rivers):
+    service, _, _ = rivers
+    nearest = service.nearest(6.9, 80.2)  # about 22 km east of the gauge
+    assert _reasons(nearest, [], None, [], 0) == [
+        "The nearest river gauge, G on the Kelani Ganga (22 km away), is at Alert level and rising."
+    ]

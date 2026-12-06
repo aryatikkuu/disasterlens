@@ -7,7 +7,7 @@ from typing import TypeVar
 import httpx
 
 from ..hazards import UNKNOWN, HazardProfile
-from ..models import FloodArea, GaugeStatus, HelpPlace, MetWarning, Place, PlaceStatus, Rain, now
+from ..models import FloodArea, GaugeStatus, HelpPlace, MetWarning, Place, PlaceStatus, Rain, Severity, now
 from ..sources.flood_maps import FloodMaps
 from ..sources.flood_model import DEPTHS, FloodModel
 from ..sources.geocode import Nominatim
@@ -64,8 +64,9 @@ class PlaceService:
         rain = _or_fallback(lambda: self.rain(lat, lon), None)
         met = _or_fallback(lambda: covering(self._met.in_force(), lat, lon, place.district), [])
         met_rain = [warning for warning in met if self._hazard.sets_rain(warning)]
-        rain_level = self._hazard.assess_met(met_rain) if met_rain else rain and rain.severity  # official first
-        past_floods = _or_fallback(lambda: self._flood_maps.covering(lat, lon), [])
+        past_floods = _or_fallback(lambda: self._flood_maps.covering(lat, lon), None)
+        flooded_before = past_floods is None or bool(past_floods)  # maps not reachable: stay on the safe side
+        rain_level = self._rain_level(met_rain, rain, flooded_before)
         severity = max(
             [s for s in (gauge and gauge.severity, rain_level) if s], key=lambda s: s.rank, default=UNKNOWN
         )
@@ -73,7 +74,7 @@ class PlaceService:
             place=place,
             severity=severity,
             headline=self._hazard.headline_for(severity),
-            reasons=_reasons(gauge, met_rain, rain, past_floods, self._flood_model.depth_class(lat, lon)),
+            reasons=_reasons(nearest, met_rain, rain, past_floods or [], self._flood_model.depth_class(lat, lon)),
             advice=self._hazard.advice_for(severity),
             gauge=gauge,
             gauge_distance_km=distance,
@@ -92,9 +93,15 @@ class PlaceService:
         next_24h, next_72h = self._weather.rain_mm(lat, lon)
         return Rain(next_24h_mm=next_24h, next_72h_mm=next_72h, severity=self._hazard.assess_rain(next_24h))
 
+    def _rain_level(self, met_rain: list[MetWarning], rain: Rain | None, flooded_before: bool) -> Severity | None:
+        """The level the rain sets here: the Department of Meteorology's own warning first, else the
+        forecast, kept to Alert where water has not reached before."""
+        level = self._hazard.assess_met(met_rain) if met_rain else rain and rain.severity
+        return level and self._hazard.rain_here(level, flooded_before)
+
 
 def _reasons(
-    gauge: GaugeStatus | None,
+    nearest: tuple[GaugeStatus, float] | None,
     met_rain: list[MetWarning],
     rain: Rain | None,
     past_floods: list[FloodArea],
@@ -103,11 +110,12 @@ def _reasons(
     """Why the place has its level, in short plain sentences built from the numbers.
     The exact numbers stay in the details below them."""
     reasons = []
-    if gauge and gauge.severity.rank < 0:
-        reasons.append(f"The {gauge.gauge.basin} near you is measured, but has no warning levels set.")
-    elif gauge:
+    if nearest:  # named with its distance, as the nearest gauge may be on another river
+        gauge, km = nearest
+        where = f"The nearest river gauge, {gauge.gauge.name} on the {gauge.gauge.basin} ({_distance(km)} away),"
         reasons.append(
-            f"The {gauge.gauge.basin} near you is at {gauge.severity.label} level and {_trend(gauge.rise_per_hour)}."
+            f"{where} has no warning levels set." if gauge.severity.rank < 0
+            else f"{where} is at {gauge.severity.label} level and {_trend(gauge.rise_per_hour)}."
         )
     if met_rain:  # the Department's own warning comes first; the forecast only fills the gaps
         reasons += [
@@ -134,6 +142,10 @@ def _reasons(
 def _trend(rise_per_hour: float | None) -> str:
     rise = rise_per_hour or 0
     return "rising" if rise > STEADY_PER_HOUR else "falling" if rise < -STEADY_PER_HOUR else "not changing"
+
+
+def _distance(km: float) -> str:
+    return "less than 1 km" if km < 1 else f"{round(km)} km"
 
 
 def _past(floods: list[FloodArea]) -> str:
