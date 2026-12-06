@@ -15,7 +15,13 @@ export function useRivers() {
     () => [...new Set((history.result ?? []).flatMap((h) => h.points.map(([time]) => time)))].sort((a, b) => a - b),
     [history.result],
   );
-  return { gauges: gauges.result ?? [], history: history.result ?? [], times, error: gauges.error || history.error };
+  return {
+    gauges: gauges.result ?? [],
+    loaded: gauges.result !== null, // false until the first answer, so an empty list is not read as "all normal"
+    history: history.result ?? [],
+    times,
+    error: gauges.error || history.error,
+  };
 }
 
 /** The gauge's last reading at or before `time`. */

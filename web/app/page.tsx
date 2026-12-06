@@ -84,7 +84,7 @@ export default function CitizenPage() {
                   <MetWarningList warnings={met.now} language={language} />
                 </section>
               )}
-              <RaisedRivers gauges={rivers.gauges} />
+              <RaisedRivers gauges={rivers.gauges} loaded={rivers.loaded} />
             </div>
           ) : (
             <>

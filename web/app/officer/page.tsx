@@ -103,7 +103,7 @@ function Console() {
           <Status busy={false} error={rivers.error} />
           {tab === "situation" && (
             <div className="stack">
-              <RaisedRivers gauges={rivers.gauges} />
+              <RaisedRivers gauges={rivers.gauges} loaded={rivers.loaded} />
               <h3>Weather warnings now</h3>
               {met.now.length === 0 && <p className="muted">The Department of Meteorology has no warnings out.</p>}
               <MetWarningList warnings={met.now} language="en" showAreas />
