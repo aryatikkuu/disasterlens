@@ -105,9 +105,9 @@ def _reasons(
     if past_floods:
         reasons.append(f"Water reached this spot in {_past(past_floods)}.")
     elif modelled_depth:  # official maps come first; the model only fills the gaps
-        reasons.append(
-            f"In a very big flood, water could reach here, about {DEPTHS[modelled_depth]} deep "
-            "(a computer estimate, not an official map)."
+        reasons.append(  # calm on purpose: it is a rare worst case, not a warning
+            f"Worst case only: in a very rare, very big flood, water might reach this spot "
+            f"(about {DEPTHS[modelled_depth]}). This is a computer estimate, not a warning."
         )
     return reasons
 

@@ -10,7 +10,7 @@ import { gaugesAt, severityOf, type useRivers } from "./rivers";
 import type { FloodArea, Info, ModelledFlood, Point } from "./types";
 
 export const PAST_FLOOD = { label: "Flooded before", colour: "#5c6bc0" };
-export const MODELLED_FLOOD = { label: "Could flood (estimate)", colour: "#26c6da" };
+export const MODELLED_FLOOD = { label: "Worst case (estimate)", colour: "#26c6da" };
 
 type Picked = { point: Point; basin?: string } | null;
 

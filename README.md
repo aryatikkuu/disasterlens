@@ -8,7 +8,7 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 
 | Screen | What it does |
 |---|---|
-| `/` citizens | A map of 40 river gauges with a 30-day slider. When a river is above normal, the land its past floods reached is shaded in the river's warning colour. Rivers without an official flood map show a modelled 1-in-100-year flood instead, clearly labelled. Tap or search a place to see its level, reasons (including whether past floods reached it), official warnings, a 30-day river chart, rain forecast and nearest help. You can also ask (text or voice), check a rumour, report (photo or SOS) or make a family plan |
+| `/` citizens | A map of 40 river gauges with a 30-day slider. When a river is above normal, the land its past floods reached is shaded in the river's warning colour. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled calmly as a worst-case estimate. Tap or search a place to see its level, reasons (including whether past floods reached it), official warnings, a 30-day river chart, rain forecast and nearest help. You can also ask (text or voice), check a rumour, report (photo or SOS) or make a family plan |
 | `/officer/` officers | The current situation. Draft warnings from live gauges or a DMC PDF, check them with English read-backs, edit, then approve. Also shows citizen reports and SOS calls, and the AI log |
 
 ## Run locally
