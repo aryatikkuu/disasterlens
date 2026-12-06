@@ -26,9 +26,9 @@ FLOOD = HazardProfile(
     # When the Department of Meteorology has one of these warnings out for a place, its level
     # (yellow, amber, red) sets the rain level there instead of the forecast.
     met_events=("Heavy Rain",),
-    # Where no official map shows water reaching before, heavy rain means "Be ready" (Alert),
-    # as the Met's own amber warning says "Be Prepared", not "get ready to leave".
-    rain_alone_up_to=1,
+    # Where no official map shows water reaching before, heavy rain (amber) means "Be ready", as
+    # the Met's own amber says "Be Prepared". Very heavy rain (red) is never lowered.
+    rain_needs_history=2,
     # What each level means for a family, in a few words, then what to do. Kept short on purpose.
     headlines=("No danger now", "Be ready", "Get ready to leave", "Danger: move to safety"),
     advice=(

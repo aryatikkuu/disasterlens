@@ -27,8 +27,9 @@ def test_unknown_gets_the_normal_advice():
     assert FLOOD.advice_for(UNKNOWN) == list(FLOOD.advice[0])
 
 
-def test_rain_alone_raises_a_place_to_alert_only_where_water_has_not_reached_before():
-    heavy, fairly_heavy = FLOOD.rain_levels[2], FLOOD.rain_levels[1]
+def test_heavy_rain_is_only_an_alert_where_water_has_not_reached_before():
+    _, fairly_heavy, heavy, very_heavy = FLOOD.rain_levels
     assert FLOOD.rain_here(heavy, happened_here=True) == heavy
     assert FLOOD.rain_here(heavy, happened_here=False).key == "alert"
     assert FLOOD.rain_here(fairly_heavy, happened_here=False) == fairly_heavy
+    assert FLOOD.rain_here(very_heavy, happened_here=False) == very_heavy  # a red warning is never lowered

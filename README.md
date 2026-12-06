@@ -173,7 +173,7 @@ These are prototype choices, not official rules:
 | Approved warnings show for 24 hours | `backend/app/services/records.py` |
 | A lone odd reading is smoothed out; the newest reading is kept as measured | `backend/app/services/rivers.py` |
 | A place's level is the worse of its nearest gauge (any distance) and its rain. The reason names that gauge and how far it is, as it may be on another river | `backend/app/services/places.py` |
-| Rain alone raises a place only to Alert ("Be ready"), unless an official flood map shows water reached it before. Places on the rivers without official maps are kept to Alert too | `backend/app/hazards/flood.py`, `backend/app/services/places.py` |
+| Heavy rain (a Met amber warning, or 100 mm forecast) sets only Alert ("Be ready"), unless an official flood map shows water reached the place before. Places on rivers without an official map get Alert too. Very heavy rain (red, or 150 mm) is never lowered | `backend/app/hazards/flood.py`, `backend/app/services/places.py` |
 | A river's past flood areas are shaded when any gauge on it is above normal, or when it is the picked place's river. They show where water reached before, not a forecast, and are simplified to about 50 m | `web/lib/floods.ts`, `backend/app/sources/flood_maps.py` |
 | On rivers without an official map, the flood model is drawn within 15 km of a gauge above normal or of the picked place. A place's reasons mention the model only when no official map covers it | `backend/app/sources/flood_model.py`, `web/lib/floods.ts` |
 | Nearest help is the 10 closest places within 10 km | `backend/app/sources/help.py` |

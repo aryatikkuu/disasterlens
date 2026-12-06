@@ -95,7 +95,7 @@ class PlaceService:
 
     def _rain_level(self, met_rain: list[MetWarning], rain: Rain | None, flooded_before: bool) -> Severity | None:
         """The level the rain sets here: the Department of Meteorology's own warning first, else the
-        forecast, kept to Alert where water has not reached before."""
+        forecast. Heavy rain counts as Alert where water has not reached before."""
         level = self._hazard.assess_met(met_rain) if met_rain else rain and rain.severity
         return level and self._hazard.rain_here(level, flooded_before)
 
