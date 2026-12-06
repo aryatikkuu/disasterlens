@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from ..models import Severity
 
-UNKNOWN = Severity(rank=-1, key="unknown", label="No warning levels published", colour="#9e9e9e")
+UNKNOWN = Severity(rank=-1, key="unknown", label="No warning levels", colour="#9e9e9e")
 
 
 @dataclass(frozen=True)
@@ -23,7 +23,8 @@ class HazardProfile:
     levels: tuple[Severity, ...]  # levels[0] is normal; levels[i] starts at a gauge's step i-1
     rain_levels: tuple[Severity, ...]  # same ranks as `levels`
     rain_steps_mm: tuple[float, ...]  # 24-hour rain where each rain level starts
-    advice: tuple[str, ...]  # short safety advice for each rank
+    headlines: tuple[str, ...]  # what each rank means for a family, in a few words
+    advice: tuple[tuple[str, ...], ...]  # a few short steps for each rank
 
     def assess(self, value: float, steps: Sequence[float] | None) -> Severity:
         """The warning level for a gauge reading, given that gauge's own steps."""
@@ -35,8 +36,11 @@ class HazardProfile:
         """The warning level for the rain expected in the next 24 hours."""
         return self.rain_levels[_steps_crossed(mm_24h, self.rain_steps_mm)]
 
-    def advice_for(self, severity: Severity) -> str:
-        return self.advice[max(severity.rank, 0)]
+    def headline_for(self, severity: Severity) -> str:
+        return self.headlines[max(severity.rank, 0)]
+
+    def advice_for(self, severity: Severity) -> list[str]:
+        return list(self.advice[max(severity.rank, 0)])
 
 
 def _steps_crossed(value: float, steps: Sequence[float]) -> int:

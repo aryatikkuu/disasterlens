@@ -9,8 +9,8 @@ import { useLoad } from "./hooks";
 import { gaugesAt, severityOf, type useRivers } from "./rivers";
 import type { FloodArea, Info, ModelledFlood, Point } from "./types";
 
-export const PAST_FLOOD = { label: "Where past floods reached", colour: "#5c6bc0" };
-export const MODELLED_FLOOD = { label: "Modelled 1-in-100-year flood (not official)", colour: "#26c6da" };
+export const PAST_FLOOD = { label: "Flooded before", colour: "#5c6bc0" };
+export const MODELLED_FLOOD = { label: "Could flood (estimate)", colour: "#26c6da" };
 
 type Picked = { point: Point; basin?: string } | null;
 
@@ -44,7 +44,7 @@ function officialAreas(
       id: `flood-${area.name}`,
       geometry: area.geometry,
       colour: shading.colour,
-      label: `${area.name}: land the water reached (official flood map)`,
+      label: `Flooded in ${area.year} (${area.basin})`,
     }];
   });
 }

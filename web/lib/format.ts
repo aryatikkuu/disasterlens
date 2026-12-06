@@ -20,8 +20,8 @@ export function formatDay(seconds: number): string {
   });
 }
 
-/** "rising 0.06 an hour", "falling 0.02 an hour", or "steady". */
+/** "rising", "falling" or "not changing" (smaller changes than 0.02 an hour). */
 export function formatTrend(risePerHour: number | null): string {
-  if (risePerHour === null || Math.abs(risePerHour) < 0.02) return "steady";
-  return `${risePerHour > 0 ? "rising" : "falling"} ${Math.abs(risePerHour).toFixed(2)} an hour`;
+  if (risePerHour === null || Math.abs(risePerHour) < 0.02) return "not changing";
+  return risePerHour > 0 ? "rising" : "falling";
 }

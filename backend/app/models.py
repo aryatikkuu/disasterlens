@@ -105,6 +105,7 @@ class FloodArea(BaseModel):
     """Land that was under water in a past flood, from an official flood map. Not a forecast."""
 
     basin: str  # spelled as the gauge service spells it, so it matches gauges on the same river
+    year: int
     name: str  # e.g. "Kelani Ganga flood 2016 (major)"
     geometry: dict  # a GeoJSON Polygon or MultiPolygon
 
@@ -186,8 +187,9 @@ class PlaceStatus(BaseModel):
 
     place: Place
     severity: Severity  # the worse of the river and the rain
-    reasons: list[str]
-    advice: str
+    headline: str  # what the level means, in a few words, e.g. "Be ready"
+    reasons: list[str]  # short, plain sentences
+    advice: list[str]  # a few short steps
     gauge: GaugeStatus | None
     gauge_distance_km: float | None
     rain: Rain | None

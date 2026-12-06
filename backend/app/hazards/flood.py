@@ -17,20 +17,19 @@ FLOOD = HazardProfile(
     ),
     # Rain in the next 24 hours, in the steps the Department of Meteorology's forecasts use.
     rain_levels=(
-        Severity(rank=0, key="light", label="Light or no rain", colour=GREEN),
+        Severity(rank=0, key="light", label="No heavy rain", colour=GREEN),
         Severity(rank=1, key="fairly_heavy", label="Fairly heavy rain", colour=AMBER),
         Severity(rank=2, key="heavy", label="Heavy rain", colour=ORANGE),
         Severity(rank=3, key="very_heavy", label="Very heavy rain", colour=RED),
     ),
     rain_steps_mm=(75, 100, 150),
+    # What each level means for a family, in a few words, then what to do. Kept short on purpose.
+    headlines=("No danger now", "Be ready", "Get ready to leave", "Danger: move to safety"),
     advice=(
-        "No flood warning here now. Know your nearest high ground and keep important papers "
-        "in a waterproof bag.",
-        "Get ready: keep documents, medicines, water and a torch together, charge your phone "
-        "and follow DMC news.",
-        "Flooding is possible. Move valuables up, be ready to leave, check on elderly "
-        "neighbours, and leave if officials tell you to.",
-        "Serious flooding. Go to high ground or a safe centre if told to, never walk or drive "
-        "through flowing water, and call 117 if you need help.",
+        ("Know where your nearest high ground is.", "Keep important papers in a waterproof bag."),
+        ("Pack papers, medicines, water and a torch.", "Charge your phone.", "Listen for DMC news."),
+        ("Move valuables up high.", "Check on elderly neighbours.", "Leave if officials tell you to."),
+        ("Go to high ground or a safe centre now.", "Never walk or drive through moving water.",
+         "Call 117 if you need help."),
     ),
 )

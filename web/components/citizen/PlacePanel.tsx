@@ -1,5 +1,6 @@
 "use client";
-// The status of the place the person picked: level, reasons, warnings, the river chart and help.
+// The place the person picked, simplest first: what the level means, what to do, why,
+// any official warning and nearby help. The numbers and the river chart sit in "details".
 
 import { formatTime, formatTrend } from "../../lib/format";
 import type { GaugeHistory, HelpPlace, Info, Language, PlaceStatus } from "../../lib/types";
@@ -24,50 +25,42 @@ export default function PlacePanel({ status, help, history, info, language, slid
       <div>
         <h2>{place.name}</h2>
         {place.district && <p className="muted">{place.district} District</p>}
-        <Badge severity={status.severity} />
       </div>
 
-      <ul>{status.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
-      <p className="advice">{status.advice}</p>
+      <p className="headline" style={{ borderColor: status.severity.colour }}>
+        <Badge severity={status.severity} /> {status.headline}
+      </p>
 
       <section>
-        <h3>Official warnings</h3>
-        {status.warnings.length === 0 && <p className="muted">No official warning for this area right now.</p>}
-        {status.warnings.map((warning) => (
-          <blockquote key={warning.id}>
-            <p>{warning.text[language] || warning.text.en}</p>
-            <small className="muted">
-              Approved by {warning.approved_by} at {warning.approved_at && formatTime(warning.approved_at)}
-            </small>
-          </blockquote>
-        ))}
+        <h3>What to do</h3>
+        <ul>{status.advice.map((step) => <li key={step}>{step}</li>)}</ul>
       </section>
 
-      {gauge && (
-        <section>
-          <h3>{gauge.gauge.name} river gauge, {status.gauge_distance_km} km away</h3>
-          <p className="muted">
-            Level {gauge.level} at {formatTime(gauge.time)}, {formatTrend(gauge.rise_per_hour)}.
-          </p>
-          {gaugeHistory && info && (
-            <GaugeChart points={gaugeHistory.points} steps={gauge.gauge.steps} levels={info.hazard.levels} marker={sliderTime} />
-          )}
-        </section>
-      )}
+      <section>
+        <h3>Why</h3>
+        <ul>{status.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+      </section>
 
-      {rain && (
+      {status.warnings.length === 0 ? (
+        <p className="muted">No official warning here right now.</p>
+      ) : (
         <section>
-          <h3>Rain forecast</h3>
-          <p>
-            {rain.next_24h_mm} mm in the next 24 hours, {rain.next_72h_mm} mm in 3 days. <Badge severity={rain.severity} />
-          </p>
+          <h3>Official warning</h3>
+          {status.warnings.map((warning) => (
+            <blockquote key={warning.id}>
+              <p>{warning.text[language] || warning.text.en}</p>
+              <small className="muted">
+                From the DMC, {warning.approved_at && formatTime(warning.approved_at)}
+              </small>
+            </blockquote>
+          ))}
         </section>
       )}
 
       <section>
-        <h3>Nearest help</h3>
+        <h3>Help nearby</h3>
         {help === null && <p className="muted">Finding hospitals and police nearby…</p>}
-        {help?.length === 0 && <p className="muted">Could not load nearby places. Use the emergency numbers below.</p>}
+        {help?.length === 0 && <p className="muted">Could not find them now. Use the emergency numbers below.</p>}
         <ul>
           {help?.map((place) => (
             <li key={`${place.name}-${place.lat}`}>
@@ -77,6 +70,22 @@ export default function PlacePanel({ status, help, history, info, language, slid
           ))}
         </ul>
       </section>
+
+      <details>
+        <summary>River and rain details</summary>
+        {gauge && (
+          <>
+            <p>
+              River gauge at {gauge.gauge.name}, {status.gauge_distance_km} km away: level {gauge.level} at{" "}
+              {formatTime(gauge.time)}, {formatTrend(gauge.rise_per_hour)}.
+            </p>
+            {gaugeHistory && info && (
+              <GaugeChart points={gaugeHistory.points} steps={gauge.gauge.steps} levels={info.hazard.levels} marker={sliderTime} />
+            )}
+          </>
+        )}
+        {rain && <p>Rain: {rain.next_24h_mm} mm in the next day, {rain.next_72h_mm} mm in the next 3 days.</p>}
+      </details>
     </div>
   );
 }

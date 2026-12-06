@@ -8,10 +8,10 @@ import type { Language, Point } from "../../lib/types";
 import { Status } from "../ui";
 
 const VERDICTS: Record<string, string> = {
-  matches_official: "Matches official information",
-  not_in_official_data: "Not in official information: treat it as unconfirmed",
-  contradicts_official: "Goes against official information",
-  unclear: "Unclear",
+  matches_official: "This matches what officials say",
+  not_in_official_data: "Officials have not said this. Don't share it yet",
+  contradicts_official: "Officials say something different",
+  unclear: "We can't tell",
 };
 
 type Props = { point: Point; language: Language };

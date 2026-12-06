@@ -39,7 +39,7 @@ export type HelpPlace = Point & { kind: string; name: string; distance_km: numbe
 export type Rain = { next_24h_mm: number; next_72h_mm: number; severity: Severity };
 
 /** Land a past flood reached, from an official flood map. Not a forecast. */
-export type FloodArea = { basin: string; name: string; geometry: Geometry };
+export type FloodArea = { basin: string; year: number; name: string; geometry: Geometry };
 
 /** A see-through picture of a modelled 1-in-100-year flood, and where it sits. Not official. */
 export type ModelledFlood = { south: number; west: number; north: number; east: number; image: string };
@@ -67,8 +67,9 @@ export type PublicWarning = {
 export type PlaceStatus = {
   place: Place;
   severity: Severity;
+  headline: string; // what the level means, e.g. "Be ready"
   reasons: string[];
-  advice: string;
+  advice: string[]; // a few short steps
   gauge: GaugeStatus | null;
   gauge_distance_km: number | null;
   rain: Rain | null;

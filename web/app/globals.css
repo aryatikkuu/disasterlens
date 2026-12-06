@@ -40,7 +40,8 @@ label.row { flex-direction: row; }
 .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 600; text-shadow: 0 0 2px rgba(0, 0, 0, 0.5); }
 .muted { color: #6b7785; font-size: 13px; }
 .error { color: #c62828; }
-.advice { padding: 8px 10px; background: #f3f6f9; border-radius: 6px; }
+.headline { margin: 0; padding: 10px 12px; border-left: 6px solid; background: #f3f6f9; border-radius: 6px; font-size: 18px; font-weight: 600; }
+details summary { cursor: pointer; color: #1565c0; }
 .you { font-weight: 600; margin: 4px 0; }
 .answer { margin: 4px 0 10px; white-space: pre-wrap; }
 .thumb { max-width: 160px; border-radius: 6px; }

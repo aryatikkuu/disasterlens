@@ -23,4 +23,5 @@ def test_rain_levels():
 
 
 def test_unknown_gets_the_normal_advice():
-    assert FLOOD.advice_for(UNKNOWN) == FLOOD.advice[0]
+    assert FLOOD.headline_for(UNKNOWN) == FLOOD.headlines[0]
+    assert FLOOD.advice_for(UNKNOWN) == list(FLOOD.advice[0])

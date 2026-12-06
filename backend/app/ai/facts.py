@@ -23,7 +23,7 @@ def describe_place(status: PlaceStatus) -> str:
         f"Place: {place.name}" + (f", {place.district} District" if place.district else ""),
         f"Warning level here: {status.severity.label}",
         *status.reasons,
-        f"Standard advice for this level: {status.advice}",
+        f"Standard advice for this level: {status.headline}. {' '.join(status.advice)}",
     ]
     lines += [f"Approved official warning: {warning.text.en}" for warning in status.warnings]
     return "\n".join(lines)

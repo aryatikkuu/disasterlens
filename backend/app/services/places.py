@@ -62,7 +62,8 @@ class PlaceService:
         return PlaceStatus(
             place=place,
             severity=severity,
-            reasons=_reasons(gauge, distance, rain, past_floods, self._flood_model.depth_class(lat, lon)),
+            headline=self._hazard.headline_for(severity),
+            reasons=_reasons(gauge, rain, past_floods, self._flood_model.depth_class(lat, lon)),
             advice=self._hazard.advice_for(severity),
             gauge=gauge,
             gauge_distance_km=distance,
@@ -83,35 +84,53 @@ class PlaceService:
 
 def _reasons(
     gauge: GaugeStatus | None,
-    distance: float | None,
     rain: Rain | None,
     past_floods: list[FloodArea],
     modelled_depth: int,
 ) -> list[str]:
-    """Plain sentences explaining the warning level, built from the numbers."""
+    """Why the place has its level, in short plain sentences built from the numbers.
+    The exact numbers stay in the details below them."""
     reasons = []
-    if gauge:
-        rise = gauge.rise_per_hour or 0
-        trend = "rising" if rise > STEADY_PER_HOUR else "falling" if rise < -STEADY_PER_HOUR else "steady"
+    if gauge and gauge.severity.rank < 0:
+        reasons.append(f"The {gauge.gauge.basin} near you is measured, but has no warning levels set.")
+    elif gauge:
         reasons.append(
-            f"The nearest river gauge, {gauge.gauge.name} on the {gauge.gauge.basin} ({distance} km away), "
-            f"is at {gauge.severity.label.lower()} level and {trend}."
+            f"The {gauge.gauge.basin} near you is at {gauge.severity.label} level and {_trend(gauge.rise_per_hour)}."
         )
     if rain:
         reasons.append(
-            f"{rain.next_24h_mm} mm of rain is forecast in the next 24 hours ({rain.severity.label.lower()})."
+            "No heavy rain is expected in the next day." if rain.severity.rank == 0
+            else f"{rain.severity.label} is expected in the next day ({round(rain.next_24h_mm)} mm)."
         )
     if past_floods:
-        reasons.append(
-            "Official flood maps show water reached this place in the "
-            + ", ".join(area.name for area in past_floods) + "."
-        )
+        reasons.append(f"Water reached this spot in {_past(past_floods)}.")
     elif modelled_depth:  # official maps come first; the model only fills the gaps
         reasons.append(
-            "A global flood model (EU Copernicus, not an official map) shows a 1-in-100-year flood "
-            f"could reach this place, about {DEPTHS[modelled_depth]} deep."
+            f"In a very big flood, water could reach here, about {DEPTHS[modelled_depth]} deep "
+            "(a computer estimate, not an official map)."
         )
     return reasons
+
+
+def _trend(rise_per_hour: float | None) -> str:
+    rise = rise_per_hour or 0
+    return "rising" if rise > STEADY_PER_HOUR else "falling" if rise < -STEADY_PER_HOUR else "not changing"
+
+
+def _past(floods: list[FloodArea]) -> str:
+    """e.g. "the Kelani Ganga floods of 1989 and 2016"."""
+    years: dict[str, set[int]] = {}
+    for flood in floods:
+        years.setdefault(flood.basin, set()).add(flood.year)
+    return _and([
+        f"the {river} flood{'s' if len(found) > 1 else ''} of {_and([str(year) for year in sorted(found)])}"
+        for river, found in years.items()
+    ])
+
+
+def _and(items: list[str]) -> str:
+    """["a", "b", "c"] -> "a, b and c"."""
+    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
 
 
 def _nearby(lat: float, lon: float) -> tuple[float, float]:

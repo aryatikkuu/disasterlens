@@ -29,7 +29,7 @@ SRI_LANKA = {"west": 79.5, "south": 5.85, "east": 82.0, "north": 9.9}
 DATA = Path(__file__).parent.parent / "data"
 GRID, GRID_INFO = DATA / "flood_model_rp100.png", DATA / "flood_model_rp100.json"
 
-DEPTHS = {1: "under 1 m", 2: "1 to 3 m", 3: "3 to 10 m", 4: "over 10 m"}  # the model's depth classes
+DEPTHS = {1: "under 1 metre", 2: "1 to 3 metres", 3: "3 to 10 metres", 4: "over 10 metres"}  # the model's classes
 COLOURS = {1: "#80deea", 2: "#26c6da", 3: "#00838f", 4: "#006064"}  # light to dark with depth
 KM_PER_DEGREE = 111.32
 RADIUS_KM = 15  # how far around a gauge or place the model is drawn (a prototype choice)

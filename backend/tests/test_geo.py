@@ -1,7 +1,7 @@
 """Points inside flood areas, and tidy names for the official flood maps."""
 
 from app.geo import inside
-from app.sources.flood_maps import _name
+from app.sources.flood_maps import _year_and_name
 
 # A 4 x 4 square with a 2 x 2 hole in the middle, as GeoJSON [lon, lat] rings.
 SQUARE = [[0, 0], [4, 0], [4, 4], [0, 4], [0, 0]]
@@ -22,5 +22,6 @@ def test_any_part_of_a_multipolygon_counts():
 
 
 def test_flood_names_use_our_river_spelling():
-    assert _name("Kelani Ganga", "Kelani Ganag Flood 2016 Major") == "Kelani Ganga flood 2016 (major)"
-    assert _name("Maha Oya", "Maha Oya (102) Flood 2016") == "Maha Oya flood 2016"
+    kelani = _year_and_name("Kelani Ganga", {"Flooding_area": "Kelani Ganag Flood 2016 Major"})
+    assert kelani == {"year": 2016, "name": "Kelani Ganga flood 2016 (major)"}
+    assert _year_and_name("Maha Oya", {"Flooding_area": "Maha Oya (102) Flood 2016"})["name"] == "Maha Oya flood 2016"

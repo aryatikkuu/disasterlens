@@ -75,7 +75,7 @@ export default function GaugeChart({ points, steps, levels, marker }: Props) {
         )}
       </svg>
       <figcaption className="muted">
-        {hover ? `${formatTime(hover[0])}: highest level ${hover[1]}` : "Highest level every 3 hours. Hover to read a point."}
+        {hover ? `${formatTime(hover[0])}: highest level ${hover[1]}` : "River level over the last 30 days. Touch the line to read it."}
       </figcaption>
     </figure>
   );

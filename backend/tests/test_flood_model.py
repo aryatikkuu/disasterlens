@@ -22,8 +22,11 @@ def test_the_picture_around_a_point_contains_it():
 
 
 def test_official_maps_come_before_the_model():
-    past = FloodArea(basin="Kelani Ganga", name="Kelani Ganga flood 2016 (major)", geometry={})
-    with_map = _reasons(None, None, None, [past], modelled_depth=2)
-    without_map = _reasons(None, None, None, [], modelled_depth=2)
-    assert len(with_map) == 1 and "Official flood maps" in with_map[0]
-    assert len(without_map) == 1 and "1 to 3 m" in without_map[0]
+    past = [
+        FloodArea(basin="Kelani Ganga", year=year, name=f"Kelani Ganga flood {year}", geometry={})
+        for year in (2016, 1989)
+    ]
+    with_map = _reasons(None, None, past, modelled_depth=2)
+    without_map = _reasons(None, None, [], modelled_depth=2)
+    assert with_map == ["Water reached this spot in the Kelani Ganga floods of 1989 and 2016."]
+    assert len(without_map) == 1 and "1 to 3 metres" in without_map[0]

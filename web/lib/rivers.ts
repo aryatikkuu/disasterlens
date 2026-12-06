@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 import type { MapMarker } from "../components/RiverMap";
 import { api } from "./api";
-import { formatTime } from "./format";
 import { useLoad } from "./hooks";
 import type { GaugeHistory, GaugeStatus, HistoryPoint, Info, Severity } from "./types";
 
@@ -49,7 +48,7 @@ export function gaugeMarkers(
       lat: gauge.lat,
       lon: gauge.lon,
       colour: severity.colour,
-      label: `${gauge.name} (${gauge.basin}): ${severity.label}, level ${point[1]} at ${formatTime(point[0])}`,
+      label: `${gauge.basin} at ${gauge.name}: ${severity.label}`,
     }];
   });
 }

@@ -68,14 +68,13 @@ class FloodMaps:
             f="geojson",
         )
         return [
-            FloodArea(basin=basin, name=_name(basin, feature["properties"]["Flooding_area"]),
-                      geometry=feature["geometry"])
+            FloodArea(basin=basin, geometry=feature["geometry"], **_year_and_name(basin, feature["properties"]))
             for feature in collection["features"]
         ]
 
 
-def _name(basin: str, label: str) -> str:
-    """A tidy name from the map's own label, e.g. "Kelani Ganag Flood 2016 Major" ->
-    "Kelani Ganga flood 2016 (major)". The river comes from our table, as some labels have typos."""
-    year, kind = re.search(r"Flood\s+(\d{4})\s*(.*)", label).groups()
-    return f"{basin} flood {year}" + (f" ({kind.lower()})" if kind else "")
+def _year_and_name(basin: str, properties: dict) -> dict:
+    """The year and a tidy name from the map's own label, e.g. "Kelani Ganag Flood 2016 Major" ->
+    2016 and "Kelani Ganga flood 2016 (major)". The river comes from our table, as some labels have typos."""
+    year, kind = re.search(r"Flood\s+(\d{4})\s*(.*)", properties["Flooding_area"]).groups()
+    return {"year": int(year), "name": f"{basin} flood {year}" + (f" ({kind.lower()})" if kind else "")}
