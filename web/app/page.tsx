@@ -16,7 +16,8 @@ import { Hotlines, Legend, Status, Tabs } from "../components/ui";
 import { api } from "../lib/api";
 import { useAction, useLoad } from "../lib/hooks";
 import { LANGUAGES } from "../lib/language";
-import { floodShapes, gaugeMarkers, PAST_FLOOD, useRivers } from "../lib/rivers";
+import { MODELLED_FLOOD, PAST_FLOOD, useFloods } from "../lib/floods";
+import { gaugeMarkers, useRivers } from "../lib/rivers";
 import type { HelpPlace, Language, Point } from "../lib/types";
 
 const RiverMap = dynamic(() => import("../components/RiverMap"), { ssr: false });
@@ -27,7 +28,6 @@ const HELP_COLOUR = "#1565c0";
 export default function CitizenPage() {
   const info = useLoad(api.info).result;
   const rivers = useRivers();
-  const floodAreas = useLoad(api.floodAreas).result ?? [];
   const [chosen, setChosen] = useState<number | null>(null); // a slider step, or null for now
   const [language, setLanguage] = useState<Language>("en");
   const [point, setPoint] = useState<Point | null>(null);
@@ -39,7 +39,7 @@ export default function CitizenPage() {
   const index = chosen ?? last;
   const time = rivers.times[index] ?? 0;
   const markers = [...gaugeMarkers(rivers.gauges, rivers.history, info, time), ...helpMarkers(help.result)];
-  const areas = floodShapes(floodAreas, rivers.gauges, rivers.history, info, time, place.result?.gauge?.gauge.basin);
+  const floods = useFloods(rivers, info, time, point && { point, basin: place.result?.gauge?.gauge.basin });
 
   const pick = (picked: Point) => {
     setPoint(picked);
@@ -61,10 +61,10 @@ export default function CitizenPage() {
 
       <main className="layout">
         <section className="map-area">
-          <RiverMap markers={markers} areas={areas} picked={point} onPick={pick} />
+          <RiverMap markers={markers} areas={floods.areas} images={floods.images} picked={point} onPick={pick} />
           <TimeSlider times={rivers.times} index={index} onChange={(i) => setChosen(i === last ? null : i)} />
           {info && (
-            <Legend items={[...info.hazard.levels, info.hazard.unknown, PAST_FLOOD, { label: "Nearby help", colour: HELP_COLOUR }]} />
+            <Legend items={[...info.hazard.levels, info.hazard.unknown, PAST_FLOOD, MODELLED_FLOOD, { label: "Nearby help", colour: HELP_COLOUR }]} />
           )}
         </section>
 

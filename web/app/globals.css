@@ -58,3 +58,8 @@ label.row { flex-direction: row; }
   .map { height: 55vh; flex: none; }
   .panel { width: 100%; border-left: none; }
 }
+
+/* Keep the flood model's 90 m cells sharp instead of blurring small patches away. */
+.flood-model {
+  image-rendering: pixelated;
+}

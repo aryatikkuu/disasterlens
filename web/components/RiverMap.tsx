@@ -1,12 +1,12 @@
 "use client";
-// The map of Sri Lanka. It only draws the markers and areas it is given, so each screen decides what to show.
+// The map of Sri Lanka. It only draws the markers, areas and pictures it is given, so each screen decides what to show.
 
 import "leaflet/dist/leaflet.css";
 import { createLeafletContext, LeafletContext, type LeafletContextInterface } from "@react-leaflet/core";
 import type { Geometry } from "geojson";
 import { Map as LeafletMap } from "leaflet";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { CircleMarker, GeoJSON, Pane, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { CircleMarker, GeoJSON, ImageOverlay, Pane, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { Point } from "../lib/types";
 
 export type MapMarker = Point & {
@@ -24,17 +24,28 @@ export type MapArea = {
   label: string;
 };
 
+/** A see-through picture laid over the map, e.g. a flood model. */
+export type MapImage = {
+  id: string;
+  url: string;
+  bounds: [[number, number], [number, number]]; // [[south, west], [north, east]]
+};
+
 const SRI_LANKA_CENTRE: [number, number] = [7.87, 80.77];
 const PICKED_COLOUR = "#1565c0";
+const FLOOD_MAP_CREDIT = "Past flood maps: Irrigation Department, Sri Lanka";
+const FLOOD_MODEL_CREDIT =
+  'Flood model: <a href="https://global-flood.emergency.copernicus.eu/">EU Copernicus GloFAS</a> (ODbL)';
 
 type Props = {
   markers: MapMarker[];
   areas?: MapArea[];
+  images?: MapImage[];
   picked?: Point | null;
   onPick?: (point: Point) => void;
 };
 
-export default function RiverMap({ markers, areas = [], picked, onPick }: Props) {
+export default function RiverMap({ markers, areas = [], images = [], picked, onPick }: Props) {
   return (
     <MapView>
       <TileLayer
@@ -43,9 +54,24 @@ export default function RiverMap({ markers, areas = [], picked, onPick }: Props)
       />
       <Pane name="areas" style={{ zIndex: 350 }}>{/* under the markers, which Leaflet draws at 400 */}
         {areas.map((area) => (
-          <GeoJSON key={area.id} data={area.geometry} style={{ color: area.colour, weight: 1, fillOpacity: 0.3 }}>
+          <GeoJSON
+            key={area.id}
+            data={area.geometry}
+            style={{ color: area.colour, weight: 1, fillOpacity: 0.3 }}
+            attribution={FLOOD_MAP_CREDIT}
+          >
             <Tooltip sticky>{area.label}</Tooltip>
           </GeoJSON>
+        ))}
+        {images.map((image) => (
+          <ImageOverlay
+            key={image.id}
+            url={image.url}
+            bounds={image.bounds}
+            opacity={0.75}
+            className="flood-model"
+            attribution={FLOOD_MODEL_CREDIT}
+          />
         ))}
       </Pane>
       {markers.map((marker) => (

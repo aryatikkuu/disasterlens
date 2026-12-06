@@ -41,6 +41,9 @@ export type Rain = { next_24h_mm: number; next_72h_mm: number; severity: Severit
 /** Land a past flood reached, from an official flood map. Not a forecast. */
 export type FloodArea = { basin: string; name: string; geometry: Geometry };
 
+/** A see-through picture of a modelled 1-in-100-year flood, and where it sits. Not official. */
+export type ModelledFlood = { south: number; west: number; north: number; east: number; image: string };
+
 export type WarningText = {
   level: string;
   districts: string[];

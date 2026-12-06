@@ -13,7 +13,8 @@ import { Hotlines, Legend, Status, Tabs } from "../../components/ui";
 import { api, setOfficerKey } from "../../lib/api";
 import { formatTime } from "../../lib/format";
 import { useLoad } from "../../lib/hooks";
-import { floodShapes, gaugeMarkers, PAST_FLOOD, useRivers } from "../../lib/rivers";
+import { MODELLED_FLOOD, PAST_FLOOD, useFloods } from "../../lib/floods";
+import { gaugeMarkers, useRivers } from "../../lib/rivers";
 import type { Report } from "../../lib/types";
 
 const RiverMap = dynamic(() => import("../../components/RiverMap"), { ssr: false });
@@ -67,7 +68,6 @@ function KeyBar({ onSaved }: { onSaved: () => void }) {
 function Console() {
   const info = useLoad(api.info).result;
   const rivers = useRivers();
-  const floodAreas = useLoad(api.floodAreas).result ?? [];
   const reports = useLoad(api.officer.reports);
   const [chosen, setChosen] = useState<number | null>(null);
   const [tab, setTab] = useState<keyof typeof TABS>("situation");
@@ -79,17 +79,17 @@ function Console() {
     ...gaugeMarkers(rivers.gauges, rivers.history, info, time),
     ...reportMarkers(reports.result ?? [], () => setTab("reports")),
   ];
-  const areas = floodShapes(floodAreas, rivers.gauges, rivers.history, info, time);
+  const floods = useFloods(rivers, info, time);
 
   return (
     <>
       <main className="layout">
         <section className="map-area">
-          <RiverMap markers={markers} areas={areas} />
+          <RiverMap markers={markers} areas={floods.areas} images={floods.images} />
           <TimeSlider times={rivers.times} index={index} onChange={(i) => setChosen(i === last ? null : i)} />
           {info && (
             <Legend items={[
-              ...info.hazard.levels, info.hazard.unknown, PAST_FLOOD,
+              ...info.hazard.levels, info.hazard.unknown, PAST_FLOOD, MODELLED_FLOOD,
               { label: "Citizen report", colour: REPORT_COLOUR }, { label: "SOS", colour: SOS_COLOUR },
             ]} />
           )}

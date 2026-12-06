@@ -1,15 +1,11 @@
-// River data for the map and charts: the 30-day history, each gauge at a chosen time,
-// and the land past floods reached on rivers that are high.
+// River data for the map and charts: the 30-day history, and each gauge at a chosen time.
 
 import { useMemo } from "react";
-import type { MapArea, MapMarker } from "../components/RiverMap";
+import type { MapMarker } from "../components/RiverMap";
 import { api } from "./api";
 import { formatTime } from "./format";
 import { useLoad } from "./hooks";
-import type { FloodArea, GaugeHistory, GaugeStatus, HistoryPoint, Info, Severity } from "./types";
-
-/** Shading for a past flood area on a river that is not high at the chosen time. */
-export const PAST_FLOOD = { label: "Where past floods reached", colour: "#5c6bc0" };
+import type { GaugeHistory, GaugeStatus, HistoryPoint, Info, Severity } from "./types";
 
 /** Load the gauges and their 30-day history, plus every time step the slider can show. */
 export function useRivers() {
@@ -33,7 +29,7 @@ export function severityOf(info: Info | null, rank: number): Severity | undefine
 }
 
 /** Each gauge with its last reading at or before `time`; gauges with no reading yet are left out. */
-function gaugesAt(gauges: GaugeStatus[], history: GaugeHistory[], time: number) {
+export function gaugesAt(gauges: GaugeStatus[], history: GaugeHistory[], time: number) {
   const byId = new Map(history.map((h) => [h.gauge_id, h]));
   return gauges.flatMap(({ gauge }) => {
     const point = pointAt(byId.get(gauge.id), time);
@@ -54,30 +50,6 @@ export function gaugeMarkers(
       lon: gauge.lon,
       colour: severity.colour,
       label: `${gauge.name} (${gauge.basin}): ${severity.label}, level ${point[1]} at ${formatTime(point[0])}`,
-    }];
-  });
-}
-
-/** The official past-flood areas of every river with a gauge above normal at `time`, coloured by
- *  that river's highest gauge. `alsoBasin` adds one more river (the picked place's) in a calm colour.
- *  They show where the water reached last time, not a forecast. */
-export function floodShapes(
-  areas: FloodArea[], gauges: GaugeStatus[], history: GaugeHistory[], info: Info | null, time: number,
-  alsoBasin?: string,
-): MapArea[] {
-  const highest = new Map<string, number>();
-  for (const { gauge, point } of gaugesAt(gauges, history, time)) {
-    highest.set(gauge.basin, Math.max(highest.get(gauge.basin) ?? -1, point[2]));
-  }
-  return areas.flatMap((area) => {
-    const rank = highest.get(area.basin) ?? -1;
-    const shading = rank > 0 ? severityOf(info, rank) : area.basin === alsoBasin ? PAST_FLOOD : undefined;
-    if (!shading) return [];
-    return [{
-      id: `flood-${area.name}`,
-      geometry: area.geometry,
-      colour: shading.colour,
-      label: `${area.name}: land the water reached (official flood map)`,
     }];
   });
 }
