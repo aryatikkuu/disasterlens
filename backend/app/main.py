@@ -5,6 +5,7 @@ Run locally with:  uvicorn app.main:app --reload
 
 from pathlib import Path
 
+import httpx
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -34,6 +35,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(gemini_errors.APIError)
     def ai_failed(request: Request, error: gemini_errors.APIError) -> JSONResponse:
         return JSONResponse({"detail": f"The AI service did not answer: {error.message}"}, status_code=502)
+
+    @app.exception_handler(httpx.HTTPError)
+    def source_failed(request: Request, error: httpx.HTTPError) -> JSONResponse:
+        busy = "A public data service is busy. Please try again in a few minutes."
+        return JSONResponse({"detail": busy}, status_code=502)
 
     for module in (citizen, officer, jobs):
         app.include_router(module.router)

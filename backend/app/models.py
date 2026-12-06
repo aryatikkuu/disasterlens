@@ -10,6 +10,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from .config import Language
+
 
 def now() -> int:
     return int(time.time())
@@ -147,6 +149,24 @@ class PublicWarning(BaseModel):
     approved_at: int | None = None
 
 
+class MetWarning(BaseModel):
+    """A weather warning from the Department of Meteorology, in its own words in three languages."""
+
+    id: str
+    event: str  # e.g. "Heavy Rain"
+    level: str  # "yellow", "amber" or "red"
+    rank: int  # 1 for yellow up to 3 for red
+    label: str  # e.g. "Amber Warning (Be Prepared)"
+    colour: str
+    headline: dict[Language, str]
+    description: dict[Language, str]
+    starts: int
+    until: int
+    districts: list[str]
+    divisions: list[str]  # DS divisions named on top of the districts
+    geometry: dict | None  # the warned area as a GeoJSON MultiPolygon, when the warning has one
+
+
 class PhotoCheck(BaseModel):
     """What the AI sees in a citizen's photo. An estimate for officers to verify."""
 
@@ -186,14 +206,15 @@ class PlaceStatus(BaseModel):
     """Everything a citizen sees for the place they picked."""
 
     place: Place
-    severity: Severity  # the worse of the river and the rain
+    severity: Severity  # the worse of the river and the rain (the Met warning, or else the forecast)
     headline: str  # what the level means, in a few words, e.g. "Be ready"
     reasons: list[str]  # short, plain sentences
     advice: list[str]  # a few short steps
     gauge: GaugeStatus | None
     gauge_distance_km: float | None
     rain: Rain | None
-    warnings: list[PublicWarning]
+    warnings: list[PublicWarning]  # approved by a DMC officer in this app
+    met_warnings: list[MetWarning]  # from the Department of Meteorology
 
 
 class DmcReport(BaseModel):

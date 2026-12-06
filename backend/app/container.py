@@ -24,6 +24,7 @@ from .sources.flood_model import FloodModel
 from .sources.gauges import IrrigationGauges
 from .sources.geocode import Nominatim
 from .sources.help import GooglePlaces, OpenStreetMap
+from .sources.met_warnings import MetWarnings
 from .sources.history import OpenHistory
 from .sources.weather import OpenMeteo
 from .store import Collection, make_store
@@ -37,6 +38,7 @@ class Container:
     places: PlaceService
     flood_maps: FloodMaps
     flood_model: FloodModel
+    met: MetWarnings
     geocoder: Nominatim
     warnings: WarningDesk
     reports: ReportInbox
@@ -59,8 +61,8 @@ def build(settings: Settings) -> Container:
     audit = AuditLog(Collection(store, "ai_log", AuditEntry))
     gemini = Gemini(settings.gemini_model, audit, settings.ai_enabled)
     help_finder = GooglePlaces(settings.maps_key) if settings.maps_key else OpenStreetMap()
-    flood_maps, flood_model = FloodMaps(), FloodModel()
-    places = PlaceService(rivers, OpenMeteo(), geocoder, help_finder, flood_maps, flood_model, warnings, hazard)
+    flood_maps, flood_model, met = FloodMaps(), FloodModel(), MetWarnings()
+    places = PlaceService(rivers, OpenMeteo(), geocoder, help_finder, flood_maps, flood_model, met, warnings, hazard)
     citizen = CitizenHelper(gemini, rivers)
     dmc = DmcReports()
     return Container(
@@ -70,6 +72,7 @@ def build(settings: Settings) -> Container:
         places=places,
         flood_maps=flood_maps,
         flood_model=flood_model,
+        met=met,
         geocoder=geocoder,
         warnings=warnings,
         reports=ReportInbox(

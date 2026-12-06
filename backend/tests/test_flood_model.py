@@ -26,7 +26,7 @@ def test_official_maps_come_before_the_model():
         FloodArea(basin="Kelani Ganga", year=year, name=f"Kelani Ganga flood {year}", geometry={})
         for year in (2016, 1989)
     ]
-    with_map = _reasons(None, None, past, modelled_depth=2)
-    without_map = _reasons(None, None, [], modelled_depth=2)
+    with_map = _reasons(None, [], None, past, modelled_depth=2)
+    without_map = _reasons(None, [], None, [], modelled_depth=2)
     assert with_map == ["Water reached this spot in the Kelani Ganga floods of 1989 and 2016."]
     assert len(without_map) == 1 and "1 to 3 metres" in without_map[0]

@@ -17,7 +17,7 @@ def describe_gauges(statuses: list[GaugeStatus]) -> str:
 
 
 def describe_place(status: PlaceStatus) -> str:
-    """The person's place: its warning level, the reasons, and any approved warnings."""
+    """The person's place: its warning level, the reasons, and any official warnings."""
     place = status.place
     lines = [
         f"Place: {place.name}" + (f", {place.district} District" if place.district else ""),
@@ -26,4 +26,8 @@ def describe_place(status: PlaceStatus) -> str:
         f"Standard advice for this level: {status.headline}. {' '.join(status.advice)}",
     ]
     lines += [f"Approved official warning: {warning.text.en}" for warning in status.warnings]
+    lines += [
+        f"Department of Meteorology warning: {warning.headline['en']}. {warning.description['en']}"
+        for warning in status.met_warnings
+    ]
     return "\n".join(lines)

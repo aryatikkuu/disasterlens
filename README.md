@@ -8,8 +8,8 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 
 | Screen | What it does |
 |---|---|
-| `/` citizens | A map of 40 river gauges with a 30-day slider. When a river is above normal, the land its past floods reached is shaded in the river's warning colour. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled calmly as a worst-case estimate. Tap or search a place to see its level, reasons (including whether past floods reached it), official warnings, a 30-day river chart, rain forecast and nearest help. You can also ask (text or voice), check a rumour, report (photo or SOS) or make a family plan |
-| `/officer/` officers | The current situation. Draft warnings from live gauges or a DMC PDF, check them with English read-backs, edit, then approve. Also shows citizen reports and SOS calls, and the AI log |
+| `/` citizens | A map of 40 river gauges with a 30-day slider. When a river is above normal, the land its past floods reached is shaded in the river's warning colour. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled calmly as a worst-case estimate. The Department of Meteorology's warnings in force now are listed and outlined on the map. Tap or search a place to see its level, reasons (including whether past floods reached it), official warnings (the Department of Meteorology's and the DMC's), a 30-day river chart, rain forecast and nearest help. You can also ask (text or voice), check a rumour, report (photo or SOS) or make a family plan |
+| `/officer/` officers | The current situation, including the Department of Meteorology's warnings and the districts and DS divisions they cover. Draft warnings from live gauges or a DMC PDF, check them with English read-backs, edit, then approve. Also shows citizen reports and SOS calls, and the AI log |
 
 ## Run locally
 
@@ -55,7 +55,8 @@ gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --
 | EU Copernicus GloFAS global river flood hazard maps (JRC) | A modelled 1-in-100-year flood at about 90 m, for rivers without an official map. Licence ODbL 1.0: the Sri Lanka grid in `backend/app/data` is made from it and shared under the same licence. Refresh it with `python -m app.cli flood-model` |
 | github.com/nuuuwan/lk_irrigation | The last 28 days of the same gauges |
 | dmc.gov.lk | Official reports (PDF) for drafting |
-| Open-Meteo | Rain forecast |
+| Department of Meteorology warning feed (CAP, was.meteo.gov.lk) | Weather warnings in force now, in Sinhala, Tamil and English, with their districts, DS divisions and area outline. Public, no key. The feed has no past warnings |
+| Open-Meteo | Rain forecast, used where the Department of Meteorology has no warning |
 | OpenStreetMap Nominatim / Google Places | Place names, districts, nearest help |
 
 ## Rules to confirm with the DMC
@@ -64,7 +65,9 @@ These are prototype choices, not official rules:
 
 | Rule | Where |
 |---|---|
-| Rain levels at 75, 100 and 150 mm in 24 hours | `backend/app/hazards/flood.py` |
+| Where the Department of Meteorology has a Heavy Rain warning, its yellow, amber and red set the rain level (Alert, Minor flood and Major flood ranks). Elsewhere the forecast is used and called an estimate | `backend/app/hazards/flood.py`, `backend/app/services/places.py` |
+| Rain levels from the forecast at 75, 100 and 150 mm in 24 hours | `backend/app/hazards/flood.py` |
+| A Met warning covers a place inside its outline or in a district it names. DS divisions named outside the outline are not matched yet, as place names do not come with their DS division | `backend/app/sources/met_warnings.py` |
 | Approved warnings show for 24 hours | `backend/app/services/records.py` |
 | A lone odd reading is smoothed out; the newest reading is kept as measured | `backend/app/services/rivers.py` |
 | A place's level is the worse of its nearest gauge (any distance) and its rain | `backend/app/services/places.py` |

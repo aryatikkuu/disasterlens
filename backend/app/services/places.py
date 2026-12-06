@@ -1,28 +1,32 @@
 """Everything a citizen sees for the place they tap on the map."""
 
 from collections.abc import Callable
+from datetime import datetime, timedelta, timezone
 from typing import TypeVar
 
 import httpx
 
 from ..hazards import UNKNOWN, HazardProfile
-from ..models import FloodArea, GaugeStatus, HelpPlace, Place, PlaceStatus, Rain
+from ..models import FloodArea, GaugeStatus, HelpPlace, MetWarning, Place, PlaceStatus, Rain, now
 from ..sources.flood_maps import FloodMaps
 from ..sources.flood_model import DEPTHS, FloodModel
 from ..sources.geocode import Nominatim
 from ..sources.help import HelpFinder
+from ..sources.met_warnings import MetWarnings
 from ..sources.weather import OpenMeteo
 from .records import WarningDesk
 from .rivers import RiverService
 
 STEADY_PER_HOUR = 0.02  # smaller changes than this count as steady, not rising or falling
+SRI_LANKA_TIME = timezone(timedelta(hours=5, minutes=30))
 
 Result = TypeVar("Result")
 
 
 class PlaceService:
-    """Joins the river, the rain forecast, past floods (or, without an official map, the flood
-    model) and approved warnings for one point, plus nearby help.
+    """Joins the river, the rain (the Department of Meteorology's warning, or else the forecast),
+    past floods (or, without an official map, the flood model) and official warnings for one
+    point, plus nearby help.
 
     The warning level and every reason come from rules on real data, never from the AI.
     """
@@ -35,6 +39,7 @@ class PlaceService:
         help_finder: HelpFinder,
         flood_maps: FloodMaps,
         flood_model: FloodModel,
+        met: MetWarnings,
         warnings: WarningDesk,
         hazard: HazardProfile,
     ):
@@ -44,6 +49,7 @@ class PlaceService:
         self._help_finder = help_finder
         self._flood_maps = flood_maps
         self._flood_model = flood_model
+        self._met = met
         self._warnings = warnings
         self._hazard = hazard
 
@@ -55,20 +61,24 @@ class PlaceService:
         nearest = self._rivers.nearest(lat, lon)
         gauge, distance = nearest if nearest else (None, None)
         rain = _or_fallback(lambda: self.rain(lat, lon), None)
+        met = _or_fallback(lambda: self._met.covering(lat, lon, place.district), [])
+        met_rain = [warning for warning in met if self._hazard.sets_rain(warning)]
+        rain_level = self._hazard.assess_met(met_rain) if met_rain else rain and rain.severity  # official first
         past_floods = _or_fallback(lambda: self._flood_maps.covering(lat, lon), [])
         severity = max(
-            [s for s in (gauge and gauge.severity, rain and rain.severity) if s], key=lambda s: s.rank, default=UNKNOWN
+            [s for s in (gauge and gauge.severity, rain_level) if s], key=lambda s: s.rank, default=UNKNOWN
         )
         return PlaceStatus(
             place=place,
             severity=severity,
             headline=self._hazard.headline_for(severity),
-            reasons=_reasons(gauge, rain, past_floods, self._flood_model.depth_class(lat, lon)),
+            reasons=_reasons(gauge, met_rain, rain, past_floods, self._flood_model.depth_class(lat, lon)),
             advice=self._hazard.advice_for(severity),
             gauge=gauge,
             gauge_distance_km=distance,
             rain=rain,
             warnings=self._warnings.active(place.district),
+            met_warnings=met,
         )
 
     def help(self, lat: float, lon: float) -> list[HelpPlace]:
@@ -84,6 +94,7 @@ class PlaceService:
 
 def _reasons(
     gauge: GaugeStatus | None,
+    met_rain: list[MetWarning],
     rain: Rain | None,
     past_floods: list[FloodArea],
     modelled_depth: int,
@@ -97,10 +108,17 @@ def _reasons(
         reasons.append(
             f"The {gauge.gauge.basin} near you is at {gauge.severity.label} level and {_trend(gauge.rise_per_hour)}."
         )
-    if rain:
+    if met_rain:  # the Department's own warning comes first; the forecast only fills the gaps
+        reasons += [
+            f"The Department of Meteorology has {_a(warning.label)} for {warning.event.lower()} here"
+            f"{_from(warning.starts)}."
+            for warning in met_rain
+        ]
+    elif rain:
         reasons.append(
             "No heavy rain is expected in the next day." if rain.severity.rank == 0
-            else f"{rain.severity.label} is expected in the next day ({round(rain.next_24h_mm)} mm)."
+            else f"A weather forecast shows {rain.severity.label.lower()} in the next day "
+            f"({round(rain.next_24h_mm)} mm). This is an estimate, not an official warning."
         )
     if past_floods:
         reasons.append(f"Water reached this spot in {_past(past_floods)}.")
@@ -126,6 +144,18 @@ def _past(floods: list[FloodArea]) -> str:
         f"the {river} flood{'s' if len(found) > 1 else ''} of {_and([str(year) for year in sorted(found)])}"
         for river, found in years.items()
     ])
+
+
+def _a(label: str) -> str:
+    """Put "a" or "an" before a label, e.g. "an Amber Warning (Be Prepared)"."""
+    return f"{'an' if label[0] in 'AEIOU' else 'a'} {label}"
+
+
+def _from(starts: int) -> str:
+    """When a warning that has not started yet starts, e.g. " from 7 Dec, 11:00 AM" (Sri Lanka time)."""
+    if starts <= now():
+        return ""
+    return datetime.fromtimestamp(starts, SRI_LANKA_TIME).strftime(" from %-d %b, %-I:%M %p")
 
 
 def _and(items: list[str]) -> str:

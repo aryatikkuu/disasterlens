@@ -23,6 +23,9 @@ FLOOD = HazardProfile(
         Severity(rank=3, key="very_heavy", label="Very heavy rain", colour=RED),
     ),
     rain_steps_mm=(75, 100, 150),
+    # When the Department of Meteorology has one of these warnings out for a place, its level
+    # (yellow, amber, red) sets the rain level there instead of the forecast.
+    met_events=("Heavy Rain",),
     # What each level means for a family, in a few words, then what to do. Kept short on purpose.
     headlines=("No danger now", "Be ready", "Get ready to leave", "Danger: move to safety"),
     advice=(

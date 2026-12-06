@@ -6,7 +6,7 @@ These rules, never the AI, decide how serious things are.
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from ..models import Severity
+from ..models import MetWarning, Severity
 
 UNKNOWN = Severity(rank=-1, key="unknown", label="No warning levels", colour="#9e9e9e")
 
@@ -23,6 +23,7 @@ class HazardProfile:
     levels: tuple[Severity, ...]  # levels[0] is normal; levels[i] starts at a gauge's step i-1
     rain_levels: tuple[Severity, ...]  # same ranks as `levels`
     rain_steps_mm: tuple[float, ...]  # 24-hour rain where each rain level starts
+    met_events: tuple[str, ...]  # Department of Meteorology warnings that set the rain level, e.g. "Heavy Rain"
     headlines: tuple[str, ...]  # what each rank means for a family, in a few words
     advice: tuple[tuple[str, ...], ...]  # a few short steps for each rank
 
@@ -35,6 +36,14 @@ class HazardProfile:
     def assess_rain(self, mm_24h: float) -> Severity:
         """The warning level for the rain expected in the next 24 hours."""
         return self.rain_levels[_steps_crossed(mm_24h, self.rain_steps_mm)]
+
+    def assess_met(self, warnings: Sequence[MetWarning]) -> Severity:
+        """The rain level set by the Department of Meteorology's own warnings (yellow, amber, red)."""
+        return self.rain_levels[max(warning.rank for warning in warnings)]
+
+    def sets_rain(self, warning: MetWarning) -> bool:
+        """Whether a Met warning sets this hazard's rain level."""
+        return warning.event in self.met_events
 
     def headline_for(self, severity: Severity) -> str:
         return self.headlines[max(severity.rank, 0)]
