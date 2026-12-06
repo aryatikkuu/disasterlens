@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
 from google.genai import types
 from pydantic import BaseModel, Field
 
@@ -30,6 +30,10 @@ class AskForm(Point):
 class RumourRequest(Point):
     claim: str = Field(min_length=3, max_length=500)
     language: Language = "en"
+
+
+class SpeechRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1500)
 
 
 class ReportRequest(Point):
@@ -131,6 +135,12 @@ async def ask(
         voice = types.Part.from_bytes(data=await audio.read(), mime_type=mime_type)
     answer = await app.assistant.ask(form.session_id, form.question, form.lat, form.lon, form.language, voice)
     return {"answer": answer}
+
+
+@router.post("/speech")
+def speech(app: App, request: SpeechRequest) -> Response:
+    """Reads a text on screen aloud, for people who can't read it."""
+    return Response(app.gemini.speak(request.text), media_type="audio/wav")
 
 
 @router.post("/rumour")

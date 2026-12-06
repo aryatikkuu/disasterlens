@@ -21,25 +21,29 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+/** Send a request, or throw what the server says went wrong. */
+async function send(path: string, init: RequestInit = {}): Promise<Response> {
   const response = await fetch(BASE + path, {
     ...init,
     headers: { "X-Officer-Key": officerKey, ...init.headers },
   });
-  const body = await response.json().catch(() => ({}));
   if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
     const detail = typeof body.detail === "string" ? body.detail : "Please check what you entered. Places must be in Sri Lanka.";
     throw new ApiError(response.status, detail);
   }
-  return body as T;
+  return response;
 }
 
-const post = <T>(path: string, body: unknown) =>
-  request<T>(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+const request = async <T>(path: string, init?: RequestInit) => (await send(path, init)).json() as Promise<T>;
+
+const asJson = (body: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+const post = <T>(path: string, body: unknown) => request<T>(path, asJson(body));
 
 export const api = {
   info: () => request<Info>("/api/info"),
@@ -54,6 +58,7 @@ export const api = {
   help: ({ lat, lon }: Point) => request<HelpPlace[]>(`/api/help?lat=${lat}&lon=${lon}`),
   search: (q: string) => request<Place[]>(`/api/search?q=${encodeURIComponent(q)}`),
   ask: (form: FormData) => request<{ answer: string }>("/api/ask", { method: "POST", body: form }),
+  speech: async (text: string) => (await send("/api/speech", asJson({ text }))).blob(),
   rumour: (body: Point & { claim: string; language: Language }) => post<RumourVerdict>("/api/rumour", body),
   familyPlan: (body: Point & { household: Household; language: Language }) =>
     post<FamilyPlan>("/api/family-plan", body),

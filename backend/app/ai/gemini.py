@@ -2,6 +2,7 @@
 
 import base64
 from collections.abc import Sequence
+from functools import lru_cache
 from typing import TypeVar
 
 from google import genai
@@ -25,15 +26,23 @@ RULES = f"""You help Sri Lanka's Disaster Management Centre keep people safe fro
   {", ".join(f"{number} ({name})" for number, name in HOTLINES.items())}."""
 
 
+SPEECH_STYLE = "calm, clear and slow, like a public safety announcement"
+
+
 class AiUnavailable(RuntimeError):
     """Raised when no Gemini key is set. The data features keep working without one."""
 
 
-class Gemini:
-    """Asks Gemini for answers in a fixed shape (a pydantic model) and logs each one."""
+class AiFailed(RuntimeError):
+    """Raised when Gemini could not do what was asked."""
 
-    def __init__(self, model: str, audit: AuditLog, enabled: bool):
+
+class Gemini:
+    """Asks Gemini for answers in a fixed shape (a pydantic model), or to read a text aloud, and logs each one."""
+
+    def __init__(self, model: str, speech_model: str, audit: AuditLog, enabled: bool):
         self.model = model
+        self._speech_model = speech_model
         self._audit = audit
         self._client = genai.Client() if enabled else None  # reads the key from the environment
 
@@ -52,14 +61,36 @@ class Gemini:
         self.log(kind, source, prompt, answer.model_dump_json())
         return answer
 
+    @lru_cache(maxsize=20)  # a warning is read aloud to many people, and Google's free limit is small
+    def speak(self, text: str) -> bytes:
+        """Read a text aloud in its own language, as a WAV file."""
+        client = self.ready()
+        try:
+            spoken = client.interactions.create(
+                model=self._speech_model,
+                input=[{"type": "user_input", "content": [{
+                    "type": "text", "text": text, "annotations": [{"type": "speech_metadata", "style": SPEECH_STYLE}],
+                }]}],
+                response_format={"type": "audio", "mime_type": "audio/wav", "sample_rate": 16000},
+                generation_config={"speech_config": [{"voice": "Kore"}]},
+                store=False,
+                api_version="v1beta",
+            )
+        except Exception as error:  # this call's own error classes are private to Google's library
+            raise AiFailed(f"The text could not be read aloud: {error}") from error
+        if not spoken.output_audio:
+            raise AiFailed("The text could not be read aloud: no sound came back.")
+        self.log("speech", "the text on screen", text, "(sound)", self._speech_model)
+        return base64.b64decode(spoken.output_audio.data)
+
     def ready(self) -> genai.Client:
         """The Gemini client, or AiUnavailable if no key is set."""
         if self._client is None:
             raise AiUnavailable("Set GEMINI_API_KEY to use the AI features.")
         return self._client
 
-    def log(self, kind: str, source: str, prompt: str, output: str) -> None:
-        self._audit.record(kind, self.model, source, prompt, output)
+    def log(self, kind: str, source: str, prompt: str, output: str, model: str = "") -> None:
+        self._audit.record(kind, model or self.model, source, prompt, output)
 
 
 def file_part(data_url: str) -> types.Part:

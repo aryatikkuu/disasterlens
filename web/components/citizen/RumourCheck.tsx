@@ -7,6 +7,7 @@ import { useAction } from "../../lib/hooks";
 import { useWords } from "../../lib/language";
 import type { Point, Text } from "../../lib/types";
 import { Status } from "../ui";
+import ListenButton from "./ListenButton";
 
 const VERDICTS: Record<string, Text> = {
   matches_official: "This matches what officials say",
@@ -36,6 +37,7 @@ export default function RumourCheck({ point }: Props) {
         <div>
           <h3>{t(VERDICTS[check.result.verdict] ?? VERDICTS.unclear)}</h3>
           <p>{check.result.explanation}</p>
+          <ListenButton key={check.result.explanation} text={check.result.explanation} />
           <ul className="muted">{check.result.based_on.map((fact) => <li key={fact}>{fact}</li>)}</ul>
         </div>
       )}

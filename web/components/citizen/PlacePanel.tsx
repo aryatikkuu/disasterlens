@@ -7,7 +7,10 @@ import { useWords } from "../../lib/language";
 import type { GaugeHistory, HelpPlace, Info, PlaceStatus, Text } from "../../lib/types";
 import GaugeChart from "../GaugeChart";
 import MetWarningList from "../MetWarningList";
+import ListenButton from "./ListenButton";
 import { Badge } from "../ui";
+
+const MOST_SPOKEN = 1500; // letters the server reads aloud at once
 
 type Props = {
   status: PlaceStatus;
@@ -20,18 +23,26 @@ type Props = {
 export default function PlacePanel({ status, help, history, info, sliderTime }: Props) {
   const { language, t, nameOf, time } = useWords();
   const { place, gauge, rain } = status;
+  const placeName = place.near ? t("Near {place}", { place: nameOf(place) }) : nameOf(place);
+  const spoken = [
+    `${placeName}. ${t(status.headline)}.`,
+    ...status.advice.map((step) => t(step)),
+    ...status.met_warnings.map((warning) => warning.headline[language]),
+    ...status.warnings.map((warning) => warning.text[language] || warning.text.en),
+  ].join("\n").slice(0, MOST_SPOKEN);
   const gaugeHistory = gauge && history.find((h) => h.gauge_id === gauge.gauge.id);
 
   return (
     <div className="stack">
       <div>
-        <h2>{place.near ? t("Near {place}", { place: nameOf(place) }) : nameOf(place)}</h2>
+        <h2>{placeName}</h2>
         {place.district && <p className="muted">{t("{district} District", { district: place.district })}</p>}
       </div>
 
       <p className="headline" style={{ borderColor: status.severity.colour }}>
         <Badge severity={status.severity} /> {t(status.headline)}
       </p>
+      <ListenButton key={spoken} text={spoken} />
 
       <section>
         <h3>{t("What to do")}</h3>

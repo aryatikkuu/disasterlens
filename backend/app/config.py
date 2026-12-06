@@ -22,6 +22,7 @@ class Settings:
     sqlite_path: str
     database_url: str  # the Postgres address, when store is "postgres"
     gemini_model: str
+    gemini_speech_model: str  # reads warnings aloud
     ai_enabled: bool  # False when no Gemini key is set: the data still works
     maps_key: str  # Google Maps key for nearest help; empty uses OpenStreetMap
     officer_key: str  # empty means officer and job routes are open (local use only)
@@ -38,6 +39,7 @@ def load_settings() -> Settings:
         sqlite_path=env.get("SQLITE_PATH", "disasterlens.db"),
         database_url=env.get("DATABASE_URL", ""),
         gemini_model=env.get("GEMINI_MODEL", "gemini-4-hydrogen"),
+        gemini_speech_model=env.get("GEMINI_SPEECH_MODEL", "gemini-3.8-flash-tts"),
         ai_enabled=any(
             env.get(name)
             for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI")

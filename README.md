@@ -13,6 +13,7 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 - The Department of Meteorology's warnings in force now are listed, and its heavy-rain warnings are shaded on the map.
 - A replay of Cyclone Ditwah (November 2025) from the real river readings: 19 of 39 gauges reached Major flood. Pick a place to see when the app would have warned it.
 - Tap, search or use your location to pick a place. It shows the level in plain words and why, any official warning (from the Department of Meteorology or the DMC), a 30-day river chart, the rain forecast, and the nearest hospitals, police and fire stations (also on the map as 🏥 👮 🚒).
+- A Listen button reads the warning and the AI's answers aloud in English, Sinhala or Tamil, for people who can't read them.
 - Tabs to ask a question (text or voice), check a rumour, send a report (photo or SOS) and make a family plan.
 
 **`/officer/` for officers** (needs the officer key, when one is set)
@@ -63,6 +64,7 @@ Data jobs, run from `backend` with `.venv/bin/python -m app.cli <job>`:
 |---|---|
 | `GEMINI_API_KEY` | Turns on the AI features. Without it, the data still works |
 | `GEMINI_MODEL` | Default `gemini-4-hydrogen` |
+| `GEMINI_SPEECH_MODEL` | Reads warnings aloud. Default `gemini-3.8-flash-tts` |
 | `GOOGLE_MAPS_API_KEY` | Nearest help from Google Places. Without it, the saved OpenStreetMap list is used |
 | `OFFICER_KEY` | Locks the officer page and the data jobs. Empty leaves them open, which is only for your own computer. **Set it in any shared deployment** |
 | `STORE` | `sqlite` (default), `postgres` or `firestore` |
@@ -193,7 +195,7 @@ These are prototype choices, not official rules:
 |---|---|
 | `backend/app/sources` | One reader for each public data source |
 | `backend/app/services` | The app's work: rivers, places, warnings, reports and the data jobs |
-| `backend/app/ai` | Gemini: warning drafts, rumour checks, photo checks, family plans, and the ADK assistant that answers questions |
+| `backend/app/ai` | Gemini: warning drafts, reading aloud, rumour checks, photo checks, family plans, and the ADK assistant that answers questions |
 | `backend/app/hazards` | Each hazard's levels, headlines and advice (floods for now) |
 | `backend/app/store` | One small database contract, with SQLite, Postgres and Firestore versions |
 | `backend/app/api` | The web routes |

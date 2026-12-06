@@ -7,6 +7,7 @@ import { useAction } from "../../lib/hooks";
 import { useWords } from "../../lib/language";
 import type { Point } from "../../lib/types";
 import { Status } from "../ui";
+import ListenButton from "./ListenButton";
 
 type Props = { point: Point };
 type Message = { question: string; answer: string };
@@ -32,6 +33,7 @@ export default function AskBox({ point }: Props) {
         <div key={i}>
           <p className="you">{message.question}</p>
           <p className="answer">{message.answer}</p>
+          <ListenButton text={message.answer} />
         </div>
       ))}
       <textarea
