@@ -1,6 +1,6 @@
 """The flood rules decide warning levels from real numbers, so they must be exact."""
 
-from app.hazards import FLOOD, UNKNOWN
+from app.hazards import FLOOD, NOT_CHECKED, UNKNOWN
 
 STEPS = [5.0, 6.0, 7.5]  # alert, minor flood, major flood
 
@@ -22,9 +22,9 @@ def test_rain_levels():
     assert FLOOD.assess_rain(150).key == "very_heavy"
 
 
-def test_unknown_gets_the_normal_advice():
-    assert FLOOD.headline_for(UNKNOWN) == FLOOD.headlines[0]
-    assert FLOOD.advice_for(UNKNOWN) == list(FLOOD.advice[0])
+def test_a_place_that_could_not_be_checked_never_sounds_safe():
+    assert FLOOD.headline_for(NOT_CHECKED, ["river", "rain"]) == "We can't check the river or the rain right now"
+    assert FLOOD.advice_for(NOT_CHECKED) == ["Listen for DMC news.", "Call 117 to ask."]
 
 
 def test_heavy_rain_is_only_an_alert_where_water_has_not_reached_before():

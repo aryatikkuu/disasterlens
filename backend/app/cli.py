@@ -5,6 +5,7 @@
     python -m app.cli flood-model   # once: save Sri Lanka's part of the global flood model
     python -m app.cli ds-divisions  # once: save the DS division outlines
     python -m app.cli help-places   # once: save Sri Lanka's hospitals, police and fire stations
+    python -m app.cli place-names   # once: save Sri Lanka's towns, villages and district outlines
 """
 
 import json
@@ -14,6 +15,7 @@ from .config import load_settings
 from .container import build
 from .sources.ds_divisions import build_file as save_ds_divisions
 from .sources.flood_model import build_grid
+from .sources.geocode import build_file as save_place_names
 from .sources.help import build_file as save_help_places
 
 if __name__ == "__main__":
@@ -24,6 +26,8 @@ if __name__ == "__main__":
         print(json.dumps(save_ds_divisions()))
     elif job == "help-places":
         print(json.dumps(save_help_places()))
+    elif job == "place-names":
+        print(json.dumps(save_place_names()))
     elif job in ("collect", "backfill"):
         print(json.dumps(getattr(build(load_settings()).collector, job)()))
     else:

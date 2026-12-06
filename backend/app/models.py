@@ -217,7 +217,7 @@ class PlaceStatus(BaseModel):
 
     place: Place
     severity: Severity  # the worse of the river and the rain (the Met warning, or else the forecast)
-    headline: str  # what the level means, in a few words, e.g. "Be ready"
+    headline: str  # what the level means, e.g. "Be ready", or what could not be checked
     reasons: list[str]  # short, plain sentences
     advice: list[str]  # a few short steps
     gauge: GaugeStatus | None
@@ -225,6 +225,7 @@ class PlaceStatus(BaseModel):
     rain: Rain | None
     warnings: list[PublicWarning]  # approved by a DMC officer in this app
     met_warnings: list[MetWarning]  # from the Department of Meteorology
+    met_checked: bool  # false when its warnings could not be read lately, so there may be more
 
 
 class DmcReport(BaseModel):

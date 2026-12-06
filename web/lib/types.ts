@@ -99,6 +99,7 @@ export type PlaceStatus = {
   rain: Rain | null;
   warnings: PublicWarning[]; // approved by a DMC officer in this app
   met_warnings: MetWarning[]; // from the Department of Meteorology
+  met_checked: boolean; // false when its warnings could not be read lately, so there may be more
 };
 
 export type PhotoCheck = {

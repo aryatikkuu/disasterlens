@@ -10,26 +10,18 @@ import json
 from pathlib import Path
 from typing import Protocol
 
-import httpx
-
 from ..cache import cached
 from ..geo import km_between
 from ..models import HelpPlace
+from . import overpass
 from .http import client
 
 KINDS = {"hospital": "Hospital", "police": "Police", "fire_station": "Fire station"}
 RADIUS_KM = 10
 LIMIT = 10
 FILE = Path(__file__).parent.parent / "data" / "help_places.json"
-OVERPASS_SERVERS = (
-    "https://overpass-api.de/api/interpreter",
-    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-)
 # Every hospital, police and fire station inside Sri Lanka, with a middle point for buildings.
-SRI_LANKA_QUERY = (
-    '[out:json][timeout:170];area["ISO3166-1"="LK"][admin_level=2]->.lk;'
-    f'nwr["amenity"~"^({"|".join(KINDS)})$"](area.lk);out center tags;'
-)
+QUERY = f'{overpass.IN_SRI_LANKA}nwr["amenity"~"^({"|".join(KINDS)})$"](area.lk);out center tags;'
 
 
 class HelpFinder(Protocol):
@@ -97,25 +89,13 @@ def _nearest_first(lat: float, lon: float, places: list[HelpPlace]) -> list[Help
 def build_file() -> dict:
     """Download every hospital, police and fire station in Sri Lanka once and save them.
     Run with: python -m app.cli help-places"""
-    places = [_trimmed(element) for element in _overpass(SRI_LANKA_QUERY)]
+    places = [_trimmed(element) for element in overpass.ask(QUERY)]
     FILE.write_text(json.dumps({
         "source": "OpenStreetMap contributors, through the Overpass API",
         "licence": "ODbL 1.0",
         "places": places,
     }, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return {"places": len(places), "bytes": FILE.stat().st_size}
-
-
-def _overpass(query: str) -> list[dict]:
-    """Ask each public Overpass server in turn until one answers."""
-    for server in OVERPASS_SERVERS:
-        try:
-            response = client.post(server, data={"data": query}, timeout=180)
-            response.raise_for_status()
-            return response.json()["elements"]
-        except (httpx.HTTPError, ValueError, KeyError):
-            continue  # busy or broken server: try the next one
-    raise RuntimeError("No Overpass server answered. Try again in a few minutes.")
 
 
 def _trimmed(element: dict) -> dict:

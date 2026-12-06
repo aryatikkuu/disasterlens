@@ -5,6 +5,8 @@ from ..models import GaugeStatus, PlaceStatus
 
 def describe_gauges(statuses: list[GaugeStatus]) -> str:
     """One line per gauge above normal, with the numbers exactly as measured."""
+    if not statuses:
+        return "There are no river readings right now, so river levels are not known."
     raised = [status for status in statuses if status.severity.rank > 0]
     if not raised:
         return "No river gauge in Sri Lanka is above its normal level."

@@ -43,7 +43,9 @@ export default function PlacePanel({ status, help, history, info, language, slid
       </section>
 
       {status.warnings.length + status.met_warnings.length === 0 ? (
-        <p className="muted">No official warning here right now.</p>
+        <p className="muted">
+          {status.met_checked ? "No official warning here right now." : "Official weather warnings can't be checked right now."}
+        </p>
       ) : (
         <section>
           <h3>Official warning</h3>

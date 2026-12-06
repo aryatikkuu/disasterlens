@@ -6,11 +6,11 @@ from typing import TypeVar
 
 import httpx
 
-from ..hazards import UNKNOWN, HazardProfile
-from ..models import FloodArea, GaugeStatus, HelpPlace, MetWarning, Place, PlaceStatus, Rain, Severity, now
+from ..hazards import NOT_CHECKED, HazardProfile
+from ..models import FloodArea, GaugeStatus, HelpPlace, MetWarning, PlaceStatus, Rain, Severity, now
 from ..sources.flood_maps import FloodMaps
 from ..sources.flood_model import DEPTHS, FloodModel
-from ..sources.geocode import Nominatim
+from ..sources.geocode import Geocoder
 from ..sources.help import HelpFinder
 from ..sources.met_warnings import covering
 from ..sources.weather import OpenMeteo
@@ -36,7 +36,7 @@ class PlaceService:
         self,
         rivers: RiverService,
         weather: OpenMeteo,
-        geocoder: Nominatim,
+        geocoder: Geocoder,
         help_finder: HelpFinder,
         flood_maps: FloodMaps,
         flood_model: FloodModel,
@@ -56,9 +56,7 @@ class PlaceService:
 
     def status(self, lat: float, lon: float) -> PlaceStatus:
         lat, lon = _nearby(lat, lon)
-        place = _or_fallback(lambda: self._geocoder.name_of(lat, lon), Place(
-            name="Selected place", district=None, lat=lat, lon=lon
-        ))
+        place = self._geocoder.name_of(lat, lon)
         nearest = self._rivers.nearest(lat, lon)
         gauge, distance = nearest if nearest else (None, None)
         rain = _or_fallback(lambda: self.rain(lat, lon), None)
@@ -67,20 +65,28 @@ class PlaceService:
         past_floods = _or_fallback(lambda: self._flood_maps.covering(lat, lon), None)
         flooded_before = past_floods is None or bool(past_floods)  # maps not reachable: stay on the safe side
         rain_level = self._rain_level(met_rain, rain, flooded_before)
+        met_checked = self._met.up_to_date()
+        unchecked = _unchecked(gauge, met_rain, met_checked, rain)
         severity = max(
-            [s for s in (gauge and gauge.severity, rain_level) if s], key=lambda s: s.rank, default=UNKNOWN
+            [s for s in (gauge and gauge.severity, rain_level) if s], key=lambda s: s.rank, default=NOT_CHECKED
         )
+        if unchecked and severity.rank <= 0:
+            severity = NOT_CHECKED  # never say "No danger now" without checking both the river and the rain
         return PlaceStatus(
             place=place,
             severity=severity,
-            headline=self._hazard.headline_for(severity),
-            reasons=_reasons(nearest, met_rain, rain, past_floods or [], self._flood_model.depth_class(lat, lon)),
+            headline=self._hazard.headline_for(severity, unchecked),
+            reasons=[
+                *unchecked.values(),
+                *_reasons(nearest, met_rain, rain, past_floods or [], self._flood_model.depth_class(lat, lon)),
+            ],
             advice=self._hazard.advice_for(severity),
             gauge=gauge,
             gauge_distance_km=distance,
             rain=rain,
             warnings=self._warnings.active(place.district),
             met_warnings=[warning.model_copy(update={"geometry": None}) for warning in met],  # the map has it
+            met_checked=met_checked,
         )
 
     def help(self, lat: float, lon: float) -> list[HelpPlace]:
@@ -98,6 +104,20 @@ class PlaceService:
         forecast. Heavy rain counts as Alert where water has not reached before."""
         level = self._hazard.assess_met(met_rain) if met_rain else rain and rain.severity
         return level and self._hazard.rain_here(level, flooded_before)
+
+
+def _unchecked(
+    gauge: GaugeStatus | None, met_rain: list[MetWarning], met_checked: bool, rain: Rain | None
+) -> dict[str, str]:
+    """What could not be checked, the river or the rain, each with a sentence that says so."""
+    missing = {}
+    if not gauge:
+        missing["river"] = "We have no river readings right now."
+    if not met_rain and not met_checked:
+        missing["rain"] = "We can't read the Department of Meteorology's warnings right now."
+    elif not met_rain and not rain:
+        missing["rain"] = "We can't get the rain forecast right now."
+    return missing
 
 
 def _reasons(

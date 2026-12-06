@@ -53,6 +53,7 @@ Data jobs, run from `backend` with `.venv/bin/python -m app.cli <job>`:
 | `flood-model` | Rebuilds the saved flood model grid |
 | `ds-divisions` | Rebuilds the saved DS division outlines |
 | `help-places` | Rebuilds the saved list of hospitals, police and fire stations |
+| `place-names` | Rebuilds the saved list of towns and villages, and the district outlines |
 
 ## Settings
 
@@ -157,7 +158,8 @@ gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --
 | geoBoundaries, Sri Lanka DS divisions (OCHA, from the Survey Department) | The outlines of all 330 DS divisions, to place the DS divisions a Met warning names. Licence CC BY 3.0 IGO; a trimmed copy is in `backend/app/data` |
 | dmc.gov.lk | Official situation reports (PDF), for drafting |
 | Open-Meteo | Rain forecast, used where the Department of Meteorology has no warning |
-| OpenStreetMap Nominatim | Place names and districts |
+| OpenStreetMap towns and villages (Overpass API) and district outlines (geoBoundaries) | Place search, place names and districts. 6,880 places and 25 districts are saved in `backend/app/data`, so they work when public services are busy. Licence ODbL 1.0, shared under the same licence |
+| OpenStreetMap Nominatim | Searches for names that are not on that list |
 | OpenStreetMap hospitals, police and fire stations (Overpass API) / Google Places | Nearest help. The public Overpass servers are often too busy to ask live, so Sri Lanka's 1,418 places are saved in `backend/app/data`. Licence ODbL 1.0, shared under the same licence |
 | OpenStreetMap map tiles | The base map, shown in grey so the coloured marks stand out |
 
@@ -170,6 +172,7 @@ These are prototype choices, not official rules:
 | Where the Department of Meteorology has a Heavy Rain warning, its yellow, amber and red set the rain level (Alert, Minor flood and Major flood ranks). Elsewhere the forecast is used and called an estimate. Other Met warnings, such as thunderstorms, are listed but do not set the level | `backend/app/hazards/flood.py`, `backend/app/services/places.py` |
 | Rain levels from the forecast at 75, 100 and 150 mm in 24 hours | `backend/app/hazards/flood.py` |
 | A Met warning covers a place inside its outline, in a district it names, or in a DS division it names. DS names are matched allowing for different spellings, plus a short list of checked aliases (such as Avissawella for Seethawaka). Names still not found are shown to officers to check by hand | `backend/app/sources/met_warnings.py`, `backend/app/sources/ds_divisions.py` |
+| "No danger now" shows only when the river, the Met warnings (read in the last hour) and the rain forecast could all be checked. Otherwise the place says what can't be checked. A known danger always shows | `backend/app/services/places.py` |
 | Approved warnings show for 24 hours | `backend/app/services/records.py` |
 | A lone odd reading is smoothed out; the newest reading is kept as measured | `backend/app/services/rivers.py` |
 | A place's level is the worse of its nearest gauge (any distance) and its rain. The reason names that gauge and how far it is, as it may be on another river | `backend/app/services/places.py` |

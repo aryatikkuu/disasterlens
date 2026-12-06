@@ -23,7 +23,7 @@ from .sources.dmc import DmcReports
 from .sources.flood_maps import FloodMaps
 from .sources.flood_model import FloodModel
 from .sources.gauges import IrrigationGauges
-from .sources.geocode import Nominatim
+from .sources.geocode import Geocoder
 from .sources.ds_divisions import DsDivisions
 from .sources.help import GooglePlaces, OpenStreetMap
 from .sources.met_warnings import MetWarnings
@@ -41,7 +41,7 @@ class Container:
     flood_maps: FloodMaps
     flood_model: FloodModel
     met_archive: MetArchive
-    geocoder: Nominatim
+    geocoder: Geocoder
     warnings: WarningDesk
     reports: ReportInbox
     audit: AuditLog
@@ -58,7 +58,7 @@ def build(settings: Settings) -> Container:
     gauges = Collection(store, "gauges", Gauge)
     log = ReadingLog(Collection(store, "readings", ReadingDay))
     rivers = RiverService(gauges, log, hazard)
-    geocoder = Nominatim()
+    geocoder = Geocoder()
     warnings = WarningDesk(Collection(store, "warnings", PublicWarning))
     audit = AuditLog(Collection(store, "ai_log", AuditEntry))
     gemini = Gemini(settings.gemini_model, audit, settings.ai_enabled)

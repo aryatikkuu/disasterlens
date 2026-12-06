@@ -10,7 +10,7 @@ from google.genai import types
 from ..config import LANGUAGES
 from ..services.places import PlaceService
 from ..services.rivers import RiverService
-from ..sources.geocode import Nominatim
+from ..sources.geocode import Geocoder
 from .facts import describe_gauges
 from .gemini import RULES, Gemini
 
@@ -28,7 +28,7 @@ You are DisasterLens, a flood helper for people in Sri Lanka.
 class Assistant:
     """Keeps one conversation per browser session, in memory."""
 
-    def __init__(self, gemini: Gemini, places: PlaceService, rivers: RiverService, geocoder: Nominatim):
+    def __init__(self, gemini: Gemini, places: PlaceService, rivers: RiverService, geocoder: Geocoder):
         self._gemini = gemini
         agent = Agent(
             name="disasterlens_helper",
@@ -61,7 +61,7 @@ class Assistant:
         return answer
 
 
-def _tools(places: PlaceService, rivers: RiverService, geocoder: Nominatim) -> list:
+def _tools(places: PlaceService, rivers: RiverService, geocoder: Geocoder) -> list:
     """The agent's tools. Each reads real data; the agent only puts it into words."""
 
     def place_status(latitude: float, longitude: float) -> dict:

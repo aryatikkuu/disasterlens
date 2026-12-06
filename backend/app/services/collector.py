@@ -5,7 +5,7 @@ import httpx
 
 from ..models import Gauge
 from ..sources.gauges import IrrigationGauges
-from ..sources.geocode import Nominatim
+from ..sources.geocode import Geocoder
 from ..sources.history import OpenHistory
 from ..store import Collection
 from .met_archive import MetArchive
@@ -19,7 +19,7 @@ class Collector:
         self,
         live: IrrigationGauges,
         history: OpenHistory,
-        geocoder: Nominatim,
+        geocoder: Geocoder,
         gauges: Collection[Gauge],
         log: ReadingLog,
         met: MetArchive,
@@ -35,7 +35,7 @@ class Collector:
         """Save the latest station details, readings and Met warnings. Safe to run as often as needed."""
         gauges, readings = self._live.fetch(days)
         for gauge in gauges:
-            gauge.district = self._district_of(gauge)
+            gauge.district = self._geocoder.name_of(gauge.lat, gauge.lon).district
             self._gauges.put(gauge)
         return {"gauges": len(gauges), "new_readings": self._log.add(readings), "met_warnings": self._save_met()}
 
@@ -52,13 +52,3 @@ class Collector:
             return self._met.save()
         except (httpx.HTTPError, ValueError) as error:
             return f"not saved this time: {error}"  # tried again on the next run
-
-    def _district_of(self, gauge: Gauge) -> str | None:
-        """Look the district up once per station, then reuse the saved one."""
-        saved = self._gauges.get(gauge.id)
-        if saved and saved.district:
-            return saved.district
-        try:
-            return self._geocoder.name_of(round(gauge.lat, 3), round(gauge.lon, 3)).district
-        except httpx.HTTPError:
-            return None  # tried again on the next run

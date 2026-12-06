@@ -55,3 +55,13 @@ def test_while_the_feed_is_busy_the_saved_warnings_still_in_force_stand_in(tmp_p
 
     feed.busy = True
     assert [kept.id for kept in archive.in_force()] == ["today"]
+
+
+def test_it_knows_when_the_feed_has_not_answered(tmp_path):
+    feed = FakeFeed()
+    archive = archive_of(feed, tmp_path)
+    feed.busy = True
+    assert archive.in_force() == [] and not archive.up_to_date()  # no warnings seen, but not checked either
+
+    feed.busy = False
+    assert archive.in_force() == [] and archive.up_to_date()  # really none

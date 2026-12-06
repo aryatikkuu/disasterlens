@@ -3,12 +3,15 @@
 These rules, never the AI, decide how serious things are.
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from ..models import MetWarning, Severity
 
-UNKNOWN = Severity(rank=-1, key="unknown", label="No warning levels", colour="#9e9e9e")
+GREY = "#9e9e9e"
+UNKNOWN = Severity(rank=-1, key="unknown", label="No warning levels", colour=GREY)  # a gauge's
+NOT_CHECKED = Severity(rank=-1, key="not_checked", label="Not known", colour=GREY)  # a place's, with data missing
+NOT_CHECKED_ADVICE = ("Listen for DMC news.", "Call 117 to ask.")
 
 
 @dataclass(frozen=True)
@@ -53,11 +56,14 @@ class HazardProfile:
         """Whether a Met warning sets this hazard's rain level."""
         return warning.event in self.met_events
 
-    def headline_for(self, severity: Severity) -> str:
-        return self.headlines[max(severity.rank, 0)]
+    def headline_for(self, severity: Severity, unchecked: Iterable[str] = ()) -> str:
+        """What a place's level means or, when there is none, what could not be checked."""
+        if severity.rank < 0:
+            return f"We can't check the {' or the '.join(unchecked)} right now"
+        return self.headlines[severity.rank]
 
     def advice_for(self, severity: Severity) -> list[str]:
-        return list(self.advice[max(severity.rank, 0)])
+        return list(NOT_CHECKED_ADVICE if severity.rank < 0 else self.advice[severity.rank])
 
 
 def _steps_crossed(value: float, steps: Sequence[float]) -> int:

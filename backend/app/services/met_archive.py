@@ -11,7 +11,7 @@ from ..models import MetWarning, SavedMetWarning, now
 from ..sources.met_warnings import MetWarnings
 from ..store import Collection
 
-DAY = 24 * 3600
+HOUR, DAY = 3600, 24 * 3600
 
 
 class MetArchive:
@@ -20,10 +20,11 @@ class MetArchive:
     def __init__(self, met: MetWarnings, saved: Collection[SavedMetWarning]):
         self._met = met
         self._saved = saved
+        self._read_at = 0  # when the feed last answered
 
     def save(self) -> int:
         """Save (or update) every warning in force now. Returns how many there are."""
-        warnings = self._met.current()
+        warnings = self._read()
         for warning in warnings:
             self._saved.put(SavedMetWarning(id=warning.id, until=warning.until, warning=warning.model_dump_json()))
         return len(warnings)
@@ -32,14 +33,23 @@ class MetArchive:
         """The warnings in force now: from the feed, or, while it is busy, the saved ones that
         have started and not yet ended."""
         try:
-            return self._met.current()
+            return self._read()
         except (httpx.HTTPError, ValueError):
             moment = now()
             return [warning for warning in self._kept(ending_after=moment) if warning.starts <= moment]
 
+    def up_to_date(self) -> bool:
+        """Whether the feed answered in the last hour. If not, there may be warnings we have not seen."""
+        return now() - self._read_at < HOUR
+
     def history(self, days: int = 30) -> list[MetWarning]:
         """Saved warnings in force at any time in the last `days`, latest ending first."""
         return self._kept(ending_after=now() - days * DAY)
+
+    def _read(self) -> list[MetWarning]:
+        warnings = self._met.current()
+        self._read_at = now()
+        return warnings
 
     def _kept(self, ending_after: int) -> list[MetWarning]:
         return [MetWarning.model_validate_json(item.warning) for item in self._saved.since("until", ending_after)]

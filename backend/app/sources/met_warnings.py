@@ -18,7 +18,8 @@ from ..cache import cached
 from ..config import LANGUAGES
 from ..geo import inside, polygons
 from ..models import MetWarning
-from .ds_divisions import DsDivisions, letters
+from ..spelling import letters
+from .ds_divisions import DsDivisions
 from .http import client
 
 BASE = "https://was.meteo.gov.lk/cap"
