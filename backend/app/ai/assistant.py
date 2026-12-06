@@ -30,6 +30,7 @@ class Assistant:
 
     def __init__(self, gemini: Gemini, places: PlaceService, rivers: RiverService, geocoder: Geocoder):
         self._gemini = gemini
+        self._geocoder = geocoder
         agent = Agent(
             name="disasterlens_helper",
             model=gemini.model,
@@ -57,7 +58,11 @@ class Assistant:
             if event.is_final_response() and event.content and event.content.parts:
                 answer = "".join(part.text or "" for part in event.content.parts)
 
-        self._gemini.log("assistant", "tools: " + (", ".join(tools_used) or "none"), question or "(voice note)", answer)
+        heard = question or answer.split("\n")[0]  # a voice note's answer starts by repeating the question
+        self._gemini.log(
+            "assistant", "tools: " + (", ".join(tools_used) or "none"), question or "(voice note)", answer,
+            asked=f'In {self._geocoder.name_of(lat, lon).district or "Sri Lanka"}, someone asked: "{heard}"',
+        )
         return answer
 
 

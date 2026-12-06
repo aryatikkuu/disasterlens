@@ -4,7 +4,7 @@
 
 import { formatTrend } from "../../lib/format";
 import { useWords } from "../../lib/language";
-import type { GaugeHistory, HelpPlace, Info, PlaceStatus, Text } from "../../lib/types";
+import type { GaugeHistory, HelpPlace, Info, PlaceStatus, PublicWarning, Text } from "../../lib/types";
 import GaugeChart from "../GaugeChart";
 import MetWarningList from "../MetWarningList";
 import ListenButton from "./ListenButton";
@@ -23,6 +23,8 @@ type Props = {
 export default function PlacePanel({ status, help, history, info, sliderTime }: Props) {
   const { language, t, nameOf, time } = useWords();
   const { place, gauge, rain } = status;
+  const warnings = status.warnings.filter((item) => item.kind === "warning");
+  const answers = status.warnings.filter((item) => item.kind === "answer");
   const placeName = place.near ? t("Near {place}", { place: nameOf(place) }) : nameOf(place);
   const spoken = [
     `${placeName}. ${t(status.headline)}.`,
@@ -54,7 +56,7 @@ export default function PlacePanel({ status, help, history, info, sliderTime }: 
         <ul>{status.reasons.map((reason) => <li key={t(reason)}>{t(reason)}</li>)}</ul>
       </section>
 
-      {status.warnings.length + status.met_warnings.length === 0 ? (
+      {warnings.length + status.met_warnings.length === 0 ? (
         <p className="muted">
           {t(status.met_checked ? "No official warning here right now." : "Official weather warnings can't be checked right now.")}
         </p>
@@ -62,12 +64,14 @@ export default function PlacePanel({ status, help, history, info, sliderTime }: 
         <section>
           <h3>{t("Official warning")}</h3>
           <MetWarningList warnings={status.met_warnings} />
-          {status.warnings.map((warning) => (
-            <blockquote key={warning.id}>
-              <p>{warning.text[language] || warning.text.en}</p>
-              <small className="muted">{t("From the DMC, {time}", { time: time(warning.approved_at ?? 0) })}</small>
-            </blockquote>
-          ))}
+          {warnings.map((warning) => <Approved key={warning.id} item={warning} />)}
+        </section>
+      )}
+
+      {answers.length > 0 && (
+        <section>
+          <h3>{t("Answers from officials")}</h3>
+          {answers.map((answer) => <Approved key={answer.id} item={answer} />)}
         </section>
       )}
 
@@ -109,5 +113,16 @@ export default function PlacePanel({ status, help, history, info, sliderTime }: 
         )}
       </details>
     </div>
+  );
+}
+
+/** A warning or answer that an officer approved. */
+function Approved({ item }: { item: PublicWarning }) {
+  const { language, t, time } = useWords();
+  return (
+    <blockquote className={item.kind}>
+      <p>{item.text[language] || item.text.en}</p>
+      <small className="muted">{t("From the DMC, {time}", { time: time(item.approved_at ?? 0) })}</small>
+    </blockquote>
   );
 }

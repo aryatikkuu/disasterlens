@@ -166,11 +166,19 @@ class WarningText(BaseModel):
     ta_back: str
 
 
-class PublicWarning(BaseModel):
+class Draft(BaseModel):
+    """What the AI wrote for an officer to check: a warning, or an answer to what people are asking."""
+
+    kind: Literal["warning", "answer"] = "warning"
+    text: WarningText
+    source: str  # what it was drafted from: a DMC report's link, the river gauges, or what people asked
+
+
+class PublicWarning(Draft):
+    """A saved draft, shown to citizens once an officer has approved it."""
+
     id: str
     status: Literal["draft", "published"]
-    text: WarningText
-    source: str  # the DMC report link, or which gauges it was drafted from
     drafted_at: int
     approved_by: str | None = None
     approved_at: int | None = None
@@ -225,6 +233,7 @@ class Report(BaseModel):
     people: int | None = None
     photo: str | None = None  # a small JPEG as a data URL
     check: PhotoCheck | None = None
+    seen_at: int | None = None  # when an officer marked it as seen
 
 
 class AuditEntry(BaseModel):
@@ -237,6 +246,14 @@ class AuditEntry(BaseModel):
     source: str
     prompt: str
     output: str
+    asked: str = ""  # a person's own question or rumour, if that is what it answers
+
+
+class Topic(BaseModel):
+    """One thing many people are asking, for an officer to answer."""
+
+    question: str  # in English
+    messages: list[str]  # what people wrote, in their own words
 
 
 class PlaceStatus(BaseModel):
@@ -250,7 +267,7 @@ class PlaceStatus(BaseModel):
     gauge: GaugeStatus | None
     gauge_distance_km: float | None
     rain: Rain | None
-    warnings: list[PublicWarning]  # approved by a DMC officer in this app
+    warnings: list[PublicWarning]  # warnings and answers approved by a DMC officer in this app
     met_warnings: list[MetWarning]  # from the Department of Meteorology
     met_checked: bool  # false when its warnings could not be read lately, so there may be more
 

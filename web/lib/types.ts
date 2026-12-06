@@ -100,8 +100,10 @@ export type MetWarning = {
   geometry: Geometry | null;
 };
 
+/** Written by the AI and, once published, approved by an officer. */
 export type PublicWarning = {
   id: string;
+  kind: "warning" | "answer"; // an answer is to what people are asking
   status: "draft" | "published";
   text: WarningText;
   source: string;
@@ -119,7 +121,7 @@ export type PlaceStatus = {
   gauge: GaugeStatus | null;
   gauge_distance_km: number | null;
   rain: Rain | null;
-  warnings: PublicWarning[]; // approved by a DMC officer in this app
+  warnings: PublicWarning[]; // warnings and answers approved by a DMC officer in this app
   met_warnings: MetWarning[]; // from the Department of Meteorology
   met_checked: boolean; // false when its warnings could not be read lately, so there may be more
 };
@@ -139,7 +141,11 @@ export type Report = Point & {
   people: number | null;
   photo: string | null;
   check: PhotoCheck | null;
+  seen_at: number | null; // when an officer marked it as seen
 };
+
+/** One thing many people are asking, and what they wrote. */
+export type Topic = { question: string; messages: string[] };
 
 export type RumourVerdict = { verdict: string; explanation: string; based_on: string[] };
 export type Household = {

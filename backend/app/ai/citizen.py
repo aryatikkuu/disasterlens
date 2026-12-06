@@ -51,7 +51,10 @@ class CitizenHelper:
             "confirm nor deny it; do not call it false. "
             f"Write in {LANGUAGES[language]}: the explanation in two or three sentences, and the facts it rests on."
         )
-        return self._gemini.ask("rumour_check", prompt, RumourVerdict, "place status and live gauges")
+        return self._gemini.ask(
+            "rumour_check", prompt, RumourVerdict, "place status and live gauges",
+            asked=f'In {place.place.district or "Sri Lanka"}, someone heard: "{claim}"',
+        )
 
     def check_photo(self, photo: str) -> PhotoCheck:
         prompt = (

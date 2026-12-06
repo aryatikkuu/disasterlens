@@ -1,5 +1,6 @@
 "use client";
-// Draft warnings with Gemini, check and edit them, then approve. Nothing reaches citizens before approval.
+// Draft warnings with Gemini, check and edit them (and answers to people's questions), then approve. Nothing
+// reaches citizens before approval.
 
 import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
@@ -79,7 +80,7 @@ function WarningEditor({ warning, levels, onApproved }: {
   return (
     <div className="card stack">
       <p className="muted">
-        {published ? `Published by ${warning.approved_by} at ${formatTime(warning.approved_at ?? 0)}` : "Draft"} · from{" "}
+        {published ? `Published by ${warning.approved_by} at ${formatTime(warning.approved_at ?? 0)}` : `Draft ${warning.kind}`} · from{" "}
         {warning.source.startsWith("http") ? <a href={warning.source} target="_blank" rel="noreferrer">DMC report</a> : warning.source}
       </p>
       <label className="row">

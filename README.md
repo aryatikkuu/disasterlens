@@ -20,7 +20,8 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 
 - The current situation, including the Department of Meteorology's warnings and the districts and DS divisions they cover.
 - Draft warnings from live gauges or a DMC report (PDF), check them with English read-backs, edit, then approve.
-- Citizen reports and SOS calls, and the log of every AI answer.
+- What people are asking: Gemini sorts the last 48 hours of questions and rumours into topics and drafts an answer to each. Once an officer approves it, people there see it, and the rumour check and assistant use it.
+- Citizen reports and SOS calls, with a button that tells the sender an officer has seen it, and the log of every AI answer.
 
 ## Run locally
 
@@ -180,7 +181,7 @@ These are prototype choices, not official rules:
 | The Sinhala and Tamil on the citizen screens were drafted with AI and still need checking by people who speak them. Warnings from the Department of Meteorology are in its own words. Towns without a Sinhala or Tamil name in OpenStreetMap are shown in English | `web/lib/translations.json` |
 | Gauges can go silent in a flood, as 13 of 39 did for a day or more in Cyclone Ditwah. A reading over 6 hours old can still show danger, but never that there is none. After 48 hours the river's level is not known, and after 7 days the gauge is left out. While the nearest gauge is silent, the next ones within 40 km are used too, up to the first that still reports | `backend/app/services/rivers.py` |
 | The Cyclone Ditwah replay uses today's warning levels, and river levels only: no rain or official warnings from then | `backend/app/services/replay.py` |
-| Approved warnings show for 24 hours | `backend/app/services/records.py` |
+| Approved warnings and answers show for 24 hours | `backend/app/services/records.py` |
 | A lone odd reading is smoothed out; the newest reading is kept as measured | `backend/app/services/rivers.py` |
 | A place's level is the worse of its nearest gauge and its rain. A high gauge counts at any distance, as it may be upstream. The reason names that gauge and how far it is, as it may be on another river | `backend/app/services/places.py` |
 | Heavy rain (a Met amber warning, or 100 mm forecast) sets only Alert ("Be ready"), unless an official flood map shows water reached the place before. Places on rivers without an official map get Alert too. Very heavy rain (red, or 150 mm) is never lowered | `backend/app/hazards/flood.py`, `backend/app/services/places.py` |
@@ -195,7 +196,7 @@ These are prototype choices, not official rules:
 |---|---|
 | `backend/app/sources` | One reader for each public data source |
 | `backend/app/services` | The app's work: rivers, places, warnings, reports and the data jobs |
-| `backend/app/ai` | Gemini: warning drafts, reading aloud, rumour checks, photo checks, family plans, and the ADK assistant that answers questions |
+| `backend/app/ai` | Gemini: warning drafts, people's questions, reading aloud, rumour checks, photo checks, family plans, and the ADK assistant that answers questions |
 | `backend/app/hazards` | Each hazard's levels, headlines and advice (floods for now) |
 | `backend/app/store` | One small database contract, with SQLite, Postgres and Firestore versions |
 | `backend/app/api` | The web routes |

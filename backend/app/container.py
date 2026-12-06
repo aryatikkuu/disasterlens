@@ -10,6 +10,7 @@ from .ai.assistant import Assistant
 from .ai.citizen import CitizenHelper
 from .ai.drafter import WarningDrafter
 from .ai.gemini import Gemini
+from .ai.listener import Listener
 from .config import Settings
 from .hazards import FLOOD, HazardProfile
 from .models import AuditEntry, Gauge, PublicWarning, ReadingDay, Report, SavedMetWarning
@@ -49,6 +50,7 @@ class Container:
     dmc: DmcReports
     gemini: Gemini
     drafter: WarningDrafter
+    listener: Listener
     citizen: CitizenHelper
     assistant: Assistant
 
@@ -88,7 +90,8 @@ def build(settings: Settings) -> Container:
         collector=Collector(IrrigationGauges(), OpenHistory(), geocoder, gauges, log, met_archive),
         dmc=dmc,
         gemini=gemini,
-        drafter=WarningDrafter(gemini, dmc, rivers, hazard),
+        drafter=WarningDrafter(gemini, dmc, rivers, met_archive, warnings, hazard),
+        listener=Listener(gemini, audit),
         citizen=citizen,
         assistant=Assistant(gemini, places, rivers, geocoder),
     )

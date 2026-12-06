@@ -1,6 +1,6 @@
 """Real data written out as plain facts for the AI to work from."""
 
-from ..models import GaugeStatus, PlaceStatus
+from ..models import GaugeStatus, MetWarning, PlaceStatus, PublicWarning
 
 
 def describe_gauges(statuses: list[GaugeStatus]) -> str:
@@ -28,9 +28,12 @@ def describe_place(status: PlaceStatus) -> str:
         *map(str, status.reasons),
         f"Standard advice for this level: {status.headline}. {' '.join(status.advice)}",
     ]
-    lines += [f"Approved official warning: {warning.text.en}" for warning in status.warnings]
-    lines += [
-        f"Department of Meteorology warning: {warning.headline['en']}. {warning.description['en']}"
-        for warning in status.met_warnings
+    return "\n".join([*lines, *describe_official(status.warnings, status.met_warnings)])
+
+
+def describe_official(approved: list[PublicWarning], met: list[MetWarning]) -> list[str]:
+    """What officials have said: one line for each thing approved here, and for each Met warning."""
+    return [
+        *(f"Official {item.kind}, approved by the DMC: {item.text.en}" for item in approved),
+        *(f"Department of Meteorology warning: {item.headline['en']}. {item.description['en']}" for item in met),
     ]
-    return "\n".join(lines)

@@ -2,7 +2,8 @@
 
 import type {
   AuditEntry, DmcReport, FamilyPlan, FloodArea, GaugeHistory, GaugeStatus, HelpPlace, Household, Info, Language,
-  MetWarning, ModelledFlood, Place, PlaceStatus, Point, PublicWarning, Replay, Report, RumourVerdict, WarningText,
+  MetWarning, ModelledFlood, Place, PlaceStatus, Point, PublicWarning, Replay, Report, RumourVerdict, Topic,
+  WarningText,
 } from "./types";
 
 // Empty in production (same server); http://localhost:8000 in development (.env.development).
@@ -64,14 +65,18 @@ export const api = {
     post<FamilyPlan>("/api/family-plan", body),
   report: (body: Point & { text: string; sos: boolean; people: number | null; photo: string | null }) =>
     post<Report>("/api/reports", body),
+  reportSeen: (id: string) => request<{ seen: boolean }>(`/api/reports/${id}`),
 
   officer: {
     dmc: (kind: string) => request<DmcReport[]>(`/api/officer/dmc?kind=${kind}`),
     draft: (body: { report_url: string | null; note: string }) => post<PublicWarning>("/api/officer/drafts", body),
+    topics: () => post<Topic[]>("/api/officer/topics", {}),
+    answer: (body: { topic: Topic; note: string }) => post<PublicWarning>("/api/officer/answers", body),
     approve: (id: string, body: { officer: string; text: WarningText }) =>
       post<PublicWarning>(`/api/officer/warnings/${id}/approve`, body),
     warnings: () => request<PublicWarning[]>("/api/officer/warnings"),
     reports: () => request<Report[]>("/api/officer/reports"),
+    markSeen: (id: string) => post<Report>(`/api/officer/reports/${id}/seen`, {}),
     audit: () => request<AuditEntry[]>("/api/officer/audit"),
   },
 };

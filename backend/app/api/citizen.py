@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 from google.genai import types
 from pydantic import BaseModel, Field
 
@@ -160,3 +160,12 @@ def report(app: App, request: ReportRequest) -> Report:
     """A photo of flooding or an SOS. The photo is checked by the AI for officers."""
     saved = app.reports.add(Report(id=new_id(), time=now(), **request.model_dump()))
     return saved.model_copy(update={"photo": None})  # no need to send the photo back
+
+
+@router.get("/reports/{report_id}")
+def report_seen(app: App, report_id: str) -> dict:
+    """Whether an officer has seen a report, for the person who sent it."""
+    try:
+        return {"seen": app.reports.get(report_id).seen_at is not None}
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail="Your report is no longer saved. Please send it again.") from error

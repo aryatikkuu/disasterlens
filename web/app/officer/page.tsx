@@ -1,11 +1,12 @@
 "use client";
-// The DMC officer console: the situation, citizen reports, AI drafts to approve, and the AI log.
+// The DMC officer console: the situation, AI drafts to approve, what people ask, their reports, and the AI log.
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import AuditList from "../../components/officer/AuditList";
 import DraftDesk from "../../components/officer/DraftDesk";
 import ReportList from "../../components/officer/ReportList";
+import TopicList from "../../components/officer/TopicList";
 import MetWarningList from "../../components/MetWarningList";
 import RaisedRivers from "../../components/RaisedRivers";
 import type { MapMarker } from "../../components/RiverMap";
@@ -22,7 +23,7 @@ import type { Report } from "../../lib/types";
 
 const RiverMap = dynamic(() => import("../../components/RiverMap"), { ssr: false });
 
-const TABS = { situation: "Situation", drafts: "Warnings", reports: "Citizen reports", audit: "AI log" };
+const TABS = { situation: "Situation", drafts: "Warnings", topics: "Questions", reports: "Citizen reports", audit: "AI log" };
 const KEY = "disasterlens-officer-key";
 const REPORT_COLOUR = "#6a1b9a";
 const SOS_COLOUR = "#b71c1c";
@@ -117,11 +118,12 @@ function Console() {
             </div>
           )}
           {tab === "drafts" && info && <DraftDesk levels={info.hazard.levels} />}
+          {tab === "topics" && <TopicList onDrafted={() => setTab("drafts")} />}
           {tab === "reports" && (
             <>
               <button onClick={() => reports.reload()}>Refresh</button>
               <Status busy={reports.busy} error={reports.error} />
-              <ReportList reports={reports.result ?? []} />
+              <ReportList reports={reports.result ?? []} onSeen={reports.reload} />
             </>
           )}
           {tab === "audit" && <AuditList />}

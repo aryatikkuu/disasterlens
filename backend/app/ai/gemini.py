@@ -47,9 +47,11 @@ class Gemini:
         self._client = genai.Client() if enabled else None  # reads the key from the environment
 
     def ask(
-        self, kind: str, prompt: str, shape: type[Answer], source: str, files: Sequence[types.Part] = ()
+        self, kind: str, prompt: str, shape: type[Answer], source: str,
+        files: Sequence[types.Part] = (), asked: str = "",
     ) -> Answer:
-        """Send the prompt (and any files), return the parsed answer, and log it."""
+        """Send the prompt (and any files), return the parsed answer, and log it. `asked` is the
+        person's own question, if it answers one."""
         response = self.ready().models.generate_content(
             model=self.model,
             contents=[*files, prompt],
@@ -58,7 +60,7 @@ class Gemini:
             ),
         )
         answer = response.parsed or shape.model_validate_json(response.text)
-        self.log(kind, source, prompt, answer.model_dump_json())
+        self.log(kind, source, prompt, answer.model_dump_json(), asked=asked)
         return answer
 
     @lru_cache(maxsize=20)  # a warning is read aloud to many people, and Google's free limit is small
@@ -80,7 +82,7 @@ class Gemini:
             raise AiFailed(f"The text could not be read aloud: {error}") from error
         if not spoken.output_audio:
             raise AiFailed("The text could not be read aloud: no sound came back.")
-        self.log("speech", "the text on screen", text, "(sound)", self._speech_model)
+        self.log("speech", "the text on screen", text, "(sound)", model=self._speech_model)
         return base64.b64decode(spoken.output_audio.data)
 
     def ready(self) -> genai.Client:
@@ -89,8 +91,10 @@ class Gemini:
             raise AiUnavailable("Set GEMINI_API_KEY to use the AI features.")
         return self._client
 
-    def log(self, kind: str, source: str, prompt: str, output: str, model: str = "") -> None:
-        self._audit.record(kind, model or self.model, source, prompt, output)
+    def log(self, kind: str, source: str, prompt: str, output: str, model: str = "", asked: str = "") -> None:
+        self._audit.record(
+            kind=kind, model=model or self.model, source=source, prompt=prompt, output=output, asked=asked
+        )
 
 
 def file_part(data_url: str) -> types.Part:

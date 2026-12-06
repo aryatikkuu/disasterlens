@@ -1,4 +1,4 @@
-"""Routes for the DMC officer console: draft, check, approve; see reports and the AI log."""
+"""Routes for the DMC officer console: draft, check, approve; answer people; see reports and the AI log."""
 
 from typing import Annotated, Literal
 
@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from ..container import Container
-from ..models import AuditEntry, DmcReport, PublicWarning, Report, WarningText
+from ..models import AuditEntry, DmcReport, PublicWarning, Report, Topic, WarningText
 from .deps import officer_only, services
 
 router = APIRouter(prefix="/api/officer", dependencies=[Depends(officer_only)])
@@ -15,6 +15,11 @@ App = Annotated[Container, Depends(services)]
 
 class DraftRequest(BaseModel):
     report_url: str | None = None  # a DMC report to draft from; None drafts from the live gauges
+    note: str = Field(default="", max_length=500)
+
+
+class AnswerRequest(BaseModel):
+    topic: Topic
     note: str = Field(default="", max_length=500)
 
 
@@ -33,11 +38,22 @@ def draft(app: App, request: DraftRequest) -> PublicWarning:
     """Ask Gemini for a three-language draft. It is saved as a draft, not sent."""
     if request.report_url:
         try:
-            text = app.drafter.from_report(request.report_url, request.note)
+            return app.warnings.add_draft(app.drafter.from_report(request.report_url, request.note))
         except ValueError as error:
             raise HTTPException(status_code=400, detail=str(error)) from error
-        return app.warnings.add_draft(text, request.report_url)
-    return app.warnings.add_draft(app.drafter.from_gauges(request.note), "Irrigation Department gauges")
+    return app.warnings.add_draft(app.drafter.from_gauges(request.note))
+
+
+@router.post("/topics")
+def topics(app: App) -> list[Topic]:
+    """Ask Gemini to sort what people asked in the last two days into topics."""
+    return app.listener.topics()
+
+
+@router.post("/answers")
+def answer(app: App, request: AnswerRequest) -> PublicWarning:
+    """Ask Gemini for a three-language answer to a topic. It is saved as a draft, not sent."""
+    return app.warnings.add_draft(app.drafter.answer(request.topic, request.note))
 
 
 @router.post("/warnings/{warning_id}/approve")
@@ -57,6 +73,15 @@ def warnings(app: App) -> list[PublicWarning]:
 @router.get("/reports")
 def reports(app: App) -> list[Report]:
     return app.reports.recent()
+
+
+@router.post("/reports/{report_id}/seen")
+def seen(app: App, report_id: str) -> Report:
+    """Tell the person who sent a report that an officer has seen it."""
+    try:
+        return app.reports.mark_seen(report_id)
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail="No such report.") from error
 
 
 @router.get("/audit")

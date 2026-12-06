@@ -24,7 +24,7 @@ class FakeVoice:
 
 
 def gemini(client: FakeVoice | None, log: list) -> Gemini:
-    made = Gemini("text-model", "voice-model", SimpleNamespace(record=lambda *entry: log.append(entry)), enabled=False)
+    made = Gemini("text-model", "voice-model", SimpleNamespace(record=lambda **entry: log.append(entry)), enabled=False)
     made._client = client
     return made
 
@@ -34,7 +34,8 @@ def test_a_text_is_read_aloud_once_and_logged():
     reader = gemini(voice, log)
     assert reader.speak("Be ready.") == reader.speak("Be ready.") == b"RIFF"
     assert voice.calls == 1
-    assert log == [("speech", "voice-model", "the text on screen", "Be ready.", "(sound)")]
+    [entry] = log
+    assert (entry["kind"], entry["model"], entry["prompt"]) == ("speech", "voice-model", "Be ready.")
 
 
 def test_a_failure_is_said_and_not_remembered():
