@@ -1,4 +1,5 @@
-"""Routes Cloud Scheduler calls to keep the river data and Met warnings fresh."""
+"""Routes an outside timer (such as Cloud Scheduler) calls to keep the river data and Met warnings
+fresh. Hosts without one set COLLECT_EVERY_MINUTES instead, and the app runs these jobs itself."""
 
 from typing import Annotated
 

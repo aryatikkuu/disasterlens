@@ -1,7 +1,7 @@
 """Run a data job by hand:
 
     python -m app.cli backfill      # once: load the last month
-    python -m app.cli collect       # the latest readings and Met warnings (Cloud Scheduler: every 15 minutes)
+    python -m app.cli collect       # the latest readings and Met warnings (a timer runs it every 15 minutes)
     python -m app.cli flood-model   # once: save Sri Lanka's part of the global flood model
     python -m app.cli ds-divisions  # once: save the DS division outlines
     python -m app.cli help-places   # once: save Sri Lanka's hospitals, police and fire stations

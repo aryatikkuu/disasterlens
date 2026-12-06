@@ -6,24 +6,53 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 
 ## Screens
 
-| Screen | What it does |
-|---|---|
-| `/` citizens | A map of 40 river gauges with a 30-day slider. Rivers that are high are labelled in words, such as "Mahaweli Ganga: Alert". When a river is above normal, the land its past floods reached is shaded blue. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled calmly as a worst-case estimate. The Department of Meteorology's warnings in force now are listed and shaded on the map. Hospitals, police and fire stations near the picked place show as pictures (🏥 👮 🚒). Tap or search a place to see its level, reasons (including whether past floods reached it), official warnings (the Department of Meteorology's and the DMC's), a 30-day river chart, rain forecast and nearest help. You can also ask (text or voice), check a rumour, report (photo or SOS) or make a family plan |
-| `/officer/` officers | The current situation, including the Department of Meteorology's warnings and the districts and DS divisions they cover. Draft warnings from live gauges or a DMC PDF, check them with English read-backs, edit, then approve. Also shows citizen reports and SOS calls, and the AI log |
+**`/` for citizens**
+
+- A map of Sri Lanka's 40 river gauges, with a slider to look back over 30 days. Rivers that are high are named on the map, such as "Mahaweli Ganga: Alert".
+- The land past floods reached is shaded blue, for rivers above normal and for the picked place's river. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled as a worst-case estimate.
+- The Department of Meteorology's warnings in force now are listed, and its heavy-rain warnings are shaded on the map.
+- Tap, search or use your location to pick a place. It shows the level in plain words and why, any official warning (from the Department of Meteorology or the DMC), a 30-day river chart, the rain forecast, and the nearest hospitals, police and fire stations (also on the map as 🏥 👮 🚒).
+- Tabs to ask a question (text or voice), check a rumour, send a report (photo or SOS) and make a family plan.
+
+**`/officer/` for officers** (needs the officer key, when one is set)
+
+- The current situation, including the Department of Meteorology's warnings and the districts and DS divisions they cover.
+- Draft warnings from live gauges or a DMC report (PDF), check them with English read-backs, edit, then approve.
+- Citizen reports and SOS calls, and the log of every AI answer.
 
 ## Run locally
 
+The API: from the project folder, set it up, then start it. With `COLLECT_EVERY_MINUTES` set it loads the last month of readings when it starts, then collects every 15 minutes:
+
 ```bash
 cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m app.cli backfill          # once: loads the last month of readings
-GEMINI_API_KEY=... .venv/bin/uvicorn app.main:app --port 8000
 ```
 
 ```bash
-cd web && npm install && npm run dev            # http://localhost:3000
+GEMINI_API_KEY=your-key COLLECT_EVERY_MINUTES=15 .venv/bin/uvicorn app.main:app --port 8000
 ```
 
-Tests: `cd backend && .venv/bin/python -m pytest` (add `TEST_DATABASE_URL=postgresql://…` to test the Postgres store too)
+The web app: in a second terminal, from the project folder, then open http://localhost:3000:
+
+```bash
+cd web && npm install && npm run dev
+```
+
+Tests, from `backend`. Add `TEST_DATABASE_URL=postgresql://…` (an empty test database) to test the Postgres store too:
+
+```bash
+.venv/bin/python -m pytest
+```
+
+Data jobs, run from `backend` with `.venv/bin/python -m app.cli <job>`:
+
+| Job | Does |
+|---|---|
+| `backfill` | Loads the last month of river readings. Safe to run again |
+| `collect` | Saves the latest readings and Met warnings |
+| `flood-model` | Rebuilds the saved flood model grid |
+| `ds-divisions` | Rebuilds the saved DS division outlines |
+| `help-places` | Rebuilds the saved list of hospitals, police and fire stations |
 
 ## Settings
 
@@ -32,48 +61,89 @@ Tests: `cd backend && .venv/bin/python -m pytest` (add `TEST_DATABASE_URL=postgr
 | `GEMINI_API_KEY` | Turns on the AI features. Without it, the data still works |
 | `GEMINI_MODEL` | Default `gemini-4-hydrogen` |
 | `GOOGLE_MAPS_API_KEY` | Nearest help from Google Places. Without it, the saved OpenStreetMap list is used |
-| `OFFICER_KEY` | Required for officer and job routes. **Set it in any shared deployment** |
+| `OFFICER_KEY` | Locks the officer page and the data jobs. Empty leaves them open, which is only for your own computer. **Set it in any shared deployment** |
 | `STORE` | `sqlite` (default), `postgres` or `firestore` |
+| `SQLITE_PATH` | The SQLite file. Default `disasterlens.db` |
 | `DATABASE_URL` | The Postgres address, when `STORE=postgres` |
-| `COLLECT_EVERY_MINUTES` | Runs the collect job inside the app, for hosts without a timer. `0` (default) leaves it to an outside timer |
+| `COLLECT_EVERY_MINUTES` | Runs the data jobs inside the app, for hosts without a timer: the backfill when it starts, then collect every so many minutes. `0` (default) leaves them to an outside timer |
+| `WEB_DIR` | The built web app the API serves at `/`. Default `../web/out` |
+| `CORS_ORIGINS` | Web addresses allowed to call the API. Default `http://localhost:3000` |
+| `NEXT_PUBLIC_API_URL` | For the web app: where the API is. `http://localhost:8000` in development, empty when the API serves the web app itself |
 
 ## Deploy on Render (free, no card)
 
-1. Put this repository on GitHub.
-2. On render.com, sign in with GitHub, choose **New > Blueprint** and pick the repository. Render reads `render.yaml`.
-3. Check that the app and the database both say **Free**, paste your Gemini key when asked, and apply.
-4. When the build finishes, open the app's link. The officer key is under the app's **Environment** tab.
+1. Have the code on GitHub. This copy is at https://github.com/aryatikkuu/disasterlens.
+2. On render.com, sign in with GitHub, choose **New > Blueprint** and pick the repository. Render reads `render.yaml`: one web service and one Postgres database, both in Singapore.
+3. Check that both say **Free**, paste your Gemini key when asked, and apply.
+4. When the build finishes, open the app's link. The first start loads the last month of river data, which takes a few minutes. The officer key is under the app's **Environment** tab.
 
-The app loads the last month of river data each time it starts, then collects every 15 minutes while it is awake. Limits of the free plan:
+Limits of the free plan:
 
-- The app sleeps after 15 minutes without visitors and takes about a minute to wake. Met warnings that start and end while it sleeps are not saved.
+- The app sleeps after 15 minutes without visitors and takes about a minute to wake. Nothing is collected while it sleeps. The river history is filled back in when it wakes, but Met warnings that start and end in that time are missed.
 - Render deletes free databases 30 days after they are created, unless upgraded to a paid plan.
 
 ## Deploy on Google Cloud
 
+Needs a Google Cloud project with billing, and the `gcloud` tool signed in with `gcloud init`. Run these in order, in one terminal, from this folder.
+
+Turn on the services and create the database:
+
+```bash
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com firestore.googleapis.com cloudscheduler.googleapis.com secretmanager.googleapis.com
+```
+
 ```bash
 gcloud firestore databases create --location=asia-south1
-gcloud run deploy disasterlens --source . --region asia-south1 --allow-unauthenticated \
-  --set-env-vars STORE=firestore --set-secrets GEMINI_API_KEY=gemini-key:latest,OFFICER_KEY=officer-key:latest
-curl -X POST -H "X-Officer-Key: $KEY" https://<service-url>/jobs/backfill
-gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --schedule "*/15 * * * *" \
-  --uri https://<service-url>/jobs/collect --http-method POST --headers X-Officer-Key=$KEY
+```
+
+Save the Gemini key (paste it and press Enter; it is not shown) and a new officer key as secrets. Keep the officer key it prints:
+
+```bash
+read -s GEMINI_KEY && printf %s "$GEMINI_KEY" | gcloud secrets create gemini-key --data-file=-
+```
+
+```bash
+KEY=$(openssl rand -hex 16) && echo "Officer key: $KEY" && printf %s "$KEY" | gcloud secrets create officer-key --data-file=-
+```
+
+Let the app build itself, read the secrets and use the database:
+
+```bash
+PROJECT=$(gcloud config get-value project) && SA=$(gcloud projects describe $PROJECT --format='value(projectNumber)')-compute@developer.gserviceaccount.com
+```
+
+```bash
+for role in run.builder secretmanager.secretAccessor datastore.user; do gcloud projects add-iam-policy-binding $PROJECT --member=serviceAccount:$SA --role=roles/$role; done
+```
+
+Deploy (new permissions can take a couple of minutes to work, so wait a moment first), load the last month, and collect every 15 minutes:
+
+```bash
+gcloud run deploy disasterlens --source . --region asia-south1 --allow-unauthenticated --set-env-vars STORE=firestore --set-secrets GEMINI_API_KEY=gemini-key:latest,OFFICER_KEY=officer-key:latest
+```
+
+```bash
+URL=$(gcloud run services describe disasterlens --region asia-south1 --format='value(status.url)') && curl -X POST -H "X-Officer-Key: $KEY" $URL/jobs/backfill
+```
+
+```bash
+gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --schedule "*/15 * * * *" --uri $URL/jobs/collect --http-method POST --headers X-Officer-Key=$KEY
 ```
 
 ## Data
 
 | Source | Gives |
 |---|---|
-| Irrigation Department gauge service (ArcGIS) | Live levels and each gauge's alert, minor and major flood levels |
+| Irrigation Department gauge service (ArcGIS) | Live levels for about the last 7 days, and each gauge's alert, minor and major flood levels |
+| github.com/nuuuwan/lk_irrigation | The last 28 days of the same gauges, so the history covers a month from the start |
 | Irrigation Department flood maps (ArcGIS) | The land 17 past floods reached on 15 rivers |
-| EU Copernicus GloFAS global river flood hazard maps (JRC) | A modelled 1-in-100-year flood at about 90 m, for rivers without an official map. Licence ODbL 1.0: the Sri Lanka grid in `backend/app/data` is made from it and shared under the same licence. Refresh it with `python -m app.cli flood-model` |
-| github.com/nuuuwan/lk_irrigation | The last 28 days of the same gauges |
-| dmc.gov.lk | Official reports (PDF) for drafting |
-| Department of Meteorology warning feed (CAP, was.meteo.gov.lk) | Weather warnings in force now, in Sinhala, Tamil and English, with their districts, DS divisions and area outline. Public, no key. The feed keeps no past warnings, so the collect job saves them every 15 minutes and the slider shows them from the day it first ran |
-| geoBoundaries, Sri Lanka DS divisions (OCHA, from the Survey Department) | The outlines of all 330 DS divisions, to place the DS divisions a Met warning names. Licence CC BY 3.0 IGO; the trimmed copy in `backend/app/data` is refreshed with `python -m app.cli ds-divisions` |
+| EU Copernicus GloFAS global river flood hazard maps (JRC) | A modelled 1-in-100-year flood at about 90 m, for rivers without an official map. Licence ODbL 1.0: the Sri Lanka grid in `backend/app/data` is made from it and shared under the same licence |
+| Department of Meteorology warning feed (CAP, was.meteo.gov.lk) | Weather warnings in force now, in Sinhala, Tamil and English, with their districts, DS divisions and area outline. Public, no key. The feed keeps no past warnings, so each collect run saves them, and the slider shows them from the day collecting began |
+| geoBoundaries, Sri Lanka DS divisions (OCHA, from the Survey Department) | The outlines of all 330 DS divisions, to place the DS divisions a Met warning names. Licence CC BY 3.0 IGO; a trimmed copy is in `backend/app/data` |
+| dmc.gov.lk | Official situation reports (PDF), for drafting |
 | Open-Meteo | Rain forecast, used where the Department of Meteorology has no warning |
 | OpenStreetMap Nominatim | Place names and districts |
-| OpenStreetMap hospitals, police and fire stations (through the Overpass API) / Google Places | Nearest help. The public Overpass servers are often too busy to ask live, so Sri Lanka's 1,418 places are saved in `backend/app/data` (licence ODbL 1.0, shared under the same licence). Refresh with `python -m app.cli help-places` |
+| OpenStreetMap hospitals, police and fire stations (Overpass API) / Google Places | Nearest help. The public Overpass servers are often too busy to ask live, so Sri Lanka's 1,418 places are saved in `backend/app/data`. Licence ODbL 1.0, shared under the same licence |
 | OpenStreetMap map tiles | The base map, shown in grey so the coloured marks stand out |
 
 ## Rules to confirm with the DMC
@@ -82,19 +152,34 @@ These are prototype choices, not official rules:
 
 | Rule | Where |
 |---|---|
-| Where the Department of Meteorology has a Heavy Rain warning, its yellow, amber and red set the rain level (Alert, Minor flood and Major flood ranks). Elsewhere the forecast is used and called an estimate | `backend/app/hazards/flood.py`, `backend/app/services/places.py` |
+| Where the Department of Meteorology has a Heavy Rain warning, its yellow, amber and red set the rain level (Alert, Minor flood and Major flood ranks). Elsewhere the forecast is used and called an estimate. Other Met warnings, such as thunderstorms, are listed but do not set the level | `backend/app/hazards/flood.py`, `backend/app/services/places.py` |
 | Rain levels from the forecast at 75, 100 and 150 mm in 24 hours | `backend/app/hazards/flood.py` |
 | A Met warning covers a place inside its outline, in a district it names, or in a DS division it names. DS names are matched allowing for different spellings, plus a short list of checked aliases (such as Avissawella for Seethawaka). Names still not found are shown to officers to check by hand | `backend/app/sources/met_warnings.py`, `backend/app/sources/ds_divisions.py` |
 | Approved warnings show for 24 hours | `backend/app/services/records.py` |
 | A lone odd reading is smoothed out; the newest reading is kept as measured | `backend/app/services/rivers.py` |
 | A place's level is the worse of its nearest gauge (any distance) and its rain | `backend/app/services/places.py` |
-| A river's past flood areas are shaded when any gauge on it is above normal. They show where water reached before, not a forecast, and are simplified to about 50 m | `web/lib/floods.ts`, `backend/app/sources/flood_maps.py` |
+| A river's past flood areas are shaded when any gauge on it is above normal, or when it is the picked place's river. They show where water reached before, not a forecast, and are simplified to about 50 m | `web/lib/floods.ts`, `backend/app/sources/flood_maps.py` |
 | On rivers without an official map, the flood model is drawn within 15 km of a gauge above normal or of the picked place. A place's reasons mention the model only when no official map covers it | `backend/app/sources/flood_model.py`, `web/lib/floods.ts` |
+| Nearest help is the 10 closest places within 10 km | `backend/app/sources/help.py` |
 | Gauge levels are shown as published, without units (some gauges use feet) | — |
+
+## How the code is laid out
+
+| Folder | Holds |
+|---|---|
+| `backend/app/sources` | One reader for each public data source |
+| `backend/app/services` | The app's work: rivers, places, warnings, reports and the data jobs |
+| `backend/app/ai` | Gemini: warning drafts, rumour checks, photo checks, family plans, and the ADK assistant that answers questions |
+| `backend/app/hazards` | Each hazard's levels, headlines and advice (floods for now) |
+| `backend/app/store` | One small database contract, with SQLite, Postgres and Firestore versions |
+| `backend/app/api` | The web routes |
+| `backend/app/container.py` | Where every part is created and connected |
+| `web/app` | The citizen and officer pages |
+| `web/components`, `web/lib` | Page parts, and the map, data and language helpers |
 
 ## Adding a hazard
 
-Add one `HazardProfile` (levels, rain steps, advice) next to `backend/app/hazards/flood.py`. The rules, map and chart read it from there.
+Add one `HazardProfile` (levels, headlines, rain steps, the Met warnings that matter, advice) next to `backend/app/hazards/flood.py`. The rules, map and chart read it from there.
 
 ## AI tools used to build this
 
