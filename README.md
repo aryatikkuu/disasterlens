@@ -70,17 +70,32 @@ Data jobs, run from `backend` with `.venv/bin/python -m app.cli <job>`:
 | `CORS_ORIGINS` | Web addresses allowed to call the API. Default `http://localhost:3000` |
 | `NEXT_PUBLIC_API_URL` | For the web app: where the API is. `http://localhost:8000` in development, empty when the API serves the web app itself |
 
-## Deploy on Render (free, no card)
+## Deploy on Render (free plan)
 
-1. Have the code on GitHub. This copy is at https://github.com/aryatikkuu/disasterlens.
-2. On render.com, sign in with GitHub, choose **New > Blueprint** and pick the repository. Render reads `render.yaml`: one web service and one Postgres database, both in Singapore.
-3. Check that both say **Free**, paste your Gemini key when asked, and apply.
-4. When the build finishes, open the app's link. The first start loads the last month of river data, which takes a few minutes. The officer key is under the app's **Environment** tab.
+The live copy runs at https://disasterlens-1cni.onrender.com, on Render's free plan in Singapore. Render asks for a card to check the account, even on the free plan; it holds $1 and does not charge it.
 
-Limits of the free plan:
+1. On render.com choose **New > Web Service**, then **Public Git Repository**, and paste `https://github.com/aryatikkuu/disasterlens`. Render finds the Dockerfile.
+2. Pick region **Singapore** and instance type **Free**. The form starts on a paid one.
+3. Add these variables, then click **Deploy web service**:
 
-- The app sleeps after 15 minutes without visitors and takes about a minute to wake. Nothing is collected while it sleeps. The river history is filled back in when it wakes, but Met warnings that start and end in that time are missed.
-- Render deletes free databases 30 days after they are created, unless upgraded to a paid plan.
+   | Variable | Value |
+   |---|---|
+   | `STORE` | `sqlite` |
+   | `COLLECT_EVERY_MINUTES` | `15` |
+   | `OFFICER_KEY` | Click **Generate** |
+   | `GEMINI_API_KEY` | Your Gemini key. It can be added later, and the app restarts with it |
+
+4. When the build finishes, open the app's link. Each start loads the last month of river data, which takes a few minutes. The officer key is under the service's **Environment** tab.
+5. A public Git address does not deploy new pushes by itself. After pushing, click **Manual Deploy** on the service.
+
+To keep data while the app sleeps, choose **New > Blueprint** with this repository instead. `render.yaml` adds a free Postgres database, which Render deletes 30 days after it is made unless upgraded.
+
+Limits and costs of the free plan:
+
+- The app sleeps after 15 minutes without visitors and takes about a minute to wake. With SQLite, everything saved (readings, approved warnings, reports) is wiped each time it sleeps, restarts or redeploys. The river history is loaded again when it wakes, but Met warnings that start and end while it sleeps are missed.
+- Each workspace gets 750 free hours a month, more than one app can use. If they run out, Render pauses the app rather than charging.
+- Keep the build spend limit at $0 (**Workspace settings > Build Pipeline**). Past 500 free minutes a month, builds then stop rather than charge.
+- Bandwidth is the one cost that can reach the card: 5 GB a month is free, then $0.15 per GB, with no cap. One visit is about 0.5 MB. Render emails before the limit. Delete the service when it is no longer needed.
 
 ## Deploy on Google Cloud
 
