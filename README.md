@@ -157,7 +157,7 @@ gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --
 | Department of Meteorology warning feed (CAP, was.meteo.gov.lk) | Weather warnings in force now, in Sinhala, Tamil and English, with their districts, DS divisions and area outline. Public, no key. The feed keeps no past warnings, so each collect run saves them, and the slider shows them from the day collecting began |
 | geoBoundaries, Sri Lanka DS divisions (OCHA, from the Survey Department) | The outlines of all 330 DS divisions, to place the DS divisions a Met warning names. Licence CC BY 3.0 IGO; a trimmed copy is in `backend/app/data` |
 | dmc.gov.lk | Official situation reports (PDF), for drafting |
-| Open-Meteo | Rain forecast, used where the Department of Meteorology has no warning |
+| MET Norway (api.met.no) | Rain forecast, used where the Department of Meteorology has no warning. Free, no key, worldwide. Licence CC BY 4.0. It asks apps to say who they are, so a copy of this app should put its own link in `backend/app/sources/weather.py` |
 | OpenStreetMap towns and villages (Overpass API) and district outlines (geoBoundaries) | Place search, place names and districts. 6,880 places and 25 districts are saved in `backend/app/data`, so they work when public services are busy. Licence ODbL 1.0, shared under the same licence |
 | OpenStreetMap Nominatim | Searches for names that are not on that list |
 | OpenStreetMap hospitals, police and fire stations (Overpass API) / Google Places | Nearest help. The public Overpass servers are often too busy to ask live, so Sri Lanka's 1,418 places are saved in `backend/app/data`. Licence ODbL 1.0, shared under the same licence |

@@ -88,7 +88,13 @@ export default function PlacePanel({ status, help, history, info, language, slid
             )}
           </>
         )}
-        {rain && <p>Rain: {rain.next_24h_mm} mm in the next day, {rain.next_72h_mm} mm in the next 3 days.</p>}
+        {rain && (
+          <p>
+            Rain: {rain.next_24h_mm} mm in the next day, {rain.next_72h_mm} mm in the next 3 days, added up from{" "}
+            <a href="https://www.met.no/en">MET Norway</a>&apos;s forecast (
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
+          </p>
+        )}
       </details>
     </div>
   );

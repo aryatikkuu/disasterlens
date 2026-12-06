@@ -28,7 +28,7 @@ from .sources.ds_divisions import DsDivisions
 from .sources.help import GooglePlaces, OpenStreetMap
 from .sources.met_warnings import MetWarnings
 from .sources.history import OpenHistory
-from .sources.weather import OpenMeteo
+from .sources.weather import RainForecast
 from .store import Collection, make_store
 
 
@@ -66,7 +66,7 @@ def build(settings: Settings) -> Container:
     flood_maps, flood_model = FloodMaps(), FloodModel()
     met_archive = MetArchive(MetWarnings(DsDivisions()), Collection(store, "met_warnings", SavedMetWarning))
     places = PlaceService(
-        rivers, OpenMeteo(), geocoder, help_finder, flood_maps, flood_model, met_archive, warnings, hazard
+        rivers, RainForecast(), geocoder, help_finder, flood_maps, flood_model, met_archive, warnings, hazard
     )
     citizen = CitizenHelper(gemini, rivers)
     dmc = DmcReports()

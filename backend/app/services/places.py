@@ -13,7 +13,7 @@ from ..sources.flood_model import DEPTHS, FloodModel
 from ..sources.geocode import Geocoder
 from ..sources.help import HelpFinder
 from ..sources.met_warnings import covering
-from ..sources.weather import OpenMeteo
+from ..sources.weather import RainForecast
 from .met_archive import MetArchive
 from .records import WarningDesk
 from .rivers import RiverService
@@ -35,7 +35,7 @@ class PlaceService:
     def __init__(
         self,
         rivers: RiverService,
-        weather: OpenMeteo,
+        weather: RainForecast,
         geocoder: Geocoder,
         help_finder: HelpFinder,
         flood_maps: FloodMaps,
