@@ -55,7 +55,7 @@ gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --
 | EU Copernicus GloFAS global river flood hazard maps (JRC) | A modelled 1-in-100-year flood at about 90 m, for rivers without an official map. Licence ODbL 1.0: the Sri Lanka grid in `backend/app/data` is made from it and shared under the same licence. Refresh it with `python -m app.cli flood-model` |
 | github.com/nuuuwan/lk_irrigation | The last 28 days of the same gauges |
 | dmc.gov.lk | Official reports (PDF) for drafting |
-| Department of Meteorology warning feed (CAP, was.meteo.gov.lk) | Weather warnings in force now, in Sinhala, Tamil and English, with their districts, DS divisions and area outline. Public, no key. The feed has no past warnings |
+| Department of Meteorology warning feed (CAP, was.meteo.gov.lk) | Weather warnings in force now, in Sinhala, Tamil and English, with their districts, DS divisions and area outline. Public, no key. The feed keeps no past warnings, so the collect job saves them every 15 minutes and the slider shows them from the day it first ran |
 | geoBoundaries, Sri Lanka DS divisions (OCHA, from the Survey Department) | The outlines of all 330 DS divisions, to place the DS divisions a Met warning names. Licence CC BY 3.0 IGO; the trimmed copy in `backend/app/data` is refreshed with `python -m app.cli ds-divisions` |
 | Open-Meteo | Rain forecast, used where the Department of Meteorology has no warning |
 | OpenStreetMap Nominatim / Google Places | Place names, districts, nearest help |

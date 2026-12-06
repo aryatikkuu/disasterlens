@@ -1,4 +1,4 @@
-"""Routes Cloud Scheduler calls to keep the river data fresh."""
+"""Routes Cloud Scheduler calls to keep the river data and Met warnings fresh."""
 
 from typing import Annotated
 
@@ -13,7 +13,7 @@ App = Annotated[Container, Depends(services)]
 
 @router.post("/collect")
 def collect(app: App) -> dict:
-    """Run every 15 minutes: save the latest gauge readings."""
+    """Run every 15 minutes: save the latest gauge readings and Met warnings."""
     return app.collector.collect()
 
 

@@ -1,10 +1,27 @@
-// The Department of Meteorology's warnings in force now, for the maps. The feed has no past
-// warnings, so the maps draw them only when the slider is at the latest time.
+// The Department of Meteorology's warnings for the maps: the ones in force now, and saved ones
+// for the slider. The Department keeps no history, so ours starts when the collect job first ran.
 
+import { useEffect } from "react";
 import type { MapArea } from "../components/RiverMap";
+import { api } from "./api";
+import { useAction, useLoad } from "./hooks";
 import type { MetWarning } from "./types";
 
 const CREDIT = 'Weather warnings: <a href="https://was.meteo.gov.lk">Department of Meteorology, Sri Lanka</a>';
+
+/** The warnings in force now, and the ones to draw at the slider's `time` (null for now).
+ *  The saved ones are loaded only once the slider moves back, as they can be large. */
+export function useMetWarnings(time: number | null) {
+  const now = useLoad(api.metWarnings).result ?? [];
+  const { result: past, run: loadPast } = useAction(api.metHistory);
+  const needPast = time !== null && past === null;
+  useEffect(() => {
+    if (needPast) loadPast();
+  }, [needPast, loadPast]);
+
+  const shown = time === null ? now : (past ?? []).filter((warning) => warning.starts <= time && time < warning.until);
+  return { now, shown };
+}
 
 /** Each warning's area as a dashed outline in its colour. */
 export function metAreas(warnings: MetWarning[]): MapArea[] {

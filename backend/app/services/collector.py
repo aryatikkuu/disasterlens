@@ -1,4 +1,5 @@
-"""Keeps the river data up to date: every 15 minutes, plus a one-time month of history."""
+"""Keeps our own copy of the public data up to date: river readings and Met warnings every
+15 minutes, plus a one-time month of river history."""
 
 import httpx
 
@@ -7,11 +8,12 @@ from ..sources.gauges import IrrigationGauges
 from ..sources.geocode import Nominatim
 from ..sources.history import OpenHistory
 from ..store import Collection
+from .met_archive import MetArchive
 from .readings import ReadingLog
 
 
 class Collector:
-    """Copies readings from the public sources into our own reading log."""
+    """Copies readings and warnings from the public sources into our own store."""
 
     def __init__(
         self,
@@ -20,20 +22,22 @@ class Collector:
         geocoder: Nominatim,
         gauges: Collection[Gauge],
         log: ReadingLog,
+        met: MetArchive,
     ):
         self._live = live
         self._history = history
         self._geocoder = geocoder
         self._gauges = gauges
         self._log = log
+        self._met = met
 
     def collect(self, days: float = 1) -> dict:
-        """Save the latest station details and readings. Safe to run as often as needed."""
+        """Save the latest station details, readings and Met warnings. Safe to run as often as needed."""
         gauges, readings = self._live.fetch(days)
         for gauge in gauges:
             gauge.district = self._district_of(gauge)
             self._gauges.put(gauge)
-        return {"gauges": len(gauges), "new_readings": self._log.add(readings)}
+        return {"gauges": len(gauges), "new_readings": self._log.add(readings), "met_warnings": self._save_met()}
 
     def backfill(self) -> dict:
         """Load the last month at once: 7 days from the official service, the rest from
@@ -41,6 +45,13 @@ class Collector:
         result = self.collect(days=7)
         result["new_readings"] += self._log.add(self._history.fetch())
         return result
+
+    def _save_met(self) -> int | str:
+        """How many Met warnings were saved. A busy Met feed must not stop the river readings."""
+        try:
+            return self._met.save()
+        except (httpx.HTTPError, ValueError) as error:
+            return f"not saved this time: {error}"  # tried again on the next run
 
     def _district_of(self, gauge: Gauge) -> str | None:
         """Look the district up once per station, then reuse the saved one."""

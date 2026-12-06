@@ -48,6 +48,7 @@ export const api = {
   floodAreas: () => request<FloodArea[]>("/api/flood-areas"),
   floodModel: ({ lat, lon }: Point) => request<ModelledFlood>(`/api/flood-model?lat=${lat}&lon=${lon}`),
   metWarnings: () => request<MetWarning[]>("/api/met-warnings"),
+  metHistory: () => request<MetWarning[]>("/api/met-warnings/history?days=30"),
   place: ({ lat, lon }: Point) => request<PlaceStatus>(`/api/place?lat=${lat}&lon=${lon}`),
   help: ({ lat, lon }: Point) => request<HelpPlace[]>(`/api/help?lat=${lat}&lon=${lon}`),
   search: (q: string) => request<Place[]>(`/api/search?q=${encodeURIComponent(q)}`),

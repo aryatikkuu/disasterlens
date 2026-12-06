@@ -168,6 +168,15 @@ class MetWarning(BaseModel):
     geometry: dict | None  # the warned area as a GeoJSON MultiPolygon, when the warning has one
 
 
+class SavedMetWarning(BaseModel):
+    """A Met warning as saved for the map's history: found by its end time, and kept whole as
+    JSON text, as Firestore cannot store the outline's lists inside lists."""
+
+    id: str
+    until: int
+    warning: str  # the MetWarning as JSON
+
+
 class PhotoCheck(BaseModel):
     """What the AI sees in a citizen's photo. An estimate for officers to verify."""
 

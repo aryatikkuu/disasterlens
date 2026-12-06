@@ -12,8 +12,9 @@ from .ai.drafter import WarningDrafter
 from .ai.gemini import Gemini
 from .config import Settings
 from .hazards import FLOOD, HazardProfile
-from .models import AuditEntry, Gauge, PublicWarning, ReadingDay, Report
+from .models import AuditEntry, Gauge, PublicWarning, ReadingDay, Report, SavedMetWarning
 from .services.collector import Collector
+from .services.met_archive import MetArchive
 from .services.places import PlaceService
 from .services.readings import ReadingLog
 from .services.records import AuditLog, ReportInbox, WarningDesk
@@ -40,6 +41,7 @@ class Container:
     flood_maps: FloodMaps
     flood_model: FloodModel
     met: MetWarnings
+    met_archive: MetArchive
     geocoder: Nominatim
     warnings: WarningDesk
     reports: ReportInbox
@@ -64,6 +66,7 @@ def build(settings: Settings) -> Container:
     help_finder = GooglePlaces(settings.maps_key) if settings.maps_key else OpenStreetMap()
     flood_maps, flood_model, met = FloodMaps(), FloodModel(), MetWarnings(DsDivisions())
     places = PlaceService(rivers, OpenMeteo(), geocoder, help_finder, flood_maps, flood_model, met, warnings, hazard)
+    met_archive = MetArchive(met, Collection(store, "met_warnings", SavedMetWarning))
     citizen = CitizenHelper(gemini, rivers)
     dmc = DmcReports()
     return Container(
@@ -74,13 +77,14 @@ def build(settings: Settings) -> Container:
         flood_maps=flood_maps,
         flood_model=flood_model,
         met=met,
+        met_archive=met_archive,
         geocoder=geocoder,
         warnings=warnings,
         reports=ReportInbox(
             Collection(store, "reports", Report), citizen.check_photo if settings.ai_enabled else None
         ),
         audit=audit,
-        collector=Collector(IrrigationGauges(), OpenHistory(), geocoder, gauges, log),
+        collector=Collector(IrrigationGauges(), OpenHistory(), geocoder, gauges, log, met_archive),
         dmc=dmc,
         drafter=WarningDrafter(gemini, dmc, rivers, hazard),
         citizen=citizen,

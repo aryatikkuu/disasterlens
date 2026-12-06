@@ -89,6 +89,13 @@ def met_warnings(app: App) -> list[MetWarning]:
     return app.met.current()
 
 
+@router.get("/met-warnings/history")
+def met_history(app: App, days: Annotated[int, Query(ge=1, le=30)] = 30) -> list[MetWarning]:
+    """Saved Met warnings in force at any time in the last `days`, for the map's slider. They
+    start on the day the collect job first ran, as the Department's feed keeps no history."""
+    return app.met_archive.history(days)
+
+
 @router.get("/place")
 def place(app: App, point: Annotated[Point, Query()]) -> PlaceStatus:
     return app.places.status(point.lat, point.lon)
