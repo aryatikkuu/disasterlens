@@ -1,6 +1,6 @@
 """Real data written out as plain facts for the AI to work from."""
 
-from ..models import GaugeStatus, MetWarning, PlaceStatus, PublicWarning
+from ..models import GaugeStatus, MetWarning, PlaceStatus, PublicWarning, local_time
 
 
 def describe_gauges(statuses: list[GaugeStatus]) -> str:
@@ -20,14 +20,21 @@ def describe_gauges(statuses: list[GaugeStatus]) -> str:
 
 
 def describe_place(status: PlaceStatus) -> str:
-    """The person's place: its warning level, the reasons, and any official warnings."""
-    place = status.place
+    """A place: its warning level, the reasons, the numbers behind them, and what officials have said."""
+    place, gauge, rain = status.place, status.gauge, status.rain
     lines = [
         f"Place: {'near ' if place.near else ''}{place.name}" + (f", {place.district} District" if place.district else ""),
         f"Warning level here: {status.severity.label}",
         *map(str, status.reasons),
         f"Standard advice for this level: {status.headline}. {' '.join(status.advice)}",
     ]
+    if gauge:
+        lines.append(
+            f"River level at {gauge.gauge.name}: {gauge.level} at {local_time(gauge.time)}. "
+            f"Warning steps there (alert, minor flood, major flood): {gauge.gauge.steps}."
+        )
+    if rain:
+        lines.append(f"Rain forecast: {rain.next_24h_mm} mm in the next day, {rain.next_72h_mm} mm in the next 3 days.")
     return "\n".join([*lines, *describe_official(status.warnings, status.met_warnings)])
 
 

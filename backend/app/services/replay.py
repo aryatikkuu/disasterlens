@@ -8,9 +8,9 @@ from pathlib import Path
 from statistics import median
 
 from ..hazards import FLOOD
-from ..models import Gauge, Phrase, Replay, phrase
+from ..models import SRI_LANKA_TIME, Gauge, Phrase, Replay, phrase
 from ..sources.gauges import IrrigationGauges
-from ..sources.history import SINCE_NOVEMBER_2025, SRI_LANKA_TIME, OpenHistory
+from ..sources.history import SINCE_NOVEMBER_2025, OpenHistory
 from .rivers import HOUR, summary, without_spikes
 
 FILE = Path(__file__).parent.parent / "data" / "ditwah.json"

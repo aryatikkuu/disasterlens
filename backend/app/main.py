@@ -41,10 +41,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse({"detail": str(error)}, status_code=503)
 
     @app.exception_handler(AiFailed)
+    def ai_failed(request: Request, error: AiFailed) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, status_code=502)
+
     @app.exception_handler(gemini_errors.APIError)
-    def ai_failed(request: Request, error: Exception) -> JSONResponse:
-        detail = getattr(error, "message", error)  # Gemini's own errors keep their plain message here
-        return JSONResponse({"detail": f"The AI service did not answer: {detail}"}, status_code=502)
+    def gemini_failed(request: Request, error: gemini_errors.APIError) -> JSONResponse:
+        return ai_failed(request, AiFailed(f"The AI service did not answer: {error.message}"))
 
     @app.exception_handler(httpx.HTTPError)
     def source_failed(request: Request, error: httpx.HTTPError) -> JSONResponse:

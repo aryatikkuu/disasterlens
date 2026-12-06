@@ -1,14 +1,13 @@
 """Everything a citizen sees for the place they tap on the map."""
 
 from collections.abc import Callable
-from datetime import datetime, timedelta, timezone
 from typing import TypeVar
 
 import httpx
 
 from ..hazards import UNKNOWN, HazardProfile
 from ..models import (
-    FloodArea, GaugeStatus, HelpPlace, MetWarning, Phrase, PlaceStatus, Rain, Severity, now, phrase,
+    FloodArea, GaugeStatus, HelpPlace, MetWarning, Phrase, PlaceStatus, Rain, Severity, local_time, now, phrase,
 )
 from ..sources.flood_maps import FloodMaps
 from ..sources.flood_model import DEPTHS, FloodModel
@@ -21,7 +20,6 @@ from .records import WarningDesk
 from .rivers import HOUR, KNOWN, NEAR_KM, RiverService
 
 STEADY_PER_HOUR = 0.02  # smaller changes than this count as steady, not rising or falling
-SRI_LANKA_TIME = timezone(timedelta(hours=5, minutes=30))
 
 NearGauges = list[tuple[GaugeStatus, float]]  # each gauge and how far it is in km, nearest first
 Result = TypeVar("Result")
@@ -194,7 +192,7 @@ def _met_reason(warning: MetWarning) -> Phrase:
     what = {"label": warning.label, "event": warning.event}
     if warning.starts <= now():
         return phrase("Department of Meteorology warning here: {label}, {event}.", **what)
-    starts = datetime.fromtimestamp(warning.starts, SRI_LANKA_TIME).strftime("%-d/%-m, %H:%M")
+    starts = local_time(warning.starts)
     return phrase("Department of Meteorology warning here from {starts}: {label}, {event}.", starts=starts, **what)
 
 

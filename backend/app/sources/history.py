@@ -4,15 +4,14 @@ github.com/nuuuwan/lk_irrigation copies the Irrigation Department's readings eve
 so we can show a month of history from day one, longer than the official 7 days.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 
-from ..models import Gauge, Reading
+from ..models import SRI_LANKA_TIME, Gauge, Reading
 from .http import get_json
 
 DATA = "https://raw.githubusercontent.com/nuuuwan/lk_irrigation/main/data"
 LAST_28_DAYS = f"{DATA}/alert_data.last_28_days.json"
 SINCE_NOVEMBER_2025 = f"{DATA}/alert_data.all.json"
-SRI_LANKA_TIME = timezone(timedelta(hours=5, minutes=30))  # the file's dates are local time
 
 
 class OpenHistory:
@@ -30,6 +29,6 @@ class OpenHistory:
 
 
 def _to_time(day: str, clock: str) -> int:
-    """("20261205", "220316") in Sri Lanka time -> seconds since 1970."""
+    """("20261205", "220316"), which are in Sri Lanka time -> seconds since 1970."""
     local = datetime.strptime(day + clock, "%Y%m%d%H%M%S").replace(tzinfo=SRI_LANKA_TIME)
     return int(local.timestamp())

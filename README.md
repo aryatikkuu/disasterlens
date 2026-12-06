@@ -2,7 +2,7 @@
 
 A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings in Sinhala, Tamil and English. Citizens see their area on a map, ask questions by text or voice, check rumours and send reports.
 
-**Numbers come from the data; Gemini only writes the words.** Every AI answer is logged with its source, and nothing reaches citizens until an officer approves it.
+**Numbers come from the data; Gemini only writes the words.** Code checks every number Gemini writes against the data: drafts show officers the numbers to check, and an answer with a number that isn't in the data is never shown. Every AI answer is logged with its source, and no warning reaches citizens until an officer approves it.
 
 ## Screens
 
@@ -182,6 +182,7 @@ These are prototype choices, not official rules:
 | Gauges can go silent in a flood, as 13 of 39 did for a day or more in Cyclone Ditwah. A reading over 6 hours old can still show danger, but never that there is none. After 48 hours the river's level is not known, and after 7 days the gauge is left out. While the nearest gauge is silent, the next ones within 40 km are used too, up to the first that still reports | `backend/app/services/rivers.py` |
 | The Cyclone Ditwah replay uses today's warning levels, and river levels only: no rain or official warnings from then | `backend/app/services/replay.py` |
 | Approved warnings and answers show for 24 hours | `backend/app/services/records.py` |
+| A number Gemini writes must be in the facts it was given, exactly or rounded. Numbers written as words are not checked, and neither are family plans, which use general amounts such as litres of water | `backend/app/ai/numbers.py` |
 | A lone odd reading is smoothed out; the newest reading is kept as measured | `backend/app/services/rivers.py` |
 | A place's level is the worse of its nearest gauge and its rain. A high gauge counts at any distance, as it may be upstream. The reason names that gauge and how far it is, as it may be on another river | `backend/app/services/places.py` |
 | Heavy rain (a Met amber warning, or 100 mm forecast) sets only Alert ("Be ready"), unless an official flood map shows water reached the place before. Places on rivers without an official map get Alert too. Very heavy rain (red, or 150 mm) is never lowered | `backend/app/hazards/flood.py`, `backend/app/services/places.py` |

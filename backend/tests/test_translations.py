@@ -7,6 +7,7 @@ import json
 import re
 from pathlib import Path
 
+from app.ai.numbers import UNSURE
 from app.config import HOTLINES
 from app.hazards import FLOOD, UNKNOWN
 from app.services import places, replay
@@ -35,7 +36,7 @@ def gaps(text: str) -> set[str]:
 
 
 SERVER_TEXTS = [
-    *texts_in(places), *texts_in(replay),
+    *texts_in(places), *texts_in(replay), UNSURE,
     *(places._trend(rise) for rise in (-1, 0, 1)),
     *(level.label for level in (*FLOOD.levels, *FLOOD.rain_levels, UNKNOWN)),
     *FLOOD.headlines,

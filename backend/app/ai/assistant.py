@@ -1,6 +1,7 @@
 """The citizen assistant: a Google ADK agent that answers typed or spoken questions.
 
-The agent can only see real data through its tools, and every answer is logged.
+The agent can only see real data through its tools, code checks every number it writes against that
+data, and every answer is logged.
 """
 
 from google.adk.agents import Agent
@@ -11,8 +12,9 @@ from ..config import LANGUAGES
 from ..services.places import PlaceService
 from ..services.rivers import RiverService
 from ..sources.geocode import Geocoder
-from .facts import describe_gauges
-from .gemini import RULES, Gemini
+from .facts import describe_gauges, describe_place
+from .gemini import RULES, AiFailed, Gemini
+from .numbers import TRY_AGAIN, UNSURE, unknown_numbers
 
 APP = "disasterlens"
 USER = "citizen"  # no logins: each browser keeps its own random session id
@@ -43,13 +45,31 @@ class Assistant:
         self, session_id: str, question: str, lat: float, lon: float, language: str,
         audio: types.Part | None = None,
     ) -> str:
+        """Answer a question, or a voice note. An answer with numbers that are not in the data is written
+        again once, and then not given at all."""
         self._gemini.ready()
         sessions = self._runner.session_service
         if not await sessions.get_session(app_name=APP, user_id=USER, session_id=session_id):
             await sessions.create_session(app_name=APP, user_id=USER, session_id=session_id)
 
+        place = self._geocoder.name_of(lat, lon)
         context = f"(The person is looking at latitude {lat}, longitude {lon}. Reply in {LANGUAGES[language]}.)"
-        parts = [types.Part(text=f"{context}\n{question}"), *([audio] if audio else [])]
+        message = [types.Part(text=f"{context}\n{question}"), *([audio] if audio else [])]
+        for attempt in (message, [types.Part(text=TRY_AGAIN)]):
+            answer, tools_used = await self._run(session_id, attempt)
+            # The answer to a voice note starts by repeating the question, which may have its own numbers.
+            first_line, _, rest = answer.partition("\n")
+            heard, said = (first_line, rest or answer) if audio else (question, answer)
+            self._gemini.log(
+                "assistant", "tools: " + (", ".join(tools_used) or "none"), question or "(voice note)", answer,
+                asked=f'In {place.district or "Sri Lanka"}, someone asked: "{heard}"' if attempt is message else "",
+            )
+            if not unknown_numbers(said, await self._facts(session_id)):
+                return answer
+        raise AiFailed(UNSURE)
+
+    async def _run(self, session_id: str, parts: list[types.Part]) -> tuple[str, list[str]]:
+        """Send the agent a message. Returns its answer, and the tools it used to get there."""
         answer, tools_used = "", []
         async for event in self._runner.run_async(
             user_id=USER, session_id=session_id, new_message=types.Content(role="user", parts=parts)
@@ -57,23 +77,26 @@ class Assistant:
             tools_used += [call.name for call in event.get_function_calls()]
             if event.is_final_response() and event.content and event.content.parts:
                 answer = "".join(part.text or "" for part in event.content.parts)
+        return answer, tools_used
 
-        heard = question or answer.split("\n")[0]  # a voice note's answer starts by repeating the question
-        self._gemini.log(
-            "assistant", "tools: " + (", ".join(tools_used) or "none"), question or "(voice note)", answer,
-            asked=f'In {self._geocoder.name_of(lat, lon).district or "Sri Lanka"}, someone asked: "{heard}"',
-        )
-        return answer
+    async def _facts(self, session_id: str) -> str:
+        """Everything the agent was told in this conversation: the person's messages and the tools' data."""
+        session = await self._runner.session_service.get_session(app_name=APP, user_id=USER, session_id=session_id)
+        told = []
+        for event in session.events:
+            told += [str(tool.response) for tool in event.get_function_responses()]
+            if event.author == "user" and event.content:
+                told += [part.text or "" for part in event.content.parts or []]
+        return "\n".join(told)
 
 
 def _tools(places: PlaceService, rivers: RiverService, geocoder: Geocoder) -> list:
     """The agent's tools. Each reads real data; the agent only puts it into words."""
 
-    def place_status(latitude: float, longitude: float) -> dict:
+    def place_status(latitude: float, longitude: float) -> str:
         """Flood warning level and its reasons, the nearest river gauge, the rain forecast,
         and approved official warnings for a place in Sri Lanka."""
-        status = places.status(latitude, longitude)
-        return status.model_dump(mode="json") | {"reasons": [str(reason) for reason in status.reasons]}
+        return describe_place(places.status(latitude, longitude))
 
     def nearest_help(latitude: float, longitude: float) -> list[dict]:
         """Hospitals, police and fire stations near a place, nearest first."""

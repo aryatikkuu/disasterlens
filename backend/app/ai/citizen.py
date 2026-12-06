@@ -8,7 +8,8 @@ from ..config import LANGUAGES
 from ..models import PhotoCheck, PlaceStatus
 from ..services.rivers import RiverService
 from .facts import describe_gauges, describe_place
-from .gemini import Gemini, file_part
+from .gemini import AiFailed, Gemini, file_part
+from .numbers import TRY_AGAIN, UNSURE, unknown_numbers
 
 
 class RumourVerdict(BaseModel):
@@ -42,19 +43,26 @@ class CitizenHelper:
         self._rivers = rivers
 
     def check_rumour(self, claim: str, place: PlaceStatus, language: str) -> RumourVerdict:
-        prompt = (
-            "A person in Sri Lanka heard this and wants to know if it is true:\n"
+        facts = (
             f'"{claim}"\n\n'
             f"Official facts for their place:\n{describe_place(place)}\n\n"
             f"Official river gauges across Sri Lanka:\n{describe_gauges(self._rivers.current())}\n\n"
+        )
+        prompt = (
+            f"A person in Sri Lanka heard this and wants to know if it is true:\n{facts}"
             "Compare the claim with these facts only. 'not_in_official_data' means the facts neither "
             "confirm nor deny it; do not call it false. "
-            f"Write in {LANGUAGES[language]}: the explanation in two or three sentences, and the facts it rests on."
+            f"Write in {LANGUAGES[language]}: the explanation in two or three sentences, and the facts it rests on.\n"
         )
-        return self._gemini.ask(
-            "rumour_check", prompt, RumourVerdict, "place status and live gauges",
-            asked=f'In {place.place.district or "Sri Lanka"}, someone heard: "{claim}"',
-        )
+        asked = f'In {place.place.district or "Sri Lanka"}, someone heard: "{claim}"'
+        for note in ("", TRY_AGAIN):
+            verdict = self._gemini.ask(
+                "rumour_check", prompt + note, RumourVerdict, "place status and live gauges",
+                asked="" if note else asked,  # so it counts once
+            )
+            if not unknown_numbers(" ".join([verdict.explanation, *verdict.based_on]), facts):
+                return verdict
+        raise AiFailed(UNSURE)
 
     def check_photo(self, photo: str) -> PhotoCheck:
         prompt = (

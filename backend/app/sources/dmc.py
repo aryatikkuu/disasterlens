@@ -2,6 +2,10 @@
 
 import html
 import re
+from io import BytesIO
+
+from pypdf import PdfReader
+from pypdf.errors import PyPdfError
 
 from ..cache import cached
 from ..models import DmcReport
@@ -38,3 +42,10 @@ class DmcReports:
         response = client.get(url)
         response.raise_for_status()
         return response.content
+
+    def text(self, pdf: bytes) -> str:
+        """The words and numbers in a report, or nothing if it is a scanned picture."""
+        try:
+            return "\n".join(page.extract_text() for page in PdfReader(BytesIO(pdf)).pages).strip()
+        except PyPdfError:
+            return ""

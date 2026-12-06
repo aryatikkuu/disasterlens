@@ -12,19 +12,9 @@ from app.services.records import AuditLog
 from app.store import Collection
 from app.store.sqlite import SqliteStore
 
+from .fakes import FakeGemini
+
 TEXT = WarningText(level="alert", districts=[], en="e", si="s", ta="t", si_back="sb", ta_back="tb")
-
-
-class FakeGemini:
-    """Stands in for Gemini: gives one answer, and remembers what it was asked."""
-
-    def __init__(self, answer):
-        self._answer = answer
-        self.prompts = []
-
-    def ask(self, kind, prompt, shape, source, files=(), asked=""):
-        self.prompts.append(prompt)
-        return self._answer
 
 
 @pytest.fixture

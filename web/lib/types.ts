@@ -107,6 +107,7 @@ export type PublicWarning = {
   status: "draft" | "published";
   text: WarningText;
   source: string;
+  unknown_numbers: string[] | null; // numbers in the AI's draft but not in its source; null if not checked
   drafted_at: number;
   approved_by: string | null;
   approved_at: number | null;

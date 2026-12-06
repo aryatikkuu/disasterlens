@@ -6,6 +6,7 @@ Times are whole seconds since 1970 (UTC), so they sort and compare simply.
 import re
 import time
 import uuid
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from pydantic import BaseModel
@@ -13,8 +14,16 @@ from pydantic import BaseModel
 from .config import Language
 
 
+SRI_LANKA_TIME = timezone(timedelta(hours=5, minutes=30))
+
+
 def now() -> int:
     return int(time.time())
+
+
+def local_time(seconds: int) -> str:
+    """A time as people in Sri Lanka read it, e.g. "28/11, 15:03"."""
+    return datetime.fromtimestamp(seconds, SRI_LANKA_TIME).strftime("%-d/%-m, %H:%M")
 
 
 def new_id() -> str:
@@ -172,6 +181,7 @@ class Draft(BaseModel):
     kind: Literal["warning", "answer"] = "warning"
     text: WarningText
     source: str  # what it was drafted from: a DMC report's link, the river gauges, or what people asked
+    unknown_numbers: list[str] | None = None  # numbers in the text but not in the facts; None if not checked
 
 
 class PublicWarning(Draft):

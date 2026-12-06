@@ -1,6 +1,6 @@
 """Drafts public warnings, and answers to what people are asking. Nothing is sent until an officer approves it."""
 
-from collections.abc import Sequence
+from typing import Literal
 
 from google.genai import types
 
@@ -12,6 +12,7 @@ from ..services.rivers import RiverService
 from ..sources.dmc import DmcReports
 from .facts import describe_gauges, describe_official
 from .gemini import Gemini
+from .numbers import unknown_numbers
 
 WARNING = """Draft a public flood warning from these official facts.
 Say what is happening, where, and what people should do now."""
@@ -54,16 +55,14 @@ class WarningDrafter:
         self._levels = ", ".join(level.key for level in hazard.levels)
 
     def from_report(self, url: str, note: str = "") -> Draft:
-        """Draft from an official DMC report (the PDF is read by Gemini)."""
-        pdf = types.Part.from_bytes(data=self._dmc.pdf(url), mime_type="application/pdf")
-        text = self._write("warning_draft", WARNING, "The attached PDF, an official DMC report.", note, url, [pdf])
-        return Draft(text=text, source=url)
+        """Draft from an official DMC report. Gemini reads the PDF; its text is only for checking the numbers."""
+        pdf = self._dmc.pdf(url)
+        return self._draft("warning", WARNING, self._dmc.text(pdf), note, url, pdf)
 
     def from_gauges(self, note: str = "") -> Draft:
         """Draft from the river gauges that are above normal right now."""
-        source = "Irrigation Department gauges"
-        text = self._write("warning_draft", WARNING, describe_gauges(self._rivers.current()), note, source)
-        return Draft(text=text, source=source)
+        facts = describe_gauges(self._rivers.current())
+        return self._draft("warning", WARNING, facts, note, "Irrigation Department gauges")
 
     def answer(self, topic: Topic, note: str = "") -> Draft:
         """Draft an answer to what people are asking, from everything official we have."""
@@ -74,13 +73,15 @@ class WarningDrafter:
         if not self._met.up_to_date():
             facts.append("The Department of Meteorology's warnings can't be read right now, so there may be more.")
         task = ANSWER.format(question=topic.question, messages="\n".join(f"- {text}" for text in topic.messages))
-        source = f"What people asked: {topic.question}"
-        return Draft(
-            kind="answer", text=self._write("answer_draft", task, "\n".join(facts), note, source), source=source
-        )
+        return self._draft("answer", task, "\n".join(facts), note, f"What people asked: {topic.question}")
 
-    def _write(
-        self, kind: str, task: str, facts: str, note: str, source: str, files: Sequence[types.Part] = ()
-    ) -> WarningText:
-        prompt = task + "\n" + FACTS.format(facts=facts, note=note or "none", levels=self._levels)
-        return self._gemini.ask(kind, prompt, WarningText, source, files)
+    def _draft(
+        self, kind: Literal["warning", "answer"], task: str, facts: str, note: str, source: str, pdf: bytes | None = None
+    ) -> Draft:
+        """Have Gemini write it, then check its numbers against the facts (a scanned PDF has no text to check)."""
+        shown = "The attached PDF, an official DMC report." if pdf else facts
+        prompt = task + "\n" + FACTS.format(facts=shown, note=note or "none", levels=self._levels)
+        files = [types.Part.from_bytes(data=pdf, mime_type="application/pdf")] if pdf else []
+        text = self._gemini.ask(f"{kind}_draft", prompt, WarningText, source, files)
+        unknown = unknown_numbers("\n".join([text.en, text.si, text.ta]), f"{facts}\n{note}") if facts else None
+        return Draft(kind=kind, text=text, source=source, unknown_numbers=unknown)

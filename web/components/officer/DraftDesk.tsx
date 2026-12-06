@@ -83,6 +83,7 @@ function WarningEditor({ warning, levels, onApproved }: {
         {published ? `Published by ${warning.approved_by} at ${formatTime(warning.approved_at ?? 0)}` : `Draft ${warning.kind}`} · from{" "}
         {warning.source.startsWith("http") ? <a href={warning.source} target="_blank" rel="noreferrer">DMC report</a> : warning.source}
       </p>
+      {!published && <NumberCheck unknown={warning.unknown_numbers} />}
       <label className="row">
         Level
         <select disabled={published} value={text.level} onChange={(event) => setText({ ...text, level: event.target.value })}>
@@ -112,4 +113,11 @@ function WarningEditor({ warning, levels, onApproved }: {
       <Status busy={approve.busy} error={approve.error} />
     </div>
   );
+}
+
+/** What the app's own check of the draft's numbers found. */
+function NumberCheck({ unknown }: { unknown: string[] | null }) {
+  if (unknown === null) return <p className="error">The app could not check the numbers. Compare them with the source.</p>;
+  if (unknown.length > 0) return <p className="error">Check these numbers, as they are not in the source: {unknown.join(", ")}</p>;
+  return <p className="muted">✓ Every number in the draft is in the source.</p>;
 }
