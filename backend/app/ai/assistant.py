@@ -5,7 +5,6 @@ data, and every answer is logged.
 """
 
 from google.adk.agents import Agent
-from google.adk.models import FallbackModel
 from google.adk.runners import InMemoryRunner
 from google.genai import types
 
@@ -15,7 +14,7 @@ from ..services.places import PlaceService
 from ..services.rivers import RiverService
 from ..sources.geocode import Geocoder
 from .facts import describe_gauges, describe_outlook, describe_place
-from .gemini import RULES, AiFailed, Gemini
+from .gemini import RULES, TIME_LIMIT, AgentModels, AiFailed, Gemini
 from .numbers import TRY_AGAIN, UNSURE, unknown_numbers
 
 APP = "disasterlens"
@@ -40,7 +39,8 @@ class Assistant:
         self._geocoder = geocoder
         agent = Agent(
             name="disasterlens_helper",
-            model=FallbackModel(models=gemini.models),
+            model=AgentModels(models=gemini.models),
+            generate_content_config=types.GenerateContentConfig(http_options=types.HttpOptions(timeout=TIME_LIMIT)),
             instruction=INSTRUCTION,
             tools=_tools(places, rivers, outlook, geocoder),
         )

@@ -5,7 +5,7 @@ pillow
 pydantic
 python-multipart
 google-genai
-google-adk
+google-adk==2.16.0  # AgentModels in app/ai/gemini.py changes a private part of it
 google-cloud-firestore
 psycopg[binary,pool]
 pypdf

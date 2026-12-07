@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from functools import lru_cache
 from typing import TypeVar
 
+import httpx2  # what Google's library sends its requests with
 from google import genai
 from google.adk.models import FallbackModel
 from google.genai import errors, types
@@ -30,6 +31,7 @@ RULES = f"""You help Sri Lanka's Disaster Management Centre keep people safe fro
   {", ".join(f"{number} ({name})" for number, name in HOTLINES.items())}."""
 
 
+TIME_LIMIT = 40_000  # milliseconds to wait for one answer; Google's library would wait for ever
 SPEECH_STYLE = "calm, clear and slow, like a public safety announcement"
 
 
@@ -39,6 +41,20 @@ class AiUnavailable(RuntimeError):
 
 class AiFailed(RuntimeError):
     """Raised when Gemini could not do what was asked."""
+
+
+def worth_asking_another(error: Exception) -> bool:
+    """Whether another model may do better: this one is busy, over its limit or too slow."""
+    if isinstance(error, errors.APIError):
+        return error.code in FallbackModel.DEFAULT_STATUS_CODES
+    return isinstance(error, httpx2.TransportError)  # no answer in time, or the connection broke
+
+
+class AgentModels(FallbackModel):
+    """The models for a Google ADK agent, tried in turn."""
+
+    def _should_fall_back(self, error: BaseException) -> bool:
+        return worth_asking_another(error)
 
 
 class Gemini:
@@ -58,7 +74,8 @@ class Gemini:
         """Send the prompt (and any files), return the parsed answer, and log it. `asked` is the
         person's own question, if it answers one."""
         config = types.GenerateContentConfig(
-            system_instruction=RULES, response_mime_type="application/json", response_schema=shape
+            system_instruction=RULES, response_mime_type="application/json", response_schema=shape,
+            http_options=types.HttpOptions(timeout=TIME_LIMIT),
         )
         model, response = self._generate([*files, prompt], config)
         answer = response.parsed or shape.model_validate_json(response.text)
@@ -68,17 +85,17 @@ class Gemini:
     def _generate(
         self, contents: list, config: types.GenerateContentConfig
     ) -> tuple[str, types.GenerateContentResponse]:
-        """Try each model in turn, as Google's FallbackModel does for the assistant. Returns the
-        name of the one that answered, and its answer."""
+        """Try each model in turn, as AgentModels does for the assistant. Returns the name of the one
+        that answered, and its answer."""
         client = self.ready()
         *firsts, last = self.models
         for model in firsts:
             try:
                 return model, client.models.generate_content(model=model, contents=contents, config=config)
-            except errors.APIError as error:
-                if error.code not in FallbackModel.DEFAULT_STATUS_CODES:
+            except (errors.APIError, httpx2.TransportError) as error:
+                if not worth_asking_another(error):
                     raise
-                log.warning("%s failed (%s), so the next model is asked", model, error.code)
+                log.warning("%s failed, so the next model is asked: %r", model, error)
         return last, client.models.generate_content(model=last, contents=contents, config=config)
 
     @lru_cache(maxsize=20)  # a warning is read aloud to many people, and Google's free limit is small

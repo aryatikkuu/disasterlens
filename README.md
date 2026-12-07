@@ -67,7 +67,7 @@ Data jobs, run from `backend` with `.venv/bin/python -m app.cli <job>`:
 |---|---|
 | `GEMINI_API_KEY` | Turns on the AI features. Without it, the data still works |
 | `GEMINI_MODEL` | Default `gemini-4-hydrogen` |
-| `GEMINI_BACKUP_MODEL` | Answers when that one is busy or over its limit. Default `gemini-3.5-flash-lite` |
+| `GEMINI_BACKUP_MODEL` | Answers when that one is busy, over its limit or too slow. Default `gemini-3.5-flash-lite` |
 | `GEMINI_SPEECH_MODEL` | Reads warnings aloud. Default `gemini-3.8-flash-tts` |
 | `GOOGLE_GEMINI_BASE_URL` | Sends the Gemini calls to another address, which must forward them to Google. Only needed if Google refuses the server's location (see Render below) |
 | `GOOGLE_MAPS_API_KEY` | Nearest help from Google Places. Without it, the saved OpenStreetMap list is used |

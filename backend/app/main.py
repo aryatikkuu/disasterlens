@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import httpx
+import httpx2
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -47,6 +48,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(gemini_errors.APIError)
     def gemini_failed(request: Request, error: gemini_errors.APIError) -> JSONResponse:
         return ai_failed(request, AiFailed(f"The AI service did not answer: {error.message}"))
+
+    @app.exception_handler(httpx2.TransportError)
+    def gemini_too_slow(request: Request, error: httpx2.TransportError) -> JSONResponse:
+        return ai_failed(request, AiFailed("The AI took too long to answer. Please try again."))
 
     @app.exception_handler(httpx.HTTPError)
     def source_failed(request: Request, error: httpx.HTTPError) -> JSONResponse:

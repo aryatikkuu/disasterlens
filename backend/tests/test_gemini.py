@@ -3,6 +3,7 @@
 import base64
 from types import SimpleNamespace
 
+import httpx2
 import pytest
 from google.genai import errors
 from pydantic import BaseModel
@@ -30,10 +31,10 @@ class Reply(BaseModel):
 
 
 class FakeModels:
-    """Stands in for Gemini's client: the first model fails with an error code, and the rest answer."""
+    """Stands in for Gemini's client: the first model fails, and the rest answer."""
 
-    def __init__(self, code: int):
-        self._error = errors.APIError(code, {})
+    def __init__(self, error: Exception):
+        self._error = error
         self.models = self
 
     def generate_content(self, model: str, **request) -> SimpleNamespace:
@@ -48,16 +49,17 @@ def gemini(client: FakeVoice | FakeModels | None, log: list) -> Gemini:
     return made
 
 
-def test_the_backup_model_answers_when_the_first_is_over_its_limit():
+@pytest.mark.parametrize("error", [errors.APIError(429, {}), httpx2.ReadTimeout("too slow")])
+def test_the_backup_model_answers_when_the_first_is_over_its_limit_or_too_slow(error):
     log = []
-    assert gemini(FakeModels(429), log).ask("rumour", "Is it true?", Reply, "the data").text == "Be ready."
+    assert gemini(FakeModels(error), log).ask("rumour", "Is it true?", Reply, "the data").text == "Be ready."
     [entry] = log
     assert entry["model"] == "backup-model"
 
 
 def test_the_backup_model_is_not_asked_about_a_bad_request():
     with pytest.raises(errors.APIError):
-        gemini(FakeModels(400), []).ask("rumour", "Is it true?", Reply, "the data")
+        gemini(FakeModels(errors.APIError(400, {})), []).ask("rumour", "Is it true?", Reply, "the data")
 
 
 def test_a_text_is_read_aloud_once_and_logged():
