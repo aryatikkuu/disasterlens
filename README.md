@@ -9,17 +9,18 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 **`/` for citizens**, in English, Sinhala or Tamil
 
 - A map of Sri Lanka's 40 river gauges, with a slider to look back over 30 days. Rivers that are high are named on the map, such as "Mahaweli Ganga: Alert".
+- Rivers that may rise to Alert level in the next 24 hours, estimated from each river's level and the rain forecast, and marked 🔺 on the map. Tested on a year of past readings, it saw 166 of 222 rises coming, usually about 14 hours before. Always called an estimate.
 - The land past floods reached is shaded blue, for rivers above normal and for the picked place's river. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled as a worst-case estimate.
 - The Department of Meteorology's warnings in force now are listed, and its heavy-rain warnings are shaded on the map.
 - A replay of Cyclone Ditwah (November 2025) from the real river readings: 19 of 39 gauges reached Major flood. Pick a place to see when the app would have warned it.
-- Tap, search or use your location to pick a place. It shows the level in plain words and why, any official warning (from the Department of Meteorology or the DMC), a 30-day river chart, the rain forecast, and the nearest hospitals, police and fire stations (also on the map as 🏥 👮 🚒).
+- Tap, search or use your location to pick a place. It shows the level in plain words and why, whether the river there may rise, any official warning (from the Department of Meteorology or the DMC), a 30-day river chart, the rain forecast, and the nearest hospitals, police and fire stations (also on the map as 🏥 👮 🚒).
 - A Listen button reads the warning and the AI's answers aloud in English, Sinhala or Tamil, for people who can't read them.
 - Tabs to ask a question (text or voice), check a rumour, send a report (photo or SOS) and make a family plan.
 
 **`/officer/` for officers** (needs the officer key, when one is set)
 
 - The current situation, including the Department of Meteorology's warnings and the districts and DS divisions they cover.
-- Draft warnings from live gauges or a DMC report (PDF), check them with English read-backs, edit, then approve.
+- Draft warnings from live gauges, the rivers that may rise, or a DMC report (PDF), check them with English read-backs, edit, then approve.
 - What people are asking: Gemini sorts the last 48 hours of questions and rumours into topics and drafts an answer to each. Once an officer approves it, people there see it, and the rumour check and assistant use it.
 - Citizen reports and SOS calls, with a button that tells the sender an officer has seen it, and the log of every AI answer.
 
@@ -52,7 +53,8 @@ Data jobs, run from `backend` with `.venv/bin/python -m app.cli <job>`:
 | Job | Does |
 |---|---|
 | `backfill` | Loads the last month of river readings. Safe to run again |
-| `collect` | Saves the latest readings and Met warnings |
+| `collect` | Saves the latest readings and Met warnings, and works out which rivers may rise |
+| `outlook` | Teaches and tests the estimate of which rivers may rise, on all past readings. Run it again now and then |
 | `ditwah` | Rebuilds the saved Cyclone Ditwah replay |
 | `flood-model` | Rebuilds the saved flood model grid |
 | `ds-divisions` | Rebuilds the saved DS division outlines |
@@ -156,13 +158,14 @@ gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --
 | Source | Gives |
 |---|---|
 | Irrigation Department gauge service (ArcGIS) | Live levels for about the last 7 days, and each gauge's alert, minor and major flood levels |
-| github.com/nuuuwan/lk_irrigation | The last 28 days of the same gauges, so the history covers a month from the start, and Cyclone Ditwah's readings for the replay. Licence MIT |
+| github.com/nuuuwan/lk_irrigation | The last 28 days of the same gauges, so the history covers a month from the start, Cyclone Ditwah's readings for the replay, and every reading since November 2025 to teach the estimate of which rivers may rise. Licence MIT |
 | Irrigation Department flood maps (ArcGIS) | The land 17 past floods reached on 15 rivers |
 | EU Copernicus GloFAS global river flood hazard maps (JRC) | A modelled 1-in-100-year flood at about 90 m, for rivers without an official map. Licence ODbL 1.0: the Sri Lanka grid in `backend/app/data` is made from it and shared under the same licence |
 | Department of Meteorology warning feed (CAP, was.meteo.gov.lk) | Weather warnings in force now, in Sinhala, Tamil and English, with their districts, DS divisions and area outline. Public, no key. The feed keeps no past warnings, so each collect run saves them, and the slider shows them from the day collecting began |
 | geoBoundaries, Sri Lanka DS divisions (OCHA, from the Survey Department) | The outlines of all 330 DS divisions, to place the DS divisions a Met warning names. Licence CC BY 3.0 IGO; a trimmed copy is in `backend/app/data` |
 | dmc.gov.lk | Official situation reports (PDF), for drafting |
 | MET Norway (api.met.no) | Rain forecast, used where the Department of Meteorology has no warning. Free, no key, worldwide. Licence CC BY 4.0. It asks apps to say who they are, so a copy of this app should put its own link in `backend/app/sources/weather.py` |
+| Open-Meteo (previous-runs-api.open-meteo.com) | Past rain forecasts from ECMWF's model, as they were given at the time. Only used by the `outlook` job. Free for non-commercial use, no key. Licence CC BY 4.0 |
 | OpenStreetMap towns and villages (Overpass API) and district outlines (geoBoundaries) | Place search, place names and districts. 6,880 places and 25 districts are saved in `backend/app/data`, so they work when public services are busy. Licence ODbL 1.0, shared under the same licence |
 | OpenStreetMap Nominatim | Searches for names that are not on that list |
 | OpenStreetMap hospitals, police and fire stations (Overpass API) / Google Places | Nearest help. The public Overpass servers are often too busy to ask live, so Sri Lanka's 1,418 places are saved in `backend/app/data`. Licence ODbL 1.0, shared under the same licence |
@@ -180,6 +183,8 @@ These are prototype choices, not official rules:
 | "No flood danger now" shows only when the river, the Met warnings (read in the last hour) and the rain forecast could all be checked. The river counts as checked when the nearest gauge has warning levels, is within 40 km and reported in the last 6 hours. Otherwise the place says what can't be checked. A known danger always shows | `backend/app/services/places.py` |
 | The Sinhala and Tamil on the citizen screens were drafted with AI and still need checking by people who speak them. Warnings from the Department of Meteorology are in its own words. Towns without a Sinhala or Tamil name in OpenStreetMap are shown in English | `web/lib/translations.json` |
 | Gauges can go silent in a flood, as 13 of 39 did for a day or more in Cyclone Ditwah. A reading over 6 hours old can still show danger, but never that there is none. After 48 hours the river's level is not known, and after 7 days the gauge is left out. While the nearest gauge is silent, the next ones within 40 km are used too, up to the first that still reports | `backend/app/services/rivers.py` |
+| The estimate of which rivers may rise is a logistic regression on four things: how close the river is to Alert, how fast it rose in the last 3 hours, and the rain forecast for the next 24 hours at the gauge and over the river. It says Possible from a 20% chance and Likely from 50%. It never changes a place's level | `backend/app/services/outlook.py` |
+| It was tested two months at a time, after learning only from the other months. When it said Possible the river rose 28 times out of 100, and for Likely 55, so most of its Possibles are false alarms. In November and December 2025, with Cyclone Ditwah, it saw 40 of 46 rises coming. It can't see street floods, or rivers without a gauge | `backend/app/services/outlook_training.py` |
 | The Cyclone Ditwah replay uses today's warning levels, and river levels only: no rain or official warnings from then | `backend/app/services/replay.py` |
 | Approved warnings and answers show for 24 hours | `backend/app/services/records.py` |
 | A number Gemini writes must be in the facts it was given, exactly or rounded. Numbers written as words are not checked, and neither are family plans, which use general amounts such as litres of water | `backend/app/ai/numbers.py` |
