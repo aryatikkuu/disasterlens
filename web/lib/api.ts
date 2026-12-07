@@ -16,12 +16,6 @@ export function setOfficerKey(key: string) {
   officerKey = key;
 }
 
-export class ApiError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
-  }
-}
-
 /** Send a request, or throw what the server says went wrong. */
 async function send(path: string, init: RequestInit = {}): Promise<Response> {
   const response = await fetch(BASE + path, {
@@ -31,7 +25,7 @@ async function send(path: string, init: RequestInit = {}): Promise<Response> {
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     const detail = typeof body.detail === "string" ? body.detail : "Please check what you entered. Places must be in Sri Lanka.";
-    throw new ApiError(response.status, detail);
+    throw new Error(detail);
   }
   return response;
 }
@@ -49,16 +43,17 @@ const post = <T>(path: string, body: unknown) => request<T>(path, asJson(body));
 export const api = {
   info: () => request<Info>("/api/info"),
   gauges: () => request<GaugeStatus[]>("/api/gauges"),
-  history: () => request<GaugeHistory[]>("/api/gauges/history?days=30"),
+  history: () => request<GaugeHistory[]>("/api/gauges/history"),
   outlook: () => request<Outlook | null>("/api/outlook"),
   replay: () => request<Replay>("/api/replay"),
   floodAreas: () => request<FloodArea[]>("/api/flood-areas"),
   floodModel: ({ lat, lon }: Point) => request<ModelledFlood>(`/api/flood-model?lat=${lat}&lon=${lon}`),
   metWarnings: () => request<MetWarning[]>("/api/met-warnings"),
-  metHistory: () => request<MetWarning[]>("/api/met-warnings/history?days=30"),
+  metHistory: () => request<MetWarning[]>("/api/met-warnings/history"),
   place: ({ lat, lon }: Point) => request<PlaceStatus>(`/api/place?lat=${lat}&lon=${lon}`),
   help: ({ lat, lon }: Point) => request<HelpPlace[]>(`/api/help?lat=${lat}&lon=${lon}`),
   search: (q: string) => request<Place[]>(`/api/search?q=${encodeURIComponent(q)}`),
+  suggest: (q: string) => request<Place[]>(`/api/search?q=${encodeURIComponent(q)}&typing=true`),
   ask: (form: FormData) => request<{ answer: string }>("/api/ask", { method: "POST", body: form }),
   speech: async (text: string) => (await send("/api/speech", asJson({ text }))).blob(),
   rumour: (body: Point & { claim: string; language: Language }) => post<RumourVerdict>("/api/rumour", body),

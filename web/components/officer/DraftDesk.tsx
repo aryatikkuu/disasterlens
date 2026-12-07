@@ -41,10 +41,10 @@ export default function DraftDesk({ levels }: { levels: Severity[] }) {
         </select>
       </div>
       <Status busy={reports.busy} error={reports.error} />
-      <ul>
+      <ul className="list sides">
         {reports.result?.slice(0, 5).map((report) => (
           <li key={report.url}>
-            <a href={report.url} target="_blank" rel="noreferrer">{report.title}, {report.published}</a>{" "}
+            <a href={report.url} target="_blank" rel="noreferrer">{report.title}, {report.published}</a>
             <button disabled={draft.busy} onClick={() => draft.run("report", report.url)}>Draft from this</button>
           </li>
         ))}

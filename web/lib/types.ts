@@ -17,14 +17,12 @@ export type Severity = { rank: number; key: string; label: Text; colour: string 
 
 export type Info = {
   hazard: {
-    name: string;
     levels: Severity[];
     headlines: Text[]; // what each level means, e.g. "Be ready"
     met_events: string[]; // the Met warnings that matter for this hazard, e.g. "Heavy Rain"
     unknown: Severity;
   };
   hotlines: { number: string; name: Text }[];
-  ai_enabled: boolean;
 };
 
 export type Gauge = {
@@ -42,7 +40,7 @@ export type GaugeStatus = {
   time: number;
   level: number;
   severity: Severity;
-  rise_per_hour: number | null;
+  trend: Text; // "rising", "falling" or "not changing"
   fresh: boolean; // read lately enough to show there is no danger now
 };
 
@@ -136,7 +134,7 @@ export type PlaceStatus = {
   headline: Text; // what the level means, e.g. "Be ready"
   reasons: Phrase[];
   advice: Text[]; // a few short steps
-  gauge: GaugeStatus | null;
+  gauge: GaugeStatus | null; // the nearest, if it is near enough to say something about this place
   gauge_distance_km: number | null;
   rain: Rain | null;
   outlook: RiverOutlook | null; // null if the river near here is already high, or can't be estimated

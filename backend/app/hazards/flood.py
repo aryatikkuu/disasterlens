@@ -3,7 +3,7 @@
 from ..models import Severity
 from .profile import HazardProfile
 
-GREEN, AMBER, ORANGE, RED = "#2e7d32", "#f9a825", "#ef6c00", "#c62828"
+GREEN, AMBER, ORANGE, RED = "#00803c", "#ffc20e", "#ff7a1a", "#d4141c"  # as strong as road signs
 
 FLOOD = HazardProfile(
     # Each gauge publishes its own alert, minor flood and major flood levels.

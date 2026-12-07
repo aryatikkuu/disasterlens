@@ -39,22 +39,28 @@ export default function ReportForm({ point }: Props) {
 
   return (
     <div className="stack">
-      <p className="muted">{t("Your report is placed where you tapped on the map. No name or number is collected.")}</p>
+      <p className="muted">{t("This is sent for the place you chose. No name or number is collected.")}</p>
       <label className="row">
         <input type="checkbox" checked={sos} onChange={(event) => setSos(event.target.checked)} />
         {t("SOS: we need rescue")}
       </label>
       {sos && (
-        <input type="number" min={1} value={people} onChange={(event) => setPeople(event.target.value)} placeholder={t("How many people?")} />
+        <label className="row">
+          {t("How many people?")}
+          <input type="number" min={1} value={people} onChange={(event) => setPeople(event.target.value)} />
+        </label>
       )}
       <textarea value={text} onChange={(event) => setText(event.target.value)} placeholder={t("What do you see?")} rows={2} />
-      <input type="file" accept="image/*" capture="environment" onChange={async (event) => {
-        const file = event.target.files?.[0];
-        setPhoto(file ? await shrink(file) : null);
-      }} />
-      <p className="muted">{t("Google's Gemini AI checks photos you send, and Google may use them to improve its products.")}</p>
       {photo && <img src={photo} alt={t("Your photo")} className="thumb" />}
-      <button disabled={send.busy || (!text && !photo && !sos)} onClick={() => send.run()}>{t("Send report")}</button>
+      <label className="button">
+        {t("Add a photo")}
+        <input type="file" accept="image/*" capture="environment" onChange={async (event) => {
+          const file = event.target.files?.[0];
+          setPhoto(file ? await shrink(file) : null);
+        }} />
+      </label>
+      <p className="muted">{t("Google's Gemini AI checks photos you send, and Google may use them to improve its products.")}</p>
+      <button className="main" disabled={send.busy || (!text && !photo && !sos)} onClick={() => send.run()}>{t("Send report")}</button>
       <Status busy={send.busy} error={send.error} />
     </div>
   );
@@ -74,7 +80,7 @@ function SentReport({ id, photoCheck, onAgain }: { id: string; photoCheck?: stri
   return (
     <div className="stack">
       {error
-        ? <Status busy={false} error={error} />
+        ? <Status error={error} />
         : <p><strong>{t(result?.seen ? "An officer has seen your report." : "Sent. Officers can see your report now.")}</strong></p>}
       {photoCheck && <p className="muted">{t("Photo check: {summary}", { summary: photoCheck })}</p>}
       <p>{t("If anyone is in danger right now, also call the numbers below.")}</p>

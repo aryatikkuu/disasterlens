@@ -4,49 +4,58 @@
 import { useWords } from "../../lib/language";
 import type { Info, PlaceStatus, Replay } from "../../lib/types";
 import GaugeChart from "../GaugeChart";
-import { Headline } from "../ui";
+import Sign from "../Sign";
+import { inColour, Section } from "../ui";
 
-const NEAR_KM = 40; // a gauge further away than this says too little about a place
+type Props = { replay: Replay; place: PlaceStatus | null; info: Info; time: number; onEnd: () => void };
 
-type Props = { replay: Replay; place: PlaceStatus | null; info: Info; sliderTime: number };
-
-export default function ReplayPanel({ replay, place, info, sliderTime }: Props) {
-  const { t } = useWords();
+export default function ReplayPanel({ replay, place, info, time, onEnd }: Props) {
+  const { t, nameOf } = useWords();
   return (
-    <div className="stack">
-      <h2>{t("Cyclone Ditwah, November 2025")}</h2>
-      <ul>{replay.facts.map((fact) => <li key={t(fact)}>{t(fact)}</li>)}</ul>
-      {place
-        ? <PlaceReplay replay={replay} place={place} info={info} sliderTime={sliderTime} />
-        : <p>{t("Tap a place on the map to see when this app would have warned it.")}</p>}
-      <p className="muted">
+    <>
+      <Sign title={t("Cyclone Ditwah, November 2025")}>
+        <p className="level">{t("This already happened. It is not happening now.")}</p>
+        <div className="row"><button onClick={onEnd}>{t("Back to now")}</button></div>
+      </Sign>
+      <Section title={t("What happened")}>
+        <ul className="list steps">{replay.facts.map((fact) => <li key={t(fact)}>{t(fact)}</li>)}</ul>
+      </Section>
+      {place ? (
+        <Section title={t("What this app would have said in {place}", { place: nameOf(place.place) })}>
+          <PlaceReplay replay={replay} place={place} info={info} time={time} />
+        </Section>
+      ) : <p className="section">{t("Tap a place on the map to see when this app would have warned it.")}</p>}
+      <p className="muted section">
         {t("From the river levels published at the time, with today's warning levels. Rain and official warnings from then are not shown.")}
       </p>
-    </div>
+    </>
   );
 }
 
 /** When the river gauge nearest the place reached each level, and what the app would have said. */
-function PlaceReplay({ replay, place, info, sliderTime }: Props & { place: PlaceStatus }) {
-  const { t, nameOf, time } = useWords();
+function PlaceReplay({ replay, place, info, time }: Omit<Props, "onEnd"> & { place: PlaceStatus }) {
+  const words = useWords();
+  const { t } = words;
   const id = place.gauge?.gauge.id;
   const gauge = replay.gauges.find((gauge) => gauge.id === id);
   const points = replay.history.find((history) => history.gauge_id === id)?.points;
   const { levels, headlines } = info.hazard;
-  const km = place.gauge_distance_km ?? Infinity;
-  if (!gauge || !points || km > NEAR_KM) return <p>{t("There are no river readings from then near this place.")}</p>;
+  if (!gauge || !points) return <p>{t("There are no river readings from then near this place.")}</p>;
 
-  const reached = replay.reached[gauge.id].flatMap((when, i) => (when ? [{ when, rank: i + 1 }] : []));
+  const reached = replay.reached[gauge.id].flatMap((when, i) => (when ? [{ when, level: levels[i + 1] }] : []));
   return (
-    <section className="stack">
-      <h3>{t("What this app would have said in {place}", { place: nameOf(place.place) })}</h3>
+    <>
       {reached.length === 0 && <p>{t("The river near here stayed at a normal level.")}</p>}
-      {reached.map(({ when, rank }) => (
-        <Headline key={rank} severity={levels[rank]}>{time(when)}: {t(headlines[rank])}</Headline>
+      {reached.map(({ when, level }) => (
+        <p key={level.rank} className="said" style={inColour(level.colour)}>
+          <strong>{t(headlines[level.rank])}</strong> {t(level.label)}, {words.time(when)}
+        </p>
       ))}
-      <GaugeChart points={points} steps={gauge.steps} levels={levels} marker={sliderTime}
+      <GaugeChart points={points} steps={gauge.steps} levels={levels} marker={time}
         caption="River level during the cyclone. Touch the line to read it." />
-      <p className="muted">{t("{river} at {gauge}", { river: gauge.basin, gauge: gauge.name })}, {t("{km} km", { km })}</p>
-    </section>
+      <p className="muted">
+        {t("{river} at {gauge}", { river: gauge.basin, gauge: gauge.name })}, {t("{km} km", { km: place.gauge_distance_km ?? 0 })}
+      </p>
+    </>
   );
 }

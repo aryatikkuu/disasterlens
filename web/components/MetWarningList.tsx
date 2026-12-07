@@ -12,8 +12,11 @@ export default function MetWarningList({ warnings, showAreas = false }: Props) {
   const { language, t, time } = useWords();
   return warnings.map((warning) => (
     <blockquote key={warning.id} style={{ borderColor: warning.colour }}>
-      <p><strong>{warning.headline[language] || warning.headline.en}</strong></p>
-      <p>{warning.description[language] || warning.description.en}</p>
+      <h3>{warning.headline[language] || warning.headline.en}</h3>
+      <details>
+        <summary>{t("Read the full warning")}</summary>
+        <p>{warning.description[language] || warning.description.en}</p>
+      </details>
       {showAreas && (
         <p className="muted">
           Districts: {warning.districts.join(", ") || "none"}

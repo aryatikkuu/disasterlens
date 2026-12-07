@@ -6,6 +6,7 @@ import { api } from "../../lib/api";
 import { useAction } from "../../lib/hooks";
 import { useWords } from "../../lib/language";
 import type { Point } from "../../lib/types";
+import Icon from "../Icon";
 import { PrivacyNote, Status } from "../ui";
 import ListenButton from "./ListenButton";
 
@@ -30,22 +31,23 @@ export default function AskBox({ point }: Props) {
   return (
     <div className="stack">
       {messages.map((message, i) => (
-        <div key={i}>
-          <p className="you">{message.question}</p>
+        <div key={i} className="stack">
+          <p><strong>{message.question}</strong></p>
           <p className="answer">{message.answer}</p>
-          <ListenButton text={message.answer} />
+          <div className="row"><ListenButton text={message.answer} /></div>
         </div>
       ))}
       <textarea
         value={question}
         onChange={(event) => setQuestion(event.target.value)}
         placeholder={t("e.g. Is it safe to stay home tonight?")}
+        aria-label={t("Ask a question")}
         rows={2}
       />
       <div className="row">
-        <button disabled={!question.trim() || ask.busy} onClick={() => ask.run(question)}>{t("Ask")}</button>
+        <button className="main" disabled={!question.trim() || ask.busy} onClick={() => ask.run(question)}>{t("Ask")}</button>
         <button disabled={ask.busy} onClick={recorder.recording ? recorder.stop : recorder.start}>
-          {recorder.recording ? t("Stop and send") : t("Record a voice note")}
+          <Icon name="speak" /> {recorder.recording ? t("Stop and send") : t("Record a voice note")}
         </button>
       </div>
       <Status busy={ask.busy} error={ask.error || recorder.error} />

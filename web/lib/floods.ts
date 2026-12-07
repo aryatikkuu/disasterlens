@@ -1,52 +1,47 @@
 // Where floods reach, for the map: official past-flood maps first, and a flood model for rivers
-// without one. Both are drawn for rivers above normal at the slider's time, and for the picked
+// without one. Both are drawn for rivers above normal at the map's time, and for the picked
 // place's river. Neither is a forecast.
 
 import { useEffect, useRef, useState } from "react";
-import type { MapArea, MapImage } from "../components/RiverMap";
-import type { LegendItem } from "../components/ui";
 import { api } from "./api";
 import { useLoad } from "./hooks";
-import { useWords, type Words } from "./language";
+import { useWords } from "./language";
+import type { MapImage, MapLayer } from "./map";
 import { gaugesAt, type RiverView } from "./rivers";
-import type { FloodArea, ModelledFlood, Point } from "./types";
+import type { ModelledFlood, Point } from "./types";
 
 const PAST_COLOUR = "#1e88e5";
 const MODEL_COLOUR = "#4fc3f7";
 const CREDIT = "Past flood maps: Irrigation Department, Sri Lanka";
 
-type Picked = { point: Point; basin?: string } | null;
-
-/** The flood areas and model pictures to draw at `time`, and their legend entries. */
-export function useFloods(rivers: RiverView, time: number, picked: Picked = null) {
+/** The flood areas and model pictures to draw at `time`, all in one water colour. */
+export function useFloodLayer(rivers: RiverView, time: number, picked?: Point | null, basin?: string): MapLayer {
   const { t } = useWords();
   const official = useLoad(api.floodAreas).result;
-  const high = gaugesAt(rivers, time).filter(({ point }) => point[2] > 0);
-  const shown = new Set([...high.map(({ gauge }) => gauge.basin), ...(picked?.basin ? [picked.basin] : [])]);
+  const high = gaugesAt(rivers, time).filter(({ point }) => point[2] > 0).map(({ gauge }) => gauge);
+  const shown = new Set([...high.map((gauge) => gauge.basin), basin]);
 
-  const mapped = new Set((official ?? []).map((area) => area.basin));
-  const unmapped = (basin?: string) => official !== null && !!basin && !mapped.has(basin);
-  const modelAround = [
-    ...high.filter(({ gauge }) => unmapped(gauge.basin)).map(({ gauge }) => ({ lat: gauge.lat, lon: gauge.lon })),
-    ...(picked && unmapped(picked.basin) ? [picked.point] : []),
-  ];
-  const images = useModelPictures(modelAround);
-  const areas = officialAreas(official ?? [], shown, t);
-  const legend: LegendItem[] = [];
-  if (areas.length) legend.push({ label: t("Land that flooded before"), colour: PAST_COLOUR, area: true });
-  if (images.length) legend.push({ label: t("Could flood in a very big flood (estimate)"), colour: MODEL_COLOUR, area: true });
-  return { areas, images, legend };
-}
-
-/** Official past-flood areas of the rivers to show, all in one water colour. */
-function officialAreas(areas: FloodArea[], shown: Set<string>, t: Words["t"]): MapArea[] {
-  return areas.filter((area) => shown.has(area.basin)).map((area) => ({
+  const mapped = new Set(official?.map((area) => area.basin));
+  const unmapped = (river?: string) => official !== null && !!river && !mapped.has(river);
+  const images = useModelPictures([
+    ...high.filter((gauge) => unmapped(gauge.basin)),
+    ...(picked && unmapped(basin) ? [picked] : []),
+  ]);
+  const areas = (official ?? []).filter((area) => shown.has(area.basin)).map((area) => ({
     id: `flood-${area.name}`,
     geometry: area.geometry,
     colour: PAST_COLOUR,
     label: t("Flooded in {year} ({river})", { year: area.year, river: area.basin }),
     credit: CREDIT,
   }));
+  return {
+    areas,
+    images,
+    legend: [
+      ...(areas.length ? [{ label: t("Land that flooded before"), colour: PAST_COLOUR, area: true }] : []),
+      ...(images.length ? [{ label: t("Could flood in a very big flood (estimate)"), colour: MODEL_COLOUR, area: true }] : []),
+    ],
+  };
 }
 
 /** The flood model's picture around each point, asked for once per point. */

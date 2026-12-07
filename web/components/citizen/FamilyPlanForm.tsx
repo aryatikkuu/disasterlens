@@ -47,11 +47,11 @@ export default function FamilyPlanForm({ point }: Props) {
           {t(NEEDS[key])}
         </label>
       ))}
-      <button disabled={make.busy} onClick={() => make.run()}>{t("Make our plan")}</button>
+      <button className="main" disabled={make.busy} onClick={() => make.run()}>{t("Make our plan")}</button>
       <PrivacyNote />
       <Status busy={make.busy} error={make.error} />
       {make.result && (
-        <div>
+        <div className="stack">
           <h3>{t("Do now")}</h3>
           <ul>{make.result.do_now.map((step) => <li key={step}>{step}</li>)}</ul>
           <h3>{t("Pack")}</h3>

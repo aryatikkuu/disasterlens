@@ -1,15 +1,40 @@
 "use client";
-// Small pieces used on both screens.
+// Small pieces used on many screens.
 
 import type { CSSProperties, ReactNode } from "react";
-import { useWords } from "../lib/language";
+import { inkOn } from "../lib/colour";
+import { LANGUAGES, useWords } from "../lib/language";
 import type { Info, Severity, Text } from "../lib/types";
 
+/** The app's name. */
+export const Brand = () => <strong className="brand">DisasterLens</strong>;
+
+/** The bar at the top: the app's name, and whatever the screen adds. */
+export function TopBar({ children }: { children?: ReactNode }) {
+  return <header className="topbar"><Brand />{children}</header>;
+}
+
+/** A part of the page under a bold heading. */
+export function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
+  return <section className="section" id={id}><h2>{title}</h2>{children}</section>;
+}
+
+/** A part of the page that stays closed until it is wanted. */
+export function Drawer({ title, children }: { title: string; children: ReactNode }) {
+  return <details className="section drawer"><summary><h2>{title}</h2></summary>{children}</details>;
+}
+
+/** A button that moves the page to another part of it. */
+export function GoTo({ id, className, children }: { id: string; className?: string; children: ReactNode }) {
+  const go = () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  return <button className={className} onClick={go}>{children}</button>;
+}
+
 /** "Working…" while busy, the error if something failed, else nothing. */
-export function Status({ busy, error }: { busy: boolean; error: string }) {
+export function Status({ busy = false, error }: { busy?: boolean; error: string }) {
   const { t } = useWords();
-  if (busy) return <p className="muted">{t("Working…")}</p>;
-  if (error) return <p className="error">{t(error as Text)}</p>;
+  if (busy) return <p className="muted" role="status">{t("Working…")}</p>;
+  if (error) return <p className="error" role="alert">{t(error as Text)}</p>;
   return null;
 }
 
@@ -35,44 +60,16 @@ export function RainCredit() {
   );
 }
 
+/** Fills a box with a warning level's colour, with words in black or white on it. */
+export const inColour = (colour: string): CSSProperties => ({ background: colour, color: inkOn(colour) });
+
 /** A warning level as a coloured label. */
 export function Badge({ severity }: { severity: Severity }) {
   const { t } = useWords();
-  return (
-    <span className="badge" style={{ background: severity.colour }}>
-      {t(severity.label)}
-    </span>
-  );
+  return <span className="badge" style={inColour(severity.colour)}>{t(severity.label)}</span>;
 }
 
-/** The answer in a few big words, in its warning level's colour. */
-export function Headline({ severity, children }: { severity: Severity; children: ReactNode }) {
-  return (
-    <p className="headline" style={{ "--level": severity.colour } as CSSProperties}>
-      <Badge severity={severity} /> {children}
-    </p>
-  );
-}
-
-/** One thing on the map: a dot, a shaded area, or an emoji icon. */
-export type LegendItem = { label: string; colour?: string; area?: boolean; icon?: string };
-
-/** What each mark on the map means, in plain words. */
-export function Legend({ items }: { items: LegendItem[] }) {
-  const { t } = useWords();
-  return (
-    <div className="legend">
-      <strong>{t("On the map:")}</strong>
-      {items.map(({ label, colour, area, icon }) => (
-        <span key={label}>
-          {icon ?? <i className={area ? "area" : undefined} style={{ background: colour }} />} {label}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-/** A row of tab buttons. */
+/** A row of buttons, one of which is chosen. */
 export function Tabs<T extends string>({ tabs, active, onChange }: {
   tabs: Record<T, string>;
   active: T;
@@ -80,14 +77,18 @@ export function Tabs<T extends string>({ tabs, active, onChange }: {
 }) {
   const { t } = useWords();
   return (
-    <nav className="tabs">
+    <div className="tabs">
       {(Object.keys(tabs) as T[]).map((tab) => (
-        <button key={tab} className={tab === active ? "active" : ""} onClick={() => onChange(tab)}>
-          {t(tabs[tab] as Text)}
-        </button>
+        <button key={tab} aria-pressed={tab === active} onClick={() => onChange(tab)}>{t(tabs[tab] as Text)}</button>
       ))}
-    </nav>
+    </div>
   );
+}
+
+/** The three languages, each in its own letters. */
+export function LanguageChoice() {
+  const { language, choose } = useWords();
+  return <Tabs tabs={LANGUAGES} active={language} onChange={choose} />;
 }
 
 /** The emergency numbers, always on screen. */
@@ -97,9 +98,7 @@ export function Hotlines({ hotlines }: { hotlines?: Info["hotlines"] }) {
   return (
     <footer className="hotlines">
       {hotlines.map(({ number, name }) => (
-        <a key={number} href={`tel:${number}`}>
-          <strong>{number}</strong> {t(name)}
-        </a>
+        <a key={number} href={`tel:${number}`}><strong>{number}</strong> <span>{t(name)}</span></a>
       ))}
     </footer>
   );

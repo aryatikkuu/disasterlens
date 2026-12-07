@@ -9,8 +9,8 @@ import type { HistoryPoint, Severity, Text } from "../lib/types";
 const WIDTH = 360;
 const HEIGHT = 180;
 const PAD = { top: 12, right: 100, bottom: 22, left: 34 };
-const INK = "#1f2933";
-const MUTED = "#8a96a3";
+const INK = "#0b0b0b";
+const MUTED = "#5a5a5a";
 
 type Props = {
   points: HistoryPoint[];
@@ -46,7 +46,7 @@ export default function GaugeChart({ points, steps, levels, marker, caption = LA
     <figure className="chart">
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
         {/* time axis: first and last day */}
-        <line x1={PAD.left} x2={WIDTH - PAD.right} y1={HEIGHT - PAD.bottom} y2={HEIGHT - PAD.bottom} stroke="#d9dee3" />
+        <line x1={PAD.left} x2={WIDTH - PAD.right} y1={HEIGHT - PAD.bottom} y2={HEIGHT - PAD.bottom} stroke="#d9d9d9" />
         {[t0, t1].map((time) => (
           <text key={time} x={x(time)} y={HEIGHT - 6} fontSize="10" fill={MUTED} textAnchor={time === t0 ? "start" : "end"}>
             {words.day(time)}
@@ -62,7 +62,7 @@ export default function GaugeChart({ points, steps, levels, marker, caption = LA
         {steps?.map((step, i) => (
           <g key={step}>
             <line x1={PAD.left} x2={WIDTH - PAD.right} y1={y(step)} y2={y(step)} stroke={levels[i + 1]?.colour} strokeDasharray="4 3" />
-            <text x={WIDTH - PAD.right + 4} y={y(step) + 3} fontSize="10" fill={INK}>
+            <text x={WIDTH - PAD.right + 4} y={y(step) + 3} fontSize="10" fontWeight="700" fill={INK}>
               {levels[i + 1] && words.t(levels[i + 1].label)} {step}
             </text>
           </g>
@@ -70,7 +70,7 @@ export default function GaugeChart({ points, steps, levels, marker, caption = LA
         {marker && marker >= t0 && (
           <line x1={x(marker)} x2={x(marker)} y1={PAD.top} y2={HEIGHT - PAD.bottom} stroke={MUTED} strokeDasharray="2 2" />
         )}
-        <polyline points={line} fill="none" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+        <polyline points={line} fill="none" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
         {hover && (
           <g>
             <line x1={x(hover[0])} x2={x(hover[0])} y1={PAD.top} y2={HEIGHT - PAD.bottom} stroke={MUTED} />

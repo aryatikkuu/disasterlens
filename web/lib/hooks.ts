@@ -1,25 +1,32 @@
 // Small React hooks shared by every screen.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-/** Run an async action and track its result, error and busy state. */
+const WAITING_MS = 15_000;
+const REFRESH_MS = 10 * 60_000;
+
+/** Run an async action and track its result, error and busy state. Run it again before it has finished,
+ *  and only the newest answer counts. */
 export function useAction<T, Args extends unknown[]>(action: (...args: Args) => Promise<T>) {
   const [result, setResult] = useState<T | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const newest = useRef(0);
 
   const run = useCallback(
     async (...args: Args) => {
+      const turn = ++newest.current;
+      const isNewest = () => turn === newest.current;
       setBusy(true);
       setError("");
       try {
         const value = await action(...args);
-        setResult(value);
+        if (isNewest()) setResult(value);
         return value;
       } catch (problem) {
-        setError(problem instanceof Error ? problem.message : String(problem));
+        if (isNewest()) setError(problem instanceof Error ? problem.message : String(problem));
       } finally {
-        setBusy(false);
+        if (isNewest()) setBusy(false);
       }
     },
     [action],
@@ -36,4 +43,17 @@ export function useLoad<T>(load: () => Promise<T>) {
     run();
   }, [run]);
   return { ...action, reload: run };
+}
+
+/** Load data that changes: again every few minutes while the screen is open or, while there is none yet
+ *  (a server that has just woken up is still collecting it), every few seconds. */
+export function useLive<T>(load: () => Promise<T>) {
+  const { reload, ...loaded } = useLoad(load);
+  const { result } = loaded;
+  const missing = result === null || (Array.isArray(result) && result.length === 0);
+  useEffect(() => {
+    const timer = setInterval(reload, missing ? WAITING_MS : REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [missing, reload]);
+  return loaded;
 }

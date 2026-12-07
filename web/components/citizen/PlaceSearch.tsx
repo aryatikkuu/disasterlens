@@ -1,46 +1,82 @@
 "use client";
-// Find a town or village by name, or use the phone's location.
+// Find a town or village by name, with suggestions while typing, or use the phone's location.
 
-import { useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { api } from "../../lib/api";
 import { useAction } from "../../lib/hooks";
 import { useWords } from "../../lib/language";
-import type { Point } from "../../lib/types";
+import { lastPlace, showPlace } from "../../lib/spot";
+import type { Place } from "../../lib/types";
+import Icon from "../Icon";
+import { Status } from "../ui";
 
-type Props = { onPick: (point: Point) => void };
+const PAUSE_MS = 250; // how long to wait for the next letter before suggesting places
+const SHORTEST = 2; // letters
 
-export default function PlaceSearch({ onPick }: Props) {
-  const { t, nameOf } = useWords();
+export default function PlaceSearch() {
+  const { t } = useWords();
   const [query, setQuery] = useState("");
-  const search = useAction(api.search);
+  const [last, setLast] = useState<Place | null>(null);
+  const found = useAction(async (name: string, typing: boolean) => ({
+    places: await (typing ? api.suggest(name) : api.search(name)),
+    typing,
+  }));
+  const here = useAction(findMe);
+  const name = query.trim();
+  const enough = name.length >= SHORTEST;
+  const { run, result } = found;
 
-  const choose = (point: Point) => {
-    search.setResult(null);
-    onPick(point);
+  useEffect(() => setLast(lastPlace()), []);
+
+  useEffect(() => {
+    if (!enough) return;
+    const timer = setTimeout(() => run(name, true), PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [name]); // only a new letter asks again
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (enough) run(name, false);
   };
-
-  const locate = () =>
-    navigator.geolocation.getCurrentPosition(({ coords }) => choose({ lat: coords.latitude, lon: coords.longitude }));
 
   return (
     <div className="search">
-      <form className="row" onSubmit={(event) => { event.preventDefault(); search.run(query); }}>
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("Search your town or village")} />
-        <button disabled={query.trim().length < 2}>{t("Search")}</button>
-        <button type="button" onClick={locate}>{t("Use my location")}</button>
+      <form onSubmit={submit}>
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} enterKeyHint="search"
+          autoComplete="off" placeholder={t("Your town or village")} aria-label={t("Your town or village")} />
       </form>
-      {search.result && (
-        <ul className="results">
-          {search.result.length === 0 && <li className="muted">{t("No place found.")}</li>}
-          {search.result.map((place) => (
-            <li key={`${place.lat},${place.lon}`}>
-              <button className="link" onClick={() => choose(place)}>
-                {nameOf(place)}{place.district && `, ${t("{district} District", { district: place.district })}`}
-              </button>
-            </li>
-          ))}
+      {enough && result && (
+        <ul className="places">
+          {result.places.length === 0 && !result.typing && <li className="none">{t("No place found.")}</li>}
+          {result.places.map((place) => <PlaceOption key={`${place.lat},${place.lon}`} place={place} />)}
         </ul>
       )}
+      {!name && last && <ul className="places"><PlaceOption place={last} /></ul>}
+      <Status error={found.error} />
+      <button className="main" disabled={here.busy} onClick={() => here.run()}><Icon name="locate" /> {t("Use my location")}</button>
+      <Status busy={here.busy} error={here.error} />
     </div>
   );
+}
+
+function PlaceOption({ place }: { place: Place }) {
+  const { t, nameOf } = useWords();
+  return (
+    <li>
+      <button onClick={() => showPlace(place)}>
+        <strong>{nameOf(place)}</strong> {place.district && t("{district} District", { district: place.district })}
+      </button>
+    </li>
+  );
+}
+
+/** Show the place where the phone is. */
+async function findMe() {
+  try {
+    const { coords } = await new Promise<GeolocationPosition>((found, failed) =>
+      navigator.geolocation.getCurrentPosition(found, failed, { timeout: 15_000 }));
+    showPlace({ lat: coords.latitude, lon: coords.longitude });
+  } catch {
+    throw new Error("We couldn't find where you are. Type your town or village instead.");
+  }
 }

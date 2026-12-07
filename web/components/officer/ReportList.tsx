@@ -15,7 +15,7 @@ export default function ReportList({ reports, onSeen }: { reports: Report[]; onS
   if (reports.length === 0) return <p className="muted">No reports in the last 48 hours.</p>;
   return (
     <div className="stack">
-      <Status busy={false} error={markSeen.error} />
+      <Status error={markSeen.error} />
       {reports.map((report) => (
         <div key={report.id} className="card stack">
           <p>

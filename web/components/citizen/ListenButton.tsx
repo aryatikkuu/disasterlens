@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { api } from "../../lib/api";
 import { useAction } from "../../lib/hooks";
 import { useWords } from "../../lib/language";
+import Icon from "../Icon";
 import { Status } from "../ui";
 
 /** Give it `key={text}` too, so a new text starts with a new button. */
@@ -30,9 +31,9 @@ export default function ListenButton({ text }: { text: string }) {
 
   if (url) return <audio controls autoPlay src={url} />;
   return (
-    <div>
-      <button className="listen" disabled={sound.busy} onClick={() => sound.run()}>🔊 {t("Listen")}</button>
+    <>
+      <button disabled={sound.busy} onClick={() => sound.run()}><Icon name="listen" /> {t("Listen")}</button>
       <Status busy={sound.busy} error={sound.error} />
-    </div>
+    </>
   );
 }

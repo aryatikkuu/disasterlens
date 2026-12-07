@@ -31,14 +31,14 @@ export default function RumourCheck({ point }: Props) {
         placeholder={t("Paste or type what you heard, e.g. 'The Kelani Ganga will flood Kaduwela tonight'")}
         rows={3}
       />
-      <button disabled={claim.trim().length < 3 || check.busy} onClick={() => check.run()}>{t("Check it")}</button>
+      <button className="main" disabled={claim.trim().length < 3 || check.busy} onClick={() => check.run()}>{t("Check it")}</button>
       <PrivacyNote />
       <Status busy={check.busy} error={check.error} />
       {check.result && (
-        <div>
+        <div className="stack">
           <h3>{t(VERDICTS[check.result.verdict] ?? VERDICTS.unclear)}</h3>
           <p>{check.result.explanation}</p>
-          <ListenButton key={check.result.explanation} text={check.result.explanation} />
+          <div className="row"><ListenButton key={check.result.explanation} text={check.result.explanation} /></div>
           <ul className="muted">{check.result.based_on.map((fact) => <li key={fact}>{fact}</li>)}</ul>
         </div>
       )}

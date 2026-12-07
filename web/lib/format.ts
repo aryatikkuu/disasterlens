@@ -1,6 +1,6 @@
-// How times and levels are written on screen. All times are shown in Sri Lanka time.
+// How times are written on screen. All times are shown in Sri Lanka time.
 
-import type { Language, Text } from "./types";
+import type { Language } from "./types";
 
 const SRI_LANKA = "Asia/Colombo";
 
@@ -17,12 +17,6 @@ export function formatTime(seconds: number, language: Language = "en"): string {
 
 export function formatDay(seconds: number, language: Language = "en"): string {
   return format(seconds, language);
-}
-
-/** "rising", "falling" or "not changing" (smaller changes than 0.02 an hour). */
-export function formatTrend(risePerHour: number | null): Text {
-  if (risePerHour === null || Math.abs(risePerHour) < 0.02) return "not changing";
-  return risePerHour > 0 ? "rising" : "falling";
 }
 
 function format(seconds: number, language: Language, more: Intl.DateTimeFormatOptions = {}): string {
