@@ -12,6 +12,7 @@ import ReportForm from "../components/citizen/ReportForm";
 import RumourCheck from "../components/citizen/RumourCheck";
 import MetWarningList from "../components/MetWarningList";
 import RaisedRivers from "../components/RaisedRivers";
+import RisingRivers from "../components/RisingRivers";
 import type { MapMarker } from "../components/RiverMap";
 import TimeSlider from "../components/TimeSlider";
 import { Hotlines, Legend, type LegendItem, Status, Tabs } from "../components/ui";
@@ -50,9 +51,11 @@ function CitizenApp() {
   const last = times.length - 1;
   const index = chosen ?? last;
   const time = times[index] ?? 0;
-  const markers = [...gaugeMarkers(view, info, time, t), ...helpMarkers(help.result, t)];
+  const isNow = chosen === null && !past;
+  const outlook = isNow ? rivers.outlook : null;
+  const markers = [...gaugeMarkers(view, info, time, t, outlook), ...helpMarkers(help.result, t)];
   const floods = useFloods(view, time, point && { point, basin: place.result?.gauge?.gauge.basin });
-  const met = useMetWarnings(chosen === null && !past ? null : time);
+  const met = useMetWarnings(isNow ? null : time);
   const metMap = metOnMap(met.shown, info, t);
 
   const pick = (picked: Point) => {
@@ -96,7 +99,7 @@ function CitizenApp() {
             {!past && <button disabled={replay.busy} onClick={startReplay}>{t("Replay Cyclone Ditwah")}</button>}
           </TimeSlider>
           {info && (
-            <Legend items={[...riverLegend(info, t), ...floods.legend, ...metMap.legend, ...helpLegend(help.result, t)]} />
+            <Legend items={[...riverLegend(info, t, outlook), ...floods.legend, ...metMap.legend, ...helpLegend(help.result, t)]} />
           )}
         </section>
 
@@ -114,6 +117,7 @@ function CitizenApp() {
                 </section>
               )}
               <RaisedRivers gauges={rivers.gauges} loaded={rivers.loaded} />
+              <RisingRivers outlook={rivers.outlook} />
             </div>
           ) : (
             <>

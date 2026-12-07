@@ -2,7 +2,7 @@
 
 import type {
   AuditEntry, DmcReport, FamilyPlan, FloodArea, GaugeHistory, GaugeStatus, HelpPlace, Household, Info, Language,
-  MetWarning, ModelledFlood, Place, PlaceStatus, Point, PublicWarning, Replay, Report, RumourVerdict, Topic,
+  MetWarning, ModelledFlood, Outlook, Place, PlaceStatus, Point, PublicWarning, Replay, Report, RumourVerdict, Topic,
   WarningText,
 } from "./types";
 
@@ -50,6 +50,7 @@ export const api = {
   info: () => request<Info>("/api/info"),
   gauges: () => request<GaugeStatus[]>("/api/gauges"),
   history: () => request<GaugeHistory[]>("/api/gauges/history?days=30"),
+  outlook: () => request<Outlook | null>("/api/outlook"),
   replay: () => request<Replay>("/api/replay"),
   floodAreas: () => request<FloodArea[]>("/api/flood-areas"),
   floodModel: ({ lat, lon }: Point) => request<ModelledFlood>(`/api/flood-model?lat=${lat}&lon=${lon}`),
@@ -69,7 +70,7 @@ export const api = {
 
   officer: {
     dmc: (kind: string) => request<DmcReport[]>(`/api/officer/dmc?kind=${kind}`),
-    draft: (body: { report_url: string | null; note: string }) => post<PublicWarning>("/api/officer/drafts", body),
+    draft: (body: { source: "gauges" | "outlook" | "report"; report_url?: string; note: string }) => post<PublicWarning>("/api/officer/drafts", body),
     topics: () => post<Topic[]>("/api/officer/topics", {}),
     answer: (body: { topic: Topic; note: string }) => post<PublicWarning>("/api/officer/answers", body),
     approve: (id: string, body: { officer: string; text: WarningText }) =>

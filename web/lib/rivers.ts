@@ -6,24 +6,32 @@ import type { LegendItem } from "../components/ui";
 import { api } from "./api";
 import { useLoad } from "./hooks";
 import type { Words } from "./language";
-import type { Gauge, GaugeHistory, HistoryPoint, Info, Severity, Text } from "./types";
+import type { Gauge, GaugeHistory, HistoryPoint, Info, Outlook, Severity, Text } from "./types";
 
 const MOST_NAMES = 8; // rivers named on the map at once, so it stays readable in a big flood
+const MAY_RISE = "🔺";
 const KNOWN = 48 * 3600; // after this long without a reading, a river's level is not known
 
 /** What the map shows of the rivers: the gauges and their levels over time, now or in a replay. */
 export type RiverView = { gauges: { gauge: Gauge }[]; history: GaugeHistory[] };
 
-/** Load the gauges and their 30-day history. */
+/** Load the gauges, their 30-day history and the outlook for the next 24 hours. */
 export function useRivers() {
   const gauges = useLoad(api.gauges);
   const history = useLoad(api.history);
+  const outlook = useLoad(api.outlook);
   return {
     gauges: gauges.result ?? [],
     loaded: gauges.result !== null, // false until the first answer, so an empty list is not read as "all normal"
     history: history.result ?? [],
+    outlook: outlook.result,
     error: gauges.error || history.error,
   };
+}
+
+/** The rivers that may reach Alert level in the next 24 hours, likeliest first. */
+export function mayRise(outlook: Outlook | null) {
+  return (outlook?.rivers ?? []).filter((river) => river.chance.rank > 0);
 }
 
 /** Every time step the slider can show, oldest first. */
@@ -54,10 +62,14 @@ export function gaugesAt({ gauges, history }: RiverView, time: number) {
   });
 }
 
-/** One map marker per gauge, coloured by its warning level at `time`. Rivers above normal get
- *  a big dot and their name beside it (once per river, highest first); the rest stay small. */
-export function gaugeMarkers(rivers: RiverView, info: Info | null, time: number, t: Words["t"]): MapMarker[] {
+/** One map marker per gauge, coloured by its warning level at `time`. Rivers above normal get a big dot
+ *  and their name beside it (once per river, highest first). Those that may rise, from an outlook if the
+ *  map shows now, get their name too. The rest stay small. */
+export function gaugeMarkers(
+  rivers: RiverView, info: Info | null, time: number, t: Words["t"], outlook: Outlook | null = null,
+): MapMarker[] {
   const named = new Set<string>();
+  const rising = new Set(mayRise(outlook).map(({ gauge }) => gauge.id));
   return gaugesAt(rivers, time)
     .sort((a, b) => b.point[2] - a.point[2])
     .flatMap(({ gauge, point }) => {
@@ -65,7 +77,9 @@ export function gaugeMarkers(rivers: RiverView, info: Info | null, time: number,
       if (!severity) return [];
       const high = point[2] > 0;
       const level = t(severity.label);
-      const tag = high && !named.has(gauge.basin) && named.size < MOST_NAMES ? `${t(gauge.basin as Text)}: ${level}` : undefined;
+      const name = high ? `${t(gauge.basin as Text)}: ${level}`
+        : rising.has(gauge.id) ? `${MAY_RISE} ${t("{river}: may rise", { river: gauge.basin })}` : undefined;
+      const tag = named.has(gauge.basin) || named.size >= MOST_NAMES ? undefined : name;
       if (tag) named.add(gauge.basin);
       return [{
         id: `gauge-${gauge.id}`,
@@ -79,11 +93,12 @@ export function gaugeMarkers(rivers: RiverView, info: Info | null, time: number,
     });
 }
 
-/** The river levels in plain words, e.g. "Alert · Be ready", for the legend. */
-export function riverLegend(info: Info, t: Words["t"]): LegendItem[] {
+/** The river levels in plain words, e.g. "Alert · Be ready", for the legend, and the mark for rivers that may rise. */
+export function riverLegend(info: Info, t: Words["t"], outlook: Outlook | null = null): LegendItem[] {
   const { levels, headlines, unknown } = info.hazard;
   return [
     ...levels.map((level) => ({ label: `${t(level.label)} · ${t(headlines[level.rank])}`, colour: level.colour })),
     { label: t("River level not known"), colour: unknown.colour },
+    ...(mayRise(outlook).length > 0 ? [{ label: t("May reach Alert level in the next 24 hours"), icon: MAY_RISE }] : []),
   ];
 }

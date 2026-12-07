@@ -104,7 +104,7 @@ export default function RiverMap({ markers, areas = [], images = [], picked, onP
 function Dot({ marker }: { marker: MapMarker }) {
   const events = marker.onClick ? { click: marker.onClick } : undefined;
   const label = marker.tag // the keys make a new tooltip when it changes kind, as Leaflet can't change one in place
-    ? <Tooltip key="tag" permanent direction="right" offset={[8, 0]} className="map-tag">{marker.tag}</Tooltip>
+    ? <Tooltip key="tag" permanent direction="auto" offset={[8, 0]} className="map-tag">{marker.tag}</Tooltip>
     : <Tooltip key="label">{marker.label}</Tooltip>;
   if (marker.icon) {
     return <Marker position={[marker.lat, marker.lon]} icon={emojiIcon(marker.icon)} eventHandlers={events}>{label}</Marker>;

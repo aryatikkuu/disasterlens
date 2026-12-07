@@ -49,6 +49,20 @@ export type GaugeStatus = {
 export type HistoryPoint = [time: number, level: number, rank: number];
 export type GaugeHistory = { gauge_id: string; points: HistoryPoint[] };
 
+/** How likely a river is to reach Alert level in the next 24 hours. An estimate, not an official warning. */
+export type RiverOutlook = {
+  gauge: Gauge;
+  rain_mm: number; // the rain forecast at the gauge for the next 24 hours
+  chance: Severity; // "Low", "Possible" or "Likely"
+  text: Phrase; // the same in a sentence
+};
+
+/** The estimate for every river at a normal level, the likeliest to rise first. */
+export type Outlook = {
+  rivers: RiverOutlook[];
+  tested: Phrase[]; // how often it was right about the past
+};
+
 /** A past flood's real river readings, to watch on the map. */
 export type Replay = {
   gauges: Gauge[];
@@ -122,6 +136,7 @@ export type PlaceStatus = {
   gauge: GaugeStatus | null;
   gauge_distance_km: number | null;
   rain: Rain | null;
+  outlook: RiverOutlook | null; // null if the river near here is already high, or can't be estimated
   warnings: PublicWarning[]; // warnings and answers approved by a DMC officer in this app
   met_warnings: MetWarning[]; // from the Department of Meteorology
   met_checked: boolean; // false when its warnings could not be read lately, so there may be more

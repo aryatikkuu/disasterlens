@@ -17,8 +17,8 @@ export default function DraftDesk({ levels }: { levels: Severity[] }) {
   const [note, setNote] = useState("");
   const reports = useAction(api.officer.dmc);
   const warnings = useLoad(api.officer.warnings);
-  const draft = useAction(async (reportUrl: string | null) => {
-    await api.officer.draft({ report_url: reportUrl, note });
+  const draft = useAction(async (source: "gauges" | "outlook" | "report", reportUrl?: string) => {
+    await api.officer.draft({ source, report_url: reportUrl, note });
     await warnings.reload();
   });
   const loadReports = reports.run;
@@ -32,7 +32,8 @@ export default function DraftDesk({ levels }: { levels: Severity[] }) {
       <h3>1. Draft</h3>
       <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2}
         placeholder="Optional note for the draft, e.g. 'Focus on Kalutara; schools are open as shelters'" />
-      <button disabled={draft.busy} onClick={() => draft.run(null)}>Draft from the live river gauges</button>
+      <button disabled={draft.busy} onClick={() => draft.run("gauges")}>Draft from the live river gauges</button>
+      <button disabled={draft.busy} onClick={() => draft.run("outlook")}>Draft an early notice for rivers that may rise</button>
       <div className="row">
         <span>or from a DMC report:</span>
         <select value={kind} onChange={(event) => setKind(event.target.value)}>
@@ -44,7 +45,7 @@ export default function DraftDesk({ levels }: { levels: Severity[] }) {
         {reports.result?.slice(0, 5).map((report) => (
           <li key={report.url}>
             <a href={report.url} target="_blank" rel="noreferrer">{report.title}, {report.published}</a>{" "}
-            <button disabled={draft.busy} onClick={() => draft.run(report.url)}>Draft from this</button>
+            <button disabled={draft.busy} onClick={() => draft.run("report", report.url)}>Draft from this</button>
           </li>
         ))}
       </ul>

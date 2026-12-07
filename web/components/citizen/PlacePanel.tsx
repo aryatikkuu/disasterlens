@@ -8,7 +8,7 @@ import type { GaugeHistory, HelpPlace, Info, PlaceStatus, PublicWarning, Text } 
 import GaugeChart from "../GaugeChart";
 import MetWarningList from "../MetWarningList";
 import ListenButton from "./ListenButton";
-import { Headline } from "../ui";
+import { Badge, Headline } from "../ui";
 
 const MOST_SPOKEN = 1500; // letters the server reads aloud at once
 
@@ -22,13 +22,14 @@ type Props = {
 
 export default function PlacePanel({ status, help, history, info, sliderTime }: Props) {
   const { language, t, nameOf, time } = useWords();
-  const { place, gauge, rain } = status;
+  const { place, gauge, rain, outlook } = status;
   const warnings = status.warnings.filter((item) => item.kind === "warning");
   const answers = status.warnings.filter((item) => item.kind === "answer");
   const placeName = place.near ? t("Near {place}", { place: nameOf(place) }) : nameOf(place);
   const spoken = [
     `${placeName}. ${t(status.headline)}.`,
     ...status.advice.map((step) => t(step)),
+    ...(outlook ? [`${t("Next 24 hours")}: ${t(outlook.text)}`] : []),
     ...status.met_warnings.map((warning) => warning.headline[language]),
     ...status.warnings.map((warning) => warning.text[language] || warning.text.en),
   ].join("\n").slice(0, MOST_SPOKEN);
@@ -48,6 +49,18 @@ export default function PlacePanel({ status, help, history, info, sliderTime }: 
         <h3>{t("What to do")}</h3>
         <ul>{status.advice.map((step) => <li key={step}>{t(step)}</li>)}</ul>
       </section>
+
+      {outlook && (
+        <section>
+          <h3>{t("Next 24 hours")}</h3>
+          <p><Badge severity={outlook.chance} /> {t(outlook.text)}</p>
+          <p className="muted">
+            {t("A computer estimate from how high the river is now and the rain forecast there ({mm} mm). It is not an official warning.", {
+              mm: Math.round(outlook.rain_mm),
+            })}
+          </p>
+        </section>
+      )}
 
       <section>
         <h3>{t("Why")}</h3>

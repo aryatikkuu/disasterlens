@@ -9,6 +9,7 @@ import ReportList from "../../components/officer/ReportList";
 import TopicList from "../../components/officer/TopicList";
 import MetWarningList from "../../components/MetWarningList";
 import RaisedRivers from "../../components/RaisedRivers";
+import RisingRivers from "../../components/RisingRivers";
 import type { MapMarker } from "../../components/RiverMap";
 import TimeSlider from "../../components/TimeSlider";
 import { Hotlines, Legend, Status, Tabs } from "../../components/ui";
@@ -81,8 +82,9 @@ function Console() {
   const last = times.length - 1;
   const index = chosen ?? last;
   const time = times[index] ?? 0;
+  const outlook = chosen === null ? rivers.outlook : null;
   const markers = [
-    ...gaugeMarkers(rivers, info, time, t),
+    ...gaugeMarkers(rivers, info, time, t, outlook),
     ...reportMarkers(reports.result ?? [], () => setTab("reports")),
   ];
   const floods = useFloods(rivers, time);
@@ -97,7 +99,7 @@ function Console() {
           <TimeSlider times={times} index={index} onChange={(i) => setChosen(i === last ? null : i)} />
           {info && (
             <Legend items={[
-              ...riverLegend(info, t), ...floods.legend, ...metMap.legend,
+              ...riverLegend(info, t, outlook), ...floods.legend, ...metMap.legend,
               { label: "Citizen report", colour: REPORT_COLOUR }, { label: "SOS", colour: SOS_COLOUR },
             ]} />
           )}
@@ -108,6 +110,7 @@ function Console() {
           {tab === "situation" && (
             <div className="stack">
               <RaisedRivers gauges={rivers.gauges} loaded={rivers.loaded} />
+              <RisingRivers outlook={rivers.outlook} />
               <h3>Weather warnings now</h3>
               {met.now.length === 0 && <p className="muted">The Department of Meteorology has no warnings out.</p>}
               <MetWarningList warnings={met.now} showAreas />
