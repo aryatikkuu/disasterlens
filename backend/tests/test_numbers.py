@@ -54,7 +54,8 @@ def check_rumour(*explanations: str) -> tuple[RumourVerdict, FakeGemini]:
     gemini = FakeGemini(*(RumourVerdict(verdict="unclear", explanation=text, based_on=[]) for text in explanations))
     place = PlaceStatus(
         place=Place(name="P", district="Galle", lat=6, lon=80), severity=UNKNOWN, headline="h", reasons=[], advice=[],
-        gauge=None, gauge_distance_km=None, rain=None, outlook=None, warnings=[], met_warnings=[], met_checked=True,
+        gauge=None, gauge_distance_km=None, rain=None, outlook=None, flood_risk=None, warnings=[], met_warnings=[],
+        met_checked=True,
     )
     return CitizenHelper(gemini, SimpleNamespace(current=lambda: [])).check_rumour("It will reach 10 m", place, "en"), gemini
 

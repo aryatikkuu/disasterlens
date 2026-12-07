@@ -17,6 +17,18 @@ def polygons(geometry: dict) -> list:
     return geometry["coordinates"] if geometry["type"] == "MultiPolygon" else [geometry["coordinates"]]
 
 
+def middle(geometry: dict) -> tuple[float, float]:
+    """The middle (lat, lon) of a GeoJSON shape's biggest polygon: its centre of area."""
+    ring = max((polygon[0] for polygon in polygons(geometry)), key=len)
+    parts = [  # a thin triangle from the first corner to each edge: its size, and its own middle
+        ((x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0), (x0 + x1 + x2) / 3, (y0 + y1 + y2) / 3)
+        for (x0, y0) in ring[:1]
+        for (x1, y1), (x2, y2) in zip(ring, ring[1:])
+    ]
+    size = sum(part for part, _, _ in parts)
+    return sum(part * y for part, _, y in parts) / size, sum(part * x for part, x, _ in parts) / size
+
+
 def inside(lat: float, lon: float, geometry: dict) -> bool:
     """Whether a point is inside any polygon of a GeoJSON Polygon or MultiPolygon.
 

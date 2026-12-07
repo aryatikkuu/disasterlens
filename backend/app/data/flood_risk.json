@@ -1,0 +1,4867 @@
+{
+ "areas": [
+  {
+   "place": {
+    "name": "Manmunai South & Eruvil Pattu",
+    "names": {},
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 7.5244,
+    "lon": 81.7892
+   },
+   "rain_steps": [
+    55.0,
+    138.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Koralai Pattu West",
+    "names": {},
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 7.9189,
+    "lon": 81.4887
+   },
+   "rain_steps": [
+    59.0,
+    144.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Thenmaradchi (Chavakachcheri)",
+    "names": {},
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.6777,
+    "lon": 80.1885
+   },
+   "rain_steps": [
+    48.0,
+    126.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Manmunai South West",
+    "names": {},
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 7.5661,
+    "lon": 81.6581
+   },
+   "rain_steps": [
+    49.0,
+    128.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Manmunai Pattu",
+    "names": {},
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 7.6391,
+    "lon": 81.7513
+   },
+   "rain_steps": [
+    50.0,
+    128.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Koralai Pattu",
+    "names": {},
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 7.9033,
+    "lon": 81.545
+   },
+   "rain_steps": [
+    59.0,
+    144.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Porativu Pattu",
+    "names": {},
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 7.4975,
+    "lon": 81.7029
+   },
+   "rain_steps": [
+    57.0,
+    141.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Eravur Pattu",
+    "names": {},
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 7.7061,
+    "lon": 81.4701
+   },
+   "rain_steps": [
+    46.0,
+    123.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mundel",
+    "names": {},
+    "near": false,
+    "district": "Puttalam",
+    "lat": 7.8579,
+    "lon": 79.8124
+   },
+   "rain_steps": [
+    56.0,
+    138.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Addalaichenai",
+    "names": {},
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.2635,
+    "lon": 81.8117
+   },
+   "rain_steps": [
+    67.0,
+    155.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Agalawatta",
+    "names": {},
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.5154,
+    "lon": 80.1717
+   },
+   "rain_steps": [
+    46.0,
+    122.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Akkaraipattu",
+    "names": {
+     "ta": "அக்கரைப்பற்று",
+     "si": "අක්කරේපත්තුව"
+    },
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.212,
+    "lon": 81.7938
+   },
+   "rain_steps": [
+    67.0,
+    155.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Akmeemana",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.0593,
+    "lon": 80.2825
+   },
+   "rain_steps": [
+    58.0,
+    142.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Akurana",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.3912,
+    "lon": 80.6159
+   },
+   "rain_steps": [
+    74.0,
+    166.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Akuressa",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 6.1349,
+    "lon": 80.4383
+   },
+   "rain_steps": [
+    61.0,
+    147.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Alawwa",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.3284,
+    "lon": 80.2154
+   },
+   "rain_steps": [
+    68.0,
+    157.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Alayadivembu",
+    "names": {},
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.1708,
+    "lon": 81.8039
+   },
+   "rain_steps": [
+    71.0,
+    161.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ambagamuwa",
+    "names": {},
+    "near": false,
+    "district": "Nuwara Eliya",
+    "lat": 6.8637,
+    "lon": 80.5677
+   },
+   "rain_steps": [
+    39.0,
+    110.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ambalangoda",
+    "names": {
+     "ta": "அம்பலாங்கொட",
+     "si": "අම්බලන්ගොඩ"
+    },
+    "near": false,
+    "district": "Galle",
+    "lat": 6.2219,
+    "lon": 80.0998
+   },
+   "rain_steps": [
+    62.0,
+    147.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ambalantota",
+    "names": {},
+    "near": false,
+    "district": "Hambantota",
+    "lat": 6.1604,
+    "lon": 80.9608
+   },
+   "rain_steps": [
+    75.0,
+    167.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ambanganga",
+    "names": {},
+    "near": false,
+    "district": "Matale",
+    "lat": 7.5616,
+    "lon": 80.6767
+   },
+   "rain_steps": [
+    77.0,
+    170.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ambanpola",
+    "names": {
+     "si": "අබන්පොල"
+    },
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.9078,
+    "lon": 80.2221
+   },
+   "rain_steps": [
+    84.0,
+    181.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ampara",
+    "names": {
+     "ta": "அம்பாறை",
+     "si": "අම්පාර"
+    },
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.2764,
+    "lon": 81.5951
+   },
+   "rain_steps": [
+    70.0,
+    159.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Anamaduwa",
+    "names": {
+     "si": "ආණමඩුව"
+    },
+    "near": false,
+    "district": "Puttalam",
+    "lat": 7.9053,
+    "lon": 79.9977
+   },
+   "rain_steps": [
+    65.0,
+    152.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Angunakolapelessa",
+    "names": {},
+    "near": false,
+    "district": "Hambantota",
+    "lat": 6.1926,
+    "lon": 80.8492
+   },
+   "rain_steps": [
+    69.0,
+    159.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Arachchikattuwa",
+    "names": {},
+    "near": false,
+    "district": "Puttalam",
+    "lat": 7.6779,
+    "lon": 79.8465
+   },
+   "rain_steps": [
+    51.0,
+    130.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Aranayake",
+    "names": {},
+    "near": false,
+    "district": "Kegalle",
+    "lat": 7.167,
+    "lon": 80.4415
+   },
+   "rain_steps": [
+    68.0,
+    156.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Athuraliya",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 6.1168,
+    "lon": 80.5074
+   },
+   "rain_steps": [
+    60.0,
+    145.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Attanagalla",
+    "names": {},
+    "near": false,
+    "district": "Gampaha",
+    "lat": 7.1141,
+    "lon": 80.108
+   },
+   "rain_steps": [
+    50.0,
+    129.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ayagama",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.651,
+    "lon": 80.2899
+   },
+   "rain_steps": [
+    44.0,
+    118.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Badalkumbura",
+    "names": {},
+    "near": false,
+    "district": "Monaragala",
+    "lat": 6.8694,
+    "lon": 81.2143
+   },
+   "rain_steps": [
+    75.0,
+    167.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Baddegama",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.1361,
+    "lon": 80.2183
+   },
+   "rain_steps": [
+    58.0,
+    141.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Badulla",
+    "names": {
+     "ta": "பதுளை",
+     "si": "බදුල්ල"
+    },
+    "near": false,
+    "district": "Badulla",
+    "lat": 6.9861,
+    "lon": 81.0871
+   },
+   "rain_steps": [
+    88.0,
+    186.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Balangoda",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.6272,
+    "lon": 80.7677
+   },
+   "rain_steps": [
+    73.0,
+    164.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Balapitiya",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.3139,
+    "lon": 80.0486
+   },
+   "rain_steps": [
+    67.0,
+    156.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Bamunakotuwa",
+    "names": {
+     "si": "බමුණාකොටුව"
+    },
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.5477,
+    "lon": 80.2509
+   },
+   "rain_steps": [
+    60.0,
+    145.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Bandaragama",
+    "names": {
+     "si": "බණ්ඩාරගම"
+    },
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.7182,
+    "lon": 79.9736
+   },
+   "rain_steps": [
+    52.0,
+    132.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Bandarawela",
+    "names": {
+     "ta": "பண்டாரவளை"
+    },
+    "near": false,
+    "district": "Badulla",
+    "lat": 6.8294,
+    "lon": 81.0044
+   },
+   "rain_steps": [
+    85.0,
+    182.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Beliatta",
+    "names": {},
+    "near": false,
+    "district": "Hambantota",
+    "lat": 6.0505,
+    "lon": 80.7184
+   },
+   "rain_steps": [
+    70.0,
+    160.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Bentota",
+    "names": {
+     "ta": "பெந்தோட்டை",
+     "si": "බෙන්තොට"
+    },
+    "near": false,
+    "district": "Galle",
+    "lat": 6.3863,
+    "lon": 80.0538
+   },
+   "rain_steps": [
+    55.0,
+    136.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Beruwala",
+    "names": {
+     "ta": "பேருவளை",
+     "si": "බේරුවල"
+    },
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.4885,
+    "lon": 80.0026
+   },
+   "rain_steps": [
+    53.0,
+    133.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Bibile",
+    "names": {
+     "ta": "பிபிலா"
+    },
+    "near": false,
+    "district": "Monaragala",
+    "lat": 7.1873,
+    "lon": 81.2909
+   },
+   "rain_steps": [
+    81.0,
+    176.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Bingiriya",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.6072,
+    "lon": 79.9665
+   },
+   "rain_steps": [
+    56.0,
+    139.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Biyagama",
+    "names": {},
+    "near": false,
+    "district": "Gampaha",
+    "lat": 6.9685,
+    "lon": 79.9761
+   },
+   "rain_steps": [
+    42.0,
+    116.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Bope-Poddala",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.0835,
+    "lon": 80.2143
+   },
+   "rain_steps": [
+    59.0,
+    143.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Bulathkohipitiya",
+    "names": {},
+    "near": false,
+    "district": "Kegalle",
+    "lat": 7.0985,
+    "lon": 80.354
+   },
+   "rain_steps": [
+    70.0,
+    160.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Bulathsinhala",
+    "names": {},
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.648,
+    "lon": 80.1723
+   },
+   "rain_steps": [
+    52.0,
+    133.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Buttala",
+    "names": {},
+    "near": false,
+    "district": "Monaragala",
+    "lat": 6.6622,
+    "lon": 81.2934
+   },
+   "rain_steps": [
+    61.0,
+    147.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Chilaw",
+    "names": {
+     "ta": "சிலாபம்",
+     "si": "හලාවත"
+    },
+    "near": false,
+    "district": "Puttalam",
+    "lat": 7.579,
+    "lon": 79.8361
+   },
+   "rain_steps": [
+    48.0,
+    125.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Colombo",
+    "names": {
+     "ta": "கொழும்பு",
+     "si": "කොළඹ"
+    },
+    "near": false,
+    "district": "Colombo",
+    "lat": 6.9438,
+    "lon": 79.8571
+   },
+   "rain_steps": [
+    44.0,
+    119.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Damana",
+    "names": {},
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.1344,
+    "lon": 81.6291
+   },
+   "rain_steps": [
+    58.0,
+    142.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Dambulla",
+    "names": {
+     "ta": "தம்புள்ளை",
+     "si": "දඹුල්ල"
+    },
+    "near": false,
+    "district": "Matale",
+    "lat": 7.8755,
+    "lon": 80.7176
+   },
+   "rain_steps": [
+    65.0,
+    152.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Dankotuwa",
+    "names": {},
+    "near": false,
+    "district": "Puttalam",
+    "lat": 7.3207,
+    "lon": 79.9037
+   },
+   "rain_steps": [
+    52.0,
+    132.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Dehiattakandiya",
+    "names": {},
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.6204,
+    "lon": 81.0806
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Dehiowita",
+    "names": {},
+    "near": false,
+    "district": "Kegalle",
+    "lat": 6.9388,
+    "lon": 80.2789
+   },
+   "rain_steps": [
+    55.0,
+    138.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Dehiwala",
+    "names": {
+     "ta": "தெஹிவளை",
+     "si": "දෙහිවල"
+    },
+    "near": false,
+    "district": "Colombo",
+    "lat": 6.8582,
+    "lon": 79.8737
+   },
+   "rain_steps": [
+    48.0,
+    126.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Delft",
+    "names": {},
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.5121,
+    "lon": 79.688
+   },
+   "rain_steps": [
+    65.0,
+    152.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Deltota",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.1824,
+    "lon": 80.6988
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Deraniyagala",
+    "names": {},
+    "near": false,
+    "district": "Kegalle",
+    "lat": 6.9065,
+    "lon": 80.4001
+   },
+   "rain_steps": [
+    57.0,
+    139.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Devinuwara",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 5.9765,
+    "lon": 80.6129
+   },
+   "rain_steps": [
+    64.0,
+    151.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Dikwella",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 5.9848,
+    "lon": 80.6715
+   },
+   "rain_steps": [
+    65.0,
+    152.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Dimbulagala",
+    "names": {
+     "si": "දිඹුලාගල"
+    },
+    "near": false,
+    "district": "Polonnaruwa",
+    "lat": 7.7841,
+    "lon": 81.1232
+   },
+   "rain_steps": [
+    65.0,
+    152.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Divulapitiya",
+    "names": {
+     "ta": "திவுலபிடிய",
+     "si": "දිවුලපිටිය"
+    },
+    "near": false,
+    "district": "Gampaha",
+    "lat": 7.2536,
+    "lon": 80.0048
+   },
+   "rain_steps": [
+    56.0,
+    138.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Dodangoda",
+    "names": {},
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.5707,
+    "lon": 80.0425
+   },
+   "rain_steps": [
+    51.0,
+    130.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Doluwa",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.1684,
+    "lon": 80.6444
+   },
+   "rain_steps": [
+    75.0,
+    167.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Dompe",
+    "names": {},
+    "near": false,
+    "district": "Gampaha",
+    "lat": 6.9901,
+    "lon": 80.0967
+   },
+   "rain_steps": [
+    44.0,
+    119.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Eheliyagoda",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.8373,
+    "lon": 80.2252
+   },
+   "rain_steps": [
+    52.0,
+    131.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ehetuwewa",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.9644,
+    "lon": 80.3551
+   },
+   "rain_steps": [
+    76.0,
+    169.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Elahera",
+    "names": {},
+    "near": false,
+    "district": "Polonnaruwa",
+    "lat": 7.8151,
+    "lon": 80.8414
+   },
+   "rain_steps": [
+    73.0,
+    164.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Elapatha",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.6626,
+    "lon": 80.3522
+   },
+   "rain_steps": [
+    43.0,
+    117.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ella",
+    "names": {},
+    "near": false,
+    "district": "Badulla",
+    "lat": 6.8675,
+    "lon": 81.0643
+   },
+   "rain_steps": [
+    82.0,
+    177.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Elpitiya",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.2899,
+    "lon": 80.1841
+   },
+   "rain_steps": [
+    55.0,
+    137.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Embilipitiya",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.3547,
+    "lon": 80.8114
+   },
+   "rain_steps": [
+    92.0,
+    192.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Eravur Town",
+    "names": {},
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 7.7754,
+    "lon": 81.6064
+   },
+   "rain_steps": [
+    51.0,
+    130.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Galenbidunuwewa",
+    "names": {
+     "si": "ගලෙන්බිදුණුවැව"
+    },
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.2677,
+    "lon": 80.7066
+   },
+   "rain_steps": [
+    103.0,
+    208.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Galewela",
+    "names": {
+     "ta": "கலேவெல",
+     "si": "ගලේවෙල"
+    },
+    "near": false,
+    "district": "Matale",
+    "lat": 7.7785,
+    "lon": 80.5688
+   },
+   "rain_steps": [
+    76.0,
+    169.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Galgamuwa",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 8.0187,
+    "lon": 80.2592
+   },
+   "rain_steps": [
+    75.0,
+    167.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Galigamuwa",
+    "names": {},
+    "near": false,
+    "district": "Kegalle",
+    "lat": 7.2159,
+    "lon": 80.3032
+   },
+   "rain_steps": [
+    73.0,
+    164.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Galle4Gravets",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.053,
+    "lon": 80.2057
+   },
+   "rain_steps": [
+    58.0,
+    141.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Galnewa",
+    "names": {
+     "si": "ගල්නෑව නගරය"
+    },
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.0191,
+    "lon": 80.4476
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Gampaha",
+    "names": {
+     "ta": "கம்பஹா",
+     "si": "ගම්පහ"
+    },
+    "near": false,
+    "district": "Gampaha",
+    "lat": 7.0708,
+    "lon": 79.9922
+   },
+   "rain_steps": [
+    41.0,
+    115.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ganewatta",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.6566,
+    "lon": 80.3678
+   },
+   "rain_steps": [
+    66.0,
+    154.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ganga Ihala Korale",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.1122,
+    "lon": 80.5114
+   },
+   "rain_steps": [
+    66.0,
+    154.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Gangawata Korale",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.2727,
+    "lon": 80.6369
+   },
+   "rain_steps": [
+    76.0,
+    169.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Giribawa",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 8.1038,
+    "lon": 80.1812
+   },
+   "rain_steps": [
+    67.0,
+    156.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Godakawela",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.4977,
+    "lon": 80.6401
+   },
+   "rain_steps": [
+    74.0,
+    165.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Gomarankadawala",
+    "names": {
+     "ta": "கோமரங்கடவல",
+     "si": "ගෝමරන්කඩවල"
+    },
+    "near": false,
+    "district": "Trincomalee",
+    "lat": 8.7455,
+    "lon": 80.9638
+   },
+   "rain_steps": [
+    66.0,
+    153.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Gonapinuwala",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.1658,
+    "lon": 80.1292
+   },
+   "rain_steps": [
+    62.0,
+    148.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Habaraduwa",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.0013,
+    "lon": 80.3186
+   },
+   "rain_steps": [
+    61.0,
+    145.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Hakmana",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 6.0946,
+    "lon": 80.6471
+   },
+   "rain_steps": [
+    69.0,
+    158.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Haldummulla",
+    "names": {},
+    "near": false,
+    "district": "Badulla",
+    "lat": 6.7012,
+    "lon": 80.9626
+   },
+   "rain_steps": [
+    82.0,
+    177.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Hali-Ela",
+    "names": {},
+    "near": false,
+    "district": "Badulla",
+    "lat": 6.9448,
+    "lon": 81.0182
+   },
+   "rain_steps": [
+    84.0,
+    181.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Hambantota",
+    "names": {
+     "ta": "அம்பாந்தோட்டை",
+     "si": "හම්බන්තොට"
+    },
+    "near": false,
+    "district": "Hambantota",
+    "lat": 6.2051,
+    "lon": 81.1207
+   },
+   "rain_steps": [
+    55.0,
+    136.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Hanguranketa",
+    "names": {},
+    "near": false,
+    "district": "Nuwara Eliya",
+    "lat": 7.1226,
+    "lon": 80.7747
+   },
+   "rain_steps": [
+    86.0,
+    183.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Haputale",
+    "names": {},
+    "near": false,
+    "district": "Badulla",
+    "lat": 6.7915,
+    "lon": 80.9602
+   },
+   "rain_steps": [
+    87.0,
+    185.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Harispattuwa",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.3281,
+    "lon": 80.5861
+   },
+   "rain_steps": [
+    72.0,
+    162.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Hatharaliyadda",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.3314,
+    "lon": 80.4779
+   },
+   "rain_steps": [
+    73.0,
+    164.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Higurakgoda",
+    "names": {
+     "ta": "ஹிங்குராக்கொட",
+     "si": "හිඟුරක්ගොඩ"
+    },
+    "near": false,
+    "district": "Polonnaruwa",
+    "lat": 8.1126,
+    "lon": 80.8673
+   },
+   "rain_steps": [
+    103.0,
+    208.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Hikkaduwa",
+    "names": {
+     "ta": "கிக்கடுவை",
+     "si": "හික්කඩුව"
+    },
+    "near": false,
+    "district": "Galle",
+    "lat": 6.1393,
+    "lon": 80.1205
+   },
+   "rain_steps": [
+    59.0,
+    143.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Homagama",
+    "names": {
+     "ta": "ஓமகிராமம்",
+     "si": "හෝමාගම"
+    },
+    "near": false,
+    "district": "Colombo",
+    "lat": 6.8332,
+    "lon": 80.0136
+   },
+   "rain_steps": [
+    53.0,
+    134.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Horana",
+    "names": {},
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.756,
+    "lon": 80.0536
+   },
+   "rain_steps": [
+    56.0,
+    138.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Horowpathana",
+    "names": {
+     "ta": "கொரவப்பொத்தானை",
+     "si": "හොරොව්පොතාන"
+    },
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.5136,
+    "lon": 80.8502
+   },
+   "rain_steps": [
+    103.0,
+    208.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ibbagamuwa",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.6178,
+    "lon": 80.4689
+   },
+   "rain_steps": [
+    75.0,
+    167.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Imaduwa",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.0321,
+    "lon": 80.3563
+   },
+   "rain_steps": [
+    62.0,
+    148.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Imbulpe",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.7149,
+    "lon": 80.7322
+   },
+   "rain_steps": [
+    63.0,
+    149.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ingiriya",
+    "names": {},
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.7622,
+    "lon": 80.1498
+   },
+   "rain_steps": [
+    55.0,
+    136.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ipalogama",
+    "names": {},
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.0847,
+    "lon": 80.5064
+   },
+   "rain_steps": [
+    82.0,
+    178.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Irakkamam",
+    "names": {},
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.2411,
+    "lon": 81.7225
+   },
+   "rain_steps": [
+    68.0,
+    156.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Islands North (Kayts)",
+    "names": {},
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.6756,
+    "lon": 79.8686
+   },
+   "rain_steps": [
+    51.0,
+    131.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Islands South (Velanai)",
+    "names": {},
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.6214,
+    "lon": 79.8944
+   },
+   "rain_steps": [
+    49.0,
+    127.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ja Ela",
+    "names": {
+     "ta": "ஜா-எல",
+     "si": "ජා-ඇල"
+    },
+    "near": false,
+    "district": "Gampaha",
+    "lat": 7.0718,
+    "lon": 79.907
+   },
+   "rain_steps": [
+    40.0,
+    113.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Jaffna",
+    "names": {
+     "ta": "யாழ்ப்பாணம்",
+     "si": "යාපනය"
+    },
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.6634,
+    "lon": 80.019
+   },
+   "rain_steps": [
+    47.0,
+    124.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kaburupitiya",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 6.0655,
+    "lon": 80.5585
+   },
+   "rain_steps": [
+    61.0,
+    146.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kaduwela",
+    "names": {
+     "ta": "கடுவெலை",
+     "si": "කඩුවෙල"
+    },
+    "near": false,
+    "district": "Colombo",
+    "lat": 6.9031,
+    "lon": 79.9752
+   },
+   "rain_steps": [
+    47.0,
+    125.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kahatagasdigiliya",
+    "names": {
+     "si": "කහටගස්දිගිලිය"
+    },
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.4232,
+    "lon": 80.7099
+   },
+   "rain_steps": [
+    103.0,
+    208.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kahawattha",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.5275,
+    "lon": 80.5433
+   },
+   "rain_steps": [
+    54.0,
+    135.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kalawana",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.4635,
+    "lon": 80.4508
+   },
+   "rain_steps": [
+    58.0,
+    142.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kalmunai",
+    "names": {
+     "ta": "கல்முனை",
+     "si": "කල්මුණේ"
+    },
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.4221,
+    "lon": 81.8131
+   },
+   "rain_steps": [
+    61.0,
+    146.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kalpitiya",
+    "names": {},
+    "near": false,
+    "district": "Puttalam",
+    "lat": 8.1075,
+    "lon": 79.7373
+   },
+   "rain_steps": [
+    45.0,
+    121.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kalutara",
+    "names": {
+     "ta": "களுத்துறை",
+     "si": "කළුතර"
+    },
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.6197,
+    "lon": 79.9693
+   },
+   "rain_steps": [
+    49.0,
+    128.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kandavalai",
+    "names": {},
+    "near": false,
+    "district": "Kilinochchi",
+    "lat": 9.4463,
+    "lon": 80.4841
+   },
+   "rain_steps": [
+    44.0,
+    118.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kandeketiya",
+    "names": {},
+    "near": false,
+    "district": "Badulla",
+    "lat": 7.1286,
+    "lon": 80.9915
+   },
+   "rain_steps": [
+    88.0,
+    186.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kantale",
+    "names": {
+     "ta": "கந்தளாய்"
+    },
+    "near": false,
+    "district": "Trincomalee",
+    "lat": 8.3461,
+    "lon": 81.0559
+   },
+   "rain_steps": [
+    73.0,
+    164.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Karachchi",
+    "names": {},
+    "near": false,
+    "district": "Kilinochchi",
+    "lat": 9.3581,
+    "lon": 80.3307
+   },
+   "rain_steps": [
+    45.0,
+    121.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Karainagar",
+    "names": {
+     "ta": "காரைநகர்"
+    },
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.7355,
+    "lon": 79.8734
+   },
+   "rain_steps": [
+    51.0,
+    131.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Karaitivu",
+    "names": {
+     "ta": "காரைதீவு"
+    },
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.373,
+    "lon": 81.8323
+   },
+   "rain_steps": [
+    68.0,
+    156.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Karandeniya",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.3007,
+    "lon": 80.0986
+   },
+   "rain_steps": [
+    62.0,
+    148.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Karuwalagaswewa",
+    "names": {},
+    "near": false,
+    "district": "Puttalam",
+    "lat": 8.1185,
+    "lon": 79.9979
+   },
+   "rain_steps": [
+    54.0,
+    135.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Katana",
+    "names": {},
+    "near": false,
+    "district": "Gampaha",
+    "lat": 7.1935,
+    "lon": 79.8875
+   },
+   "rain_steps": [
+    51.0,
+    131.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Katharagama",
+    "names": {
+     "ta": "கதிர்காமம்",
+     "si": "කතරගම"
+    },
+    "near": false,
+    "district": "Monaragala",
+    "lat": 6.4954,
+    "lon": 81.391
+   },
+   "rain_steps": [
+    70.0,
+    160.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kattankudy",
+    "names": {
+     "ta": "காத்தான்குடி",
+     "si": "කාත්තන්කුඩි"
+    },
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 7.6827,
+    "lon": 81.7303
+   },
+   "rain_steps": [
+    49.0,
+    126.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Katuwana",
+    "names": {},
+    "near": false,
+    "district": "Hambantota",
+    "lat": 6.2633,
+    "lon": 80.7133
+   },
+   "rain_steps": [
+    83.0,
+    179.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kebithigollewa",
+    "names": {
+     "ta": "கெப்பிட்டிக்கொல்லாவை",
+     "si": "කැඹිතිගොල්ලෑව"
+    },
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.7158,
+    "lon": 80.7062
+   },
+   "rain_steps": [
+    103.0,
+    208.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kegalle",
+    "names": {
+     "ta": "கேகாலை",
+     "si": "කෑගල්ල"
+    },
+    "near": false,
+    "district": "Kegalle",
+    "lat": 7.2081,
+    "lon": 80.3663
+   },
+   "rain_steps": [
+    68.0,
+    157.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kekirawa",
+    "names": {
+     "ta": "கெக்கிராவை",
+     "si": "කැකිරාව"
+    },
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.0592,
+    "lon": 80.622
+   },
+   "rain_steps": [
+    84.0,
+    181.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kelaniya",
+    "names": {
+     "ta": "களனி",
+     "si": "කැලණිය"
+    },
+    "near": false,
+    "district": "Gampaha",
+    "lat": 6.9699,
+    "lon": 79.9078
+   },
+   "rain_steps": [
+    43.0,
+    118.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kesbewa",
+    "names": {
+     "ta": "கெஸ்பேவா",
+     "si": "කැස්බැව"
+    },
+    "near": false,
+    "district": "Colombo",
+    "lat": 6.8025,
+    "lon": 79.9262
+   },
+   "rain_steps": [
+    51.0,
+    130.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kinniya",
+    "names": {
+     "ta": "கிண்ணியா"
+    },
+    "near": false,
+    "district": "Trincomalee",
+    "lat": 8.4346,
+    "lon": 81.1616
+   },
+   "rain_steps": [
+    54.0,
+    135.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kiriella",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.7574,
+    "lon": 80.2733
+   },
+   "rain_steps": [
+    47.0,
+    124.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kirinda Puhulwella",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 6.0463,
+    "lon": 80.6344
+   },
+   "rain_steps": [
+    66.0,
+    154.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kobeigane",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.684,
+    "lon": 80.098
+   },
+   "rain_steps": [
+    57.0,
+    140.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kolonna",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.3903,
+    "lon": 80.6774
+   },
+   "rain_steps": [
+    76.0,
+    169.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kolonnawa",
+    "names": {
+     "ta": "கொலன்னாவ",
+     "si": "කොලොන්නාව"
+    },
+    "near": false,
+    "district": "Colombo",
+    "lat": 6.9342,
+    "lon": 79.9132
+   },
+   "rain_steps": [
+    45.0,
+    120.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Koralai Pattu Central",
+    "names": {},
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 7.9137,
+    "lon": 81.5256
+   },
+   "rain_steps": [
+    59.0,
+    144.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Koralai Pattu North",
+    "names": {},
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 8.085,
+    "lon": 81.3926
+   },
+   "rain_steps": [
+    58.0,
+    142.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Koralai Pattu South",
+    "names": {},
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 7.8593,
+    "lon": 81.363
+   },
+   "rain_steps": [
+    50.0,
+    128.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kotapola",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 6.3223,
+    "lon": 80.5372
+   },
+   "rain_steps": [
+    65.0,
+    153.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kotawehera",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.8655,
+    "lon": 80.1223
+   },
+   "rain_steps": [
+    64.0,
+    150.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kothmale",
+    "names": {},
+    "near": false,
+    "district": "Nuwara Eliya",
+    "lat": 7.0379,
+    "lon": 80.6538
+   },
+   "rain_steps": [
+    70.0,
+    160.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kuchchaweli",
+    "names": {
+     "ta": "குச்சவெளி"
+    },
+    "near": false,
+    "district": "Trincomalee",
+    "lat": 8.8143,
+    "lon": 81.0452
+   },
+   "rain_steps": [
+    60.0,
+    144.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kuliyapitiya East",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.4688,
+    "lon": 80.1671
+   },
+   "rain_steps": [
+    61.0,
+    146.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kuliyapitiya West",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.4725,
+    "lon": 80.053
+   },
+   "rain_steps": [
+    56.0,
+    138.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kundasale",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.3049,
+    "lon": 80.707
+   },
+   "rain_steps": [
+    74.0,
+    166.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kurunegala",
+    "names": {
+     "ta": "குருணாகல்",
+     "si": "කුරුණෑගල"
+    },
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.4592,
+    "lon": 80.3479
+   },
+   "rain_steps": [
+    67.0,
+    156.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Kuruvita",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.7994,
+    "lon": 80.353
+   },
+   "rain_steps": [
+    53.0,
+    134.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Laggala",
+    "names": {},
+    "near": false,
+    "district": "Matale",
+    "lat": 7.5554,
+    "lon": 80.8061
+   },
+   "rain_steps": [
+    70.0,
+    159.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Lahugala",
+    "names": {
+     "si": "ලාහුගල"
+    },
+    "near": false,
+    "district": "Ampara",
+    "lat": 6.7469,
+    "lon": 81.6979
+   },
+   "rain_steps": [
+    65.0,
+    152.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Lankapura",
+    "names": {},
+    "near": false,
+    "district": "Polonnaruwa",
+    "lat": 8.0574,
+    "lon": 81.0935
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Lunugala",
+    "names": {},
+    "near": false,
+    "district": "Badulla",
+    "lat": 7.0378,
+    "lon": 81.1858
+   },
+   "rain_steps": [
+    82.0,
+    178.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Lunugamwehera",
+    "names": {},
+    "near": false,
+    "district": "Hambantota",
+    "lat": 6.3313,
+    "lon": 81.1531
+   },
+   "rain_steps": [
+    55.0,
+    136.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Madampe",
+    "names": {},
+    "near": false,
+    "district": "Puttalam",
+    "lat": 7.5178,
+    "lon": 79.8624
+   },
+   "rain_steps": [
+    47.0,
+    123.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Madhu",
+    "names": {},
+    "near": false,
+    "district": "Mannar",
+    "lat": 8.8462,
+    "lon": 80.2237
+   },
+   "rain_steps": [
+    58.0,
+    142.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Madulla",
+    "names": {},
+    "near": false,
+    "district": "Monaragala",
+    "lat": 7.1596,
+    "lon": 81.4282
+   },
+   "rain_steps": [
+    103.0,
+    208.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Madurawala",
+    "names": {},
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.6513,
+    "lon": 80.0915
+   },
+   "rain_steps": [
+    51.0,
+    131.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mahakumbukkadawala",
+    "names": {},
+    "near": false,
+    "district": "Puttalam",
+    "lat": 7.8485,
+    "lon": 79.903
+   },
+   "rain_steps": [
+    57.0,
+    139.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mahaoya",
+    "names": {
+     "ta": "மகாஓயா"
+    },
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.5613,
+    "lon": 81.3467
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mahara",
+    "names": {},
+    "near": false,
+    "district": "Gampaha",
+    "lat": 7.029,
+    "lon": 80.0123
+   },
+   "rain_steps": [
+    42.0,
+    115.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Maharagama",
+    "names": {
+     "ta": "மகரகம",
+     "si": "මහරගම"
+    },
+    "near": false,
+    "district": "Colombo",
+    "lat": 6.8563,
+    "lon": 79.9399
+   },
+   "rain_steps": [
+    48.0,
+    126.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mahawewa",
+    "names": {},
+    "near": false,
+    "district": "Puttalam",
+    "lat": 7.455,
+    "lon": 79.8482
+   },
+   "rain_steps": [
+    46.0,
+    123.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mahawilachchiya",
+    "names": {},
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.5388,
+    "lon": 80.1782
+   },
+   "rain_steps": [
+    103.0,
+    208.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mahiyanganaya",
+    "names": {},
+    "near": false,
+    "district": "Badulla",
+    "lat": 7.4368,
+    "lon": 81.0812
+   },
+   "rain_steps": [
+    84.0,
+    181.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Maho",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.8053,
+    "lon": 80.2884
+   },
+   "rain_steps": [
+    103.0,
+    208.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Malimbada",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 6.0191,
+    "lon": 80.4971
+   },
+   "rain_steps": [
+    62.0,
+    147.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mallawapitiya",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.4681,
+    "lon": 80.3886
+   },
+   "rain_steps": [
+    67.0,
+    155.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Manmunai North",
+    "names": {},
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 7.7389,
+    "lon": 81.6709
+   },
+   "rain_steps": [
+    51.0,
+    131.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Manmunai West",
+    "names": {},
+    "near": false,
+    "district": "Batticaloa",
+    "lat": 7.6326,
+    "lon": 81.5961
+   },
+   "rain_steps": [
+    51.0,
+    130.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mannar Town",
+    "names": {},
+    "near": false,
+    "district": "Mannar",
+    "lat": 8.8976,
+    "lon": 79.9905
+   },
+   "rain_steps": [
+    52.0,
+    131.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Manthai East",
+    "names": {},
+    "near": false,
+    "district": "Mullaitivu",
+    "lat": 9.0536,
+    "lon": 80.3075
+   },
+   "rain_steps": [
+    68.0,
+    157.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Manthai West",
+    "names": {},
+    "near": false,
+    "district": "Mannar",
+    "lat": 9.027,
+    "lon": 80.1096
+   },
+   "rain_steps": [
+    52.0,
+    131.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Maritimepattu",
+    "names": {},
+    "near": false,
+    "district": "Mullaitivu",
+    "lat": 9.1645,
+    "lon": 80.7909
+   },
+   "rain_steps": [
+    48.0,
+    126.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Maspotha",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.5576,
+    "lon": 80.3225
+   },
+   "rain_steps": [
+    64.0,
+    150.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Matale",
+    "names": {
+     "ta": "மாத்தளை",
+     "si": "මාතලේ"
+    },
+    "near": false,
+    "district": "Matale",
+    "lat": 7.5404,
+    "lon": 80.6281
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Matara Four Gravets",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 5.9626,
+    "lon": 80.5612
+   },
+   "rain_steps": [
+    64.0,
+    150.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Matugama",
+    "names": {},
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.4878,
+    "lon": 80.089
+   },
+   "rain_steps": [
+    53.0,
+    133.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mawanella",
+    "names": {},
+    "near": false,
+    "district": "Kegalle",
+    "lat": 7.2298,
+    "lon": 80.4699
+   },
+   "rain_steps": [
+    70.0,
+    160.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mawathagama",
+    "names": {
+     "si": "මාවතගම"
+    },
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.4243,
+    "lon": 80.4432
+   },
+   "rain_steps": [
+    71.0,
+    161.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Medadumbara",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.3024,
+    "lon": 80.7981
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Medagama",
+    "names": {},
+    "near": false,
+    "district": "Monaragala",
+    "lat": 7.0522,
+    "lon": 81.2905
+   },
+   "rain_steps": [
+    86.0,
+    184.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Medawachchiya",
+    "names": {
+     "ta": "மேடவாச்சியா"
+    },
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.5883,
+    "lon": 80.4945
+   },
+   "rain_steps": [
+    84.0,
+    181.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Medirigiriya",
+    "names": {
+     "si": "මැදිරිගිරිය"
+    },
+    "near": false,
+    "district": "Polonnaruwa",
+    "lat": 8.1839,
+    "lon": 81.038
+   },
+   "rain_steps": [
+    84.0,
+    181.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Meegahakiula",
+    "names": {},
+    "near": false,
+    "district": "Badulla",
+    "lat": 7.1254,
+    "lon": 81.0805
+   },
+   "rain_steps": [
+    86.0,
+    184.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mihinthale",
+    "names": {},
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.3486,
+    "lon": 80.5426
+   },
+   "rain_steps": [
+    86.0,
+    184.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Millaniya",
+    "names": {},
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.6582,
+    "lon": 80.0295
+   },
+   "rain_steps": [
+    51.0,
+    130.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Minipe",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.347,
+    "lon": 80.9478
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Minuwangoda",
+    "names": {
+     "ta": "மினுவந்கொட",
+     "si": "මිනුවන්ගොඩ"
+    },
+    "near": false,
+    "district": "Gampaha",
+    "lat": 7.1549,
+    "lon": 79.9767
+   },
+   "rain_steps": [
+    47.0,
+    125.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mirigama",
+    "names": {},
+    "near": false,
+    "district": "Gampaha",
+    "lat": 7.2247,
+    "lon": 80.121
+   },
+   "rain_steps": [
+    65.0,
+    152.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Monaragala",
+    "names": {
+     "ta": "மொணராகலை",
+     "si": "මොනරාගල"
+    },
+    "near": false,
+    "district": "Monaragala",
+    "lat": 6.8315,
+    "lon": 81.3527
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Moratuwa",
+    "names": {},
+    "near": false,
+    "district": "Colombo",
+    "lat": 6.7822,
+    "lon": 79.889
+   },
+   "rain_steps": [
+    52.0,
+    133.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Morawewa",
+    "names": {},
+    "near": false,
+    "district": "Trincomalee",
+    "lat": 8.6259,
+    "lon": 81.0168
+   },
+   "rain_steps": [
+    71.0,
+    161.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Mulatiyana",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 6.1471,
+    "lon": 80.5847
+   },
+   "rain_steps": [
+    69.0,
+    159.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Musali",
+    "names": {},
+    "near": false,
+    "district": "Mannar",
+    "lat": 8.6762,
+    "lon": 80.0184
+   },
+   "rain_steps": [
+    61.0,
+    147.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Muthur",
+    "names": {},
+    "near": false,
+    "district": "Trincomalee",
+    "lat": 8.4315,
+    "lon": 81.2878
+   },
+   "rain_steps": [
+    54.0,
+    135.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Nachchaduwa",
+    "names": {},
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.253,
+    "lon": 80.4199
+   },
+   "rain_steps": [
+    68.0,
+    157.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Nagoda",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.1991,
+    "lon": 80.3108
+   },
+   "rain_steps": [
+    57.0,
+    140.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Nallur",
+    "names": {
+     "ta": "நல்லூர்"
+    },
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.6684,
+    "lon": 80.0466
+   },
+   "rain_steps": [
+    46.0,
+    123.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Nanaddan",
+    "names": {},
+    "near": false,
+    "district": "Mannar",
+    "lat": 8.8345,
+    "lon": 79.9928
+   },
+   "rain_steps": [
+    52.0,
+    131.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Narammala",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.397,
+    "lon": 80.1909
+   },
+   "rain_steps": [
+    68.0,
+    157.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Nattandiya",
+    "names": {},
+    "near": false,
+    "district": "Puttalam",
+    "lat": 7.3965,
+    "lon": 79.8721
+   },
+   "rain_steps": [
+    48.0,
+    126.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Naula",
+    "names": {},
+    "near": false,
+    "district": "Matale",
+    "lat": 7.6883,
+    "lon": 80.7059
+   },
+   "rain_steps": [
+    76.0,
+    169.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Navithanveli",
+    "names": {},
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.4192,
+    "lon": 81.761
+   },
+   "rain_steps": [
+    61.0,
+    146.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Nawagattegama",
+    "names": {
+     "ta": "நவகத்தேகமை",
+     "si": "නවගත්තේගම"
+    },
+    "near": false,
+    "district": "Puttalam",
+    "lat": 8.0123,
+    "lon": 80.0865
+   },
+   "rain_steps": [
+    65.0,
+    152.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Negombo",
+    "names": {
+     "ta": "நீர்கொழும்பு",
+     "si": "මීගමුව"
+    },
+    "near": false,
+    "district": "Gampaha",
+    "lat": 7.2126,
+    "lon": 79.8425
+   },
+   "rain_steps": [
+    49.0,
+    128.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Neluwa",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.3599,
+    "lon": 80.4086
+   },
+   "rain_steps": [
+    57.0,
+    139.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Nikaweratiya",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.7628,
+    "lon": 80.1437
+   },
+   "rain_steps": [
+    59.0,
+    143.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Nintavur",
+    "names": {},
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.3266,
+    "lon": 81.8383
+   },
+   "rain_steps": [
+    68.0,
+    157.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Nivithigala",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.569,
+    "lon": 80.4552
+   },
+   "rain_steps": [
+    50.0,
+    128.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Niyagama",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.3017,
+    "lon": 80.2503
+   },
+   "rain_steps": [
+    53.0,
+    133.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Nochchiyagama",
+    "names": {
+     "ta": "நொச்சியாகமை"
+    },
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.3323,
+    "lon": 80.1224
+   },
+   "rain_steps": [
+    92.0,
+    192.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Nuwara Eliya",
+    "names": {
+     "ta": "நுவரெலியா",
+     "si": "නුවරඑළිය"
+    },
+    "near": false,
+    "district": "Nuwara Eliya",
+    "lat": 6.9067,
+    "lon": 80.73
+   },
+   "rain_steps": [
+    26.0,
+    88.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Nuwaragam Palatha Central",
+    "names": {},
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.4151,
+    "lon": 80.3497
+   },
+   "rain_steps": [
+    61.0,
+    147.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Nuwaragam Palatha East",
+    "names": {},
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.3082,
+    "lon": 80.4463
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Oddusuddan",
+    "names": {
+     "ta": "ஒட்டுசுட்டான்"
+    },
+    "near": false,
+    "district": "Mullaitivu",
+    "lat": 9.2003,
+    "lon": 80.5325
+   },
+   "rain_steps": [
+    54.0,
+    135.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Okewela",
+    "names": {},
+    "near": false,
+    "district": "Hambantota",
+    "lat": 6.1195,
+    "lon": 80.7082
+   },
+   "rain_steps": [
+    70.0,
+    160.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Opanayake",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.6097,
+    "lon": 80.6237
+   },
+   "rain_steps": [
+    54.0,
+    136.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Pachchilaipalli",
+    "names": {},
+    "near": false,
+    "district": "Kilinochchi",
+    "lat": 9.5884,
+    "lon": 80.358
+   },
+   "rain_steps": [
+    55.0,
+    136.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Padavi Sri Pura",
+    "names": {},
+    "near": false,
+    "district": "Trincomalee",
+    "lat": 8.915,
+    "lon": 80.8541
+   },
+   "rain_steps": [
+    86.0,
+    184.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Padaviya",
+    "names": {
+     "ta": "படவியா",
+     "si": "පදවිය"
+    },
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.8504,
+    "lon": 80.7841
+   },
+   "rain_steps": [
+    86.0,
+    184.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Padiyathalawa",
+    "names": {},
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.4271,
+    "lon": 81.2591
+   },
+   "rain_steps": [
+    92.0,
+    192.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Padukka",
+    "names": {},
+    "near": false,
+    "district": "Colombo",
+    "lat": 6.8336,
+    "lon": 80.1196
+   },
+   "rain_steps": [
+    57.0,
+    140.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Palagala",
+    "names": {},
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 7.9052,
+    "lon": 80.5354
+   },
+   "rain_steps": [
+    75.0,
+    167.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Palindanuwara",
+    "names": {},
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.5059,
+    "lon": 80.2717
+   },
+   "rain_steps": [
+    45.0,
+    121.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Pallama",
+    "names": {},
+    "near": false,
+    "district": "Puttalam",
+    "lat": 7.7299,
+    "lon": 79.9319
+   },
+   "rain_steps": [
+    56.0,
+    139.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Pallepola",
+    "names": {},
+    "near": false,
+    "district": "Matale",
+    "lat": 7.6467,
+    "lon": 80.5976
+   },
+   "rain_steps": [
+    79.0,
+    174.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Palugaswewa",
+    "names": {},
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.0813,
+    "lon": 80.7181
+   },
+   "rain_steps": [
+    92.0,
+    192.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Panadura",
+    "names": {},
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.7153,
+    "lon": 79.921
+   },
+   "rain_steps": [
+    50.0,
+    129.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Panduwasnuwara East",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.5566,
+    "lon": 80.1413
+   },
+   "rain_steps": [
+    64.0,
+    151.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Panduwasnuwara West",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.5995,
+    "lon": 80.0757
+   },
+   "rain_steps": [
+    61.0,
+    147.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Pannala",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.362,
+    "lon": 80.0285
+   },
+   "rain_steps": [
+    57.0,
+    139.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Panvila",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.4093,
+    "lon": 80.7396
+   },
+   "rain_steps": [
+    70.0,
+    160.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Pasbagekorale",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.0182,
+    "lon": 80.5342
+   },
+   "rain_steps": [
+    67.0,
+    156.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Pasgoda",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 6.276,
+    "lon": 80.6065
+   },
+   "rain_steps": [
+    73.0,
+    165.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Passara",
+    "names": {},
+    "near": false,
+    "district": "Badulla",
+    "lat": 6.9644,
+    "lon": 81.1458
+   },
+   "rain_steps": [
+    86.0,
+    184.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Pathadumbara",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.3504,
+    "lon": 80.6593
+   },
+   "rain_steps": [
+    73.0,
+    165.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Pathahewaheta",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.2294,
+    "lon": 80.704
+   },
+   "rain_steps": [
+    76.0,
+    168.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Pelmadulla",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.6353,
+    "lon": 80.507
+   },
+   "rain_steps": [
+    49.0,
+    127.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Pitabaddara",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 6.239,
+    "lon": 80.4709
+   },
+   "rain_steps": [
+    60.0,
+    144.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Polgahawela",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.3746,
+    "lon": 80.3076
+   },
+   "rain_steps": [
+    65.0,
+    152.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Polpitigama",
+    "names": {
+     "ta": "பொல்பித்திகமை",
+     "si": "පොල්පිතිගම"
+    },
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.8029,
+    "lon": 80.4262
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Poojapitiya",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.4001,
+    "lon": 80.5638
+   },
+   "rain_steps": [
+    73.0,
+    164.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Poonakary",
+    "names": {},
+    "near": false,
+    "district": "Kilinochchi",
+    "lat": 9.3978,
+    "lon": 80.1719
+   },
+   "rain_steps": [
+    52.0,
+    131.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Pottuvil",
+    "names": {
+     "ta": "பொத்துவில்",
+     "si": "පොතුවිල"
+    },
+    "near": false,
+    "district": "Ampara",
+    "lat": 6.9504,
+    "lon": 81.7832
+   },
+   "rain_steps": [
+    61.0,
+    147.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Puthukkudiyiruppu",
+    "names": {
+     "ta": "புதுக்குடியிருப்பு",
+     "si": "පුදුකුඩිරිප්පු"
+    },
+    "near": false,
+    "district": "Mullaitivu",
+    "lat": 9.3134,
+    "lon": 80.636
+   },
+   "rain_steps": [
+    56.0,
+    138.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Puttalam",
+    "names": {
+     "ta": "புத்தளம்",
+     "si": "පුත්තලම"
+    },
+    "near": false,
+    "district": "Puttalam",
+    "lat": 8.0263,
+    "lon": 79.8616
+   },
+   "rain_steps": [
+    50.0,
+    128.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Rajanganaya",
+    "names": {},
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.1853,
+    "lon": 80.1774
+   },
+   "rain_steps": [
+    73.0,
+    164.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Rambewa",
+    "names": {
+     "ta": "இறம்பாவை"
+    },
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.4752,
+    "lon": 80.5484
+   },
+   "rain_steps": [
+    99.0,
+    202.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Rambukkana",
+    "names": {},
+    "near": false,
+    "district": "Kegalle",
+    "lat": 7.3244,
+    "lon": 80.3838
+   },
+   "rain_steps": [
+    71.0,
+    161.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Rasnayakapura",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.765,
+    "lon": 80.0226
+   },
+   "rain_steps": [
+    56.0,
+    138.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ratmalana",
+    "names": {},
+    "near": false,
+    "district": "Colombo",
+    "lat": 6.8267,
+    "lon": 79.8759
+   },
+   "rain_steps": [
+    50.0,
+    129.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ratnapura",
+    "names": {
+     "ta": "இரத்தினபுரி",
+     "si": "රත්නපුර"
+    },
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.7312,
+    "lon": 80.4806
+   },
+   "rain_steps": [
+    37.0,
+    108.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Rattota",
+    "names": {},
+    "near": false,
+    "district": "Matale",
+    "lat": 7.486,
+    "lon": 80.6834
+   },
+   "rain_steps": [
+    76.0,
+    169.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Rideegama",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.5168,
+    "lon": 80.5164
+   },
+   "rain_steps": [
+    79.0,
+    173.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Rideemaliyadda",
+    "names": {},
+    "near": false,
+    "district": "Badulla",
+    "lat": 7.2737,
+    "lon": 81.1267
+   },
+   "rain_steps": [
+    92.0,
+    192.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ruwanwella",
+    "names": {},
+    "near": false,
+    "district": "Kegalle",
+    "lat": 7.0638,
+    "lon": 80.2165
+   },
+   "rain_steps": [
+    54.0,
+    135.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Sainthamaruthu",
+    "names": {
+     "ta": "சாய்ந்தமருது"
+    },
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.3917,
+    "lon": 81.831
+   },
+   "rain_steps": [
+    68.0,
+    156.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Sammanthurai",
+    "names": {
+     "ta": "சம்மாந்துறை"
+    },
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.3267,
+    "lon": 81.7649
+   },
+   "rain_steps": [
+    70.0,
+    159.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Seethawaka",
+    "names": {},
+    "near": false,
+    "district": "Colombo",
+    "lat": 6.9224,
+    "lon": 80.1451
+   },
+   "rain_steps": [
+    52.0,
+    131.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Seruvila",
+    "names": {},
+    "near": false,
+    "district": "Trincomalee",
+    "lat": 8.2946,
+    "lon": 81.2523
+   },
+   "rain_steps": [
+    55.0,
+    136.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Sevanagala",
+    "names": {},
+    "near": false,
+    "district": "Monaragala",
+    "lat": 6.3759,
+    "lon": 80.9282
+   },
+   "rain_steps": [
+    92.0,
+    192.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Siyambalanduwa",
+    "names": {},
+    "near": false,
+    "district": "Monaragala",
+    "lat": 6.849,
+    "lon": 81.525
+   },
+   "rain_steps": [
+    58.0,
+    142.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Sooriyawewa",
+    "names": {},
+    "near": false,
+    "district": "Hambantota",
+    "lat": 6.292,
+    "lon": 81.0126
+   },
+   "rain_steps": [
+    97.0,
+    200.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Soranathota",
+    "names": {},
+    "near": false,
+    "district": "Badulla",
+    "lat": 7.0449,
+    "lon": 81.0479
+   },
+   "rain_steps": [
+    82.0,
+    177.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Sri Jayawardanapura Kotte",
+    "names": {
+     "ta": "ஶ்ரீ ஜெயவர்த்தனபுர கோட்டை",
+     "si": "ශ්‍රී ජයවර්ධනපුර කෝට්ටේ"
+    },
+    "near": false,
+    "district": "Colombo",
+    "lat": 6.8907,
+    "lon": 79.8963
+   },
+   "rain_steps": [
+    48.0,
+    126.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Tangalle",
+    "names": {
+     "ta": "தங்காலை",
+     "si": "තංගල්ල"
+    },
+    "near": false,
+    "district": "Hambantota",
+    "lat": 6.0719,
+    "lon": 80.8239
+   },
+   "rain_steps": [
+    76.0,
+    168.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Thalawa",
+    "names": {},
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.1833,
+    "lon": 80.3786
+   },
+   "rain_steps": [
+    63.0,
+    150.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Thamankaduwa",
+    "names": {},
+    "near": false,
+    "district": "Polonnaruwa",
+    "lat": 7.8771,
+    "lon": 80.9848
+   },
+   "rain_steps": [
+    56.0,
+    138.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Thambalagamuwa",
+    "names": {},
+    "near": false,
+    "district": "Trincomalee",
+    "lat": 8.5066,
+    "lon": 81.0472
+   },
+   "rain_steps": [
+    58.0,
+    141.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Thambuththegama",
+    "names": {
+     "ta": "தம்புத்தேகமை",
+     "si": "තඹුත්තේගම"
+    },
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.1552,
+    "lon": 80.3146
+   },
+   "rain_steps": [
+    61.0,
+    147.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Thanamalwila",
+    "names": {},
+    "near": false,
+    "district": "Monaragala",
+    "lat": 6.495,
+    "lon": 80.9987
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Thawalama",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.2928,
+    "lon": 80.3535
+   },
+   "rain_steps": [
+    58.0,
+    142.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Thihagoda",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 6.0095,
+    "lon": 80.5583
+   },
+   "rain_steps": [
+    63.0,
+    149.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Thimbirigasyaya",
+    "names": {},
+    "near": false,
+    "district": "Colombo",
+    "lat": 6.8995,
+    "lon": 79.8677
+   },
+   "rain_steps": [
+    48.0,
+    125.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Thirappane",
+    "names": {},
+    "near": false,
+    "district": "Anuradhapura",
+    "lat": 8.2061,
+    "lon": 80.5548
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Thissamaharama",
+    "names": {},
+    "near": false,
+    "district": "Hambantota",
+    "lat": 6.3798,
+    "lon": 81.4499
+   },
+   "rain_steps": [
+    70.0,
+    160.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Thunukkai",
+    "names": {},
+    "near": false,
+    "district": "Mullaitivu",
+    "lat": 9.2218,
+    "lon": 80.2855
+   },
+   "rain_steps": [
+    56.0,
+    138.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Tirukkovil",
+    "names": {
+     "ta": "திருக்கோவில்"
+    },
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.0817,
+    "lon": 81.7922
+   },
+   "rain_steps": [
+    64.0,
+    150.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Town & Gravets",
+    "names": {},
+    "near": false,
+    "district": "Trincomalee",
+    "lat": 8.5822,
+    "lon": 81.1733
+   },
+   "rain_steps": [
+    56.0,
+    138.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Tumpane",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.3652,
+    "lon": 80.5126
+   },
+   "rain_steps": [
+    74.0,
+    166.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Udapalatha",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.1247,
+    "lon": 80.6038
+   },
+   "rain_steps": [
+    73.0,
+    164.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Udubaddawa",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.4803,
+    "lon": 79.9456
+   },
+   "rain_steps": [
+    51.0,
+    130.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ududumbara",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.3286,
+    "lon": 80.8734
+   },
+   "rain_steps": [
+    68.0,
+    157.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Udunuwara",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.2225,
+    "lon": 80.5576
+   },
+   "rain_steps": [
+    72.0,
+    162.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Uhana",
+    "names": {},
+    "near": false,
+    "district": "Ampara",
+    "lat": 7.4,
+    "lon": 81.5909
+   },
+   "rain_steps": [
+    65.0,
+    152.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Ukuwela",
+    "names": {},
+    "near": false,
+    "district": "Matale",
+    "lat": 7.4292,
+    "lon": 80.6367
+   },
+   "rain_steps": [
+    74.0,
+    166.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Uvaparanagama",
+    "names": {},
+    "near": false,
+    "district": "Badulla",
+    "lat": 6.966,
+    "lon": 80.9154
+   },
+   "rain_steps": [
+    88.0,
+    186.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Vadamaradchchi East",
+    "names": {},
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.6108,
+    "lon": 80.4095
+   },
+   "rain_steps": [
+    55.0,
+    136.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Vadamaradchchi South-West (Karaveddy)",
+    "names": {},
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.7759,
+    "lon": 80.1821
+   },
+   "rain_steps": [
+    48.0,
+    126.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Vadamaradchi North (Point Pedro)",
+    "names": {},
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.808,
+    "lon": 80.2167
+   },
+   "rain_steps": [
+    49.0,
+    127.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Valikamam East (Kopay)",
+    "names": {},
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.7369,
+    "lon": 80.0945
+   },
+   "rain_steps": [
+    46.0,
+    122.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Valikamam North (Thllippalai)",
+    "names": {},
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.7887,
+    "lon": 80.0395
+   },
+   "rain_steps": [
+    46.0,
+    123.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Valikamam South (Uduvil)",
+    "names": {},
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.7447,
+    "lon": 80.0321
+   },
+   "rain_steps": [
+    46.0,
+    123.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Valikamam South West (Sandilipay)",
+    "names": {},
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.7507,
+    "lon": 79.9784
+   },
+   "rain_steps": [
+    47.0,
+    124.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Valikamam West (Chankanai)",
+    "names": {},
+    "near": false,
+    "district": "Jaffna",
+    "lat": 9.7412,
+    "lon": 79.9436
+   },
+   "rain_steps": [
+    47.0,
+    125.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Vanathavilluwa",
+    "names": {},
+    "near": false,
+    "district": "Puttalam",
+    "lat": 8.3427,
+    "lon": 79.9086
+   },
+   "rain_steps": [
+    40.0,
+    112.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Vavuniya",
+    "names": {
+     "ta": "வவுனியா",
+     "si": "වවුනියාව"
+    },
+    "near": false,
+    "district": "Vavuniya",
+    "lat": 8.8344,
+    "lon": 80.4543
+   },
+   "rain_steps": [
+    61.0,
+    147.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Vavuniya North",
+    "names": {},
+    "near": false,
+    "district": "Vavuniya",
+    "lat": 9.0041,
+    "lon": 80.574
+   },
+   "rain_steps": [
+    61.0,
+    147.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Vavuniya South",
+    "names": {},
+    "near": false,
+    "district": "Vavuniya",
+    "lat": 8.6889,
+    "lon": 80.4312
+   },
+   "rain_steps": [
+    81.0,
+    176.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Vengalacheddikulam",
+    "names": {},
+    "near": false,
+    "district": "Vavuniya",
+    "lat": 8.691,
+    "lon": 80.2891
+   },
+   "rain_steps": [
+    68.0,
+    157.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Verugal",
+    "names": {},
+    "near": false,
+    "district": "Trincomalee",
+    "lat": 8.319,
+    "lon": 81.3633
+   },
+   "rain_steps": [
+    57.0,
+    140.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Walallawita",
+    "names": {},
+    "near": false,
+    "district": "Kalutara",
+    "lat": 6.4064,
+    "lon": 80.1851
+   },
+   "rain_steps": [
+    51.0,
+    130.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Walapane",
+    "names": {},
+    "near": false,
+    "district": "Nuwara Eliya",
+    "lat": 7.0924,
+    "lon": 80.8837
+   },
+   "rain_steps": [
+    86.0,
+    183.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Walasmulla",
+    "names": {},
+    "near": false,
+    "district": "Hambantota",
+    "lat": 6.1989,
+    "lon": 80.6799
+   },
+   "rain_steps": [
+    76.0,
+    169.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Warakapola",
+    "names": {},
+    "near": false,
+    "district": "Kegalle",
+    "lat": 7.2034,
+    "lon": 80.2298
+   },
+   "rain_steps": [
+    76.0,
+    169.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Wariyapola",
+    "names": {
+     "si": "වාරියපොල"
+    },
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.6619,
+    "lon": 80.2371
+   },
+   "rain_steps": [
+    64.0,
+    150.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Wattala",
+    "names": {
+     "ta": "வத்தளை",
+     "si": "වත්තල"
+    },
+    "near": false,
+    "district": "Gampaha",
+    "lat": 7.0347,
+    "lon": 79.8788
+   },
+   "rain_steps": [
+    40.0,
+    112.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Weerabugedara",
+    "names": {},
+    "near": false,
+    "district": "Kurunegala",
+    "lat": 7.4655,
+    "lon": 80.2695
+   },
+   "rain_steps": [
+    65.0,
+    153.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Weeraketiya",
+    "names": {},
+    "near": false,
+    "district": "Hambantota",
+    "lat": 6.1721,
+    "lon": 80.7699
+   },
+   "rain_steps": [
+    80.0,
+    175.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Weligama",
+    "names": {
+     "ta": "வெலிகாமம்",
+     "si": "වැලිගම"
+    },
+    "near": false,
+    "district": "Matara",
+    "lat": 5.9667,
+    "lon": 80.4426
+   },
+   "rain_steps": [
+    63.0,
+    149.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Weligepola",
+    "names": {},
+    "near": false,
+    "district": "Ratnapura",
+    "lat": 6.5411,
+    "lon": 80.7424
+   },
+   "rain_steps": [
+    67.0,
+    155.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Welikanda",
+    "names": {
+     "ta": "வெலிக்கந்தை"
+    },
+    "near": false,
+    "district": "Polonnaruwa",
+    "lat": 8.0418,
+    "lon": 81.233
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Welimada",
+    "names": {
+     "si": "වැලිමඩ"
+    },
+    "near": false,
+    "district": "Badulla",
+    "lat": 6.8601,
+    "lon": 80.8786
+   },
+   "rain_steps": [
+    86.0,
+    183.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Welioya",
+    "names": {
+     "ta": "மணலாறு",
+     "si": "වැලිඔය"
+    },
+    "near": false,
+    "district": "Mullaitivu",
+    "lat": 8.9816,
+    "lon": 80.7913
+   },
+   "rain_steps": [
+    86.0,
+    184.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Welipitiya",
+    "names": {},
+    "near": false,
+    "district": "Matara",
+    "lat": 6.0165,
+    "lon": 80.4373
+   },
+   "rain_steps": [
+    62.0,
+    147.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Welivitiya-Divitura",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.2059,
+    "lon": 80.1785
+   },
+   "rain_steps": [
+    60.0,
+    145.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Wellawaya",
+    "names": {},
+    "near": false,
+    "district": "Monaragala",
+    "lat": 6.6113,
+    "lon": 81.1202
+   },
+   "rain_steps": [
+    61.0,
+    147.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Wennappuwa",
+    "names": {},
+    "near": false,
+    "district": "Puttalam",
+    "lat": 7.3233,
+    "lon": 79.8527
+   },
+   "rain_steps": [
+    48.0,
+    126.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Wilgamuwa",
+    "names": {},
+    "near": false,
+    "district": "Matale",
+    "lat": 7.6027,
+    "lon": 80.927
+   },
+   "rain_steps": [
+    65.0,
+    152.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Yakkalamulla",
+    "names": {},
+    "near": false,
+    "district": "Galle",
+    "lat": 6.107,
+    "lon": 80.3584
+   },
+   "rain_steps": [
+    60.0,
+    145.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Yatawatta",
+    "names": {},
+    "near": false,
+    "district": "Matale",
+    "lat": 7.5475,
+    "lon": 80.5869
+   },
+   "rain_steps": [
+    78.0,
+    171.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Yatinuwara",
+    "names": {},
+    "near": false,
+    "district": "Kandy",
+    "lat": 7.2826,
+    "lon": 80.536
+   },
+   "rain_steps": [
+    70.0,
+    159.0
+   ]
+  },
+  {
+   "place": {
+    "name": "Yatiyantota",
+    "names": {},
+    "near": false,
+    "district": "Kegalle",
+    "lat": 7.0271,
+    "lon": 80.3706
+   },
+   "rain_steps": [
+    63.0,
+    149.0
+   ]
+  }
+ ],
+ "tested": [
+  {
+   "text": "Tested on 15 years of past floods: when it said High risk, there was a flood in or beside the area {high} times out of 100. When it said Medium risk, {medium} times. When it said Low risk, {low}.",
+   "values": {
+    "high": 24,
+    "medium": 8,
+    "low": 1
+   }
+  },
+  {
+   "text": "Before Cyclone Ditwah's floods in 2025, it would have said High risk at {seen} of the {all} river gauges that flooded, about {days} days before.",
+   "values": {
+    "seen": 26,
+    "all": 28,
+    "days": 3
+   }
+  },
+  {
+   "text": "It saw {seen} out of 100 floods coming, so a low risk never means no risk.",
+   "values": {
+    "seen": 51
+   }
+  }
+ ]
+}

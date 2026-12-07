@@ -41,6 +41,7 @@ def place_status(
         outlook=SimpleNamespace(at=lambda gauge: RiverOutlook(
             gauge=gauge, level=1, rain_mm=0, chance=POSSIBLE, text=phrase("It could rise.")
         )),
+        flood_risk=SimpleNamespace(at=lambda lat, lon, level: None),
         weather=SimpleNamespace(rain_mm=forecast),
         geocoder=Geocoder(),
         help_finder=None,

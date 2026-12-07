@@ -20,6 +20,12 @@ def test_different_spellings_find_the_same_division():
         ("Avissawella", "Seethawaka"),
     ]:
         assert inside(*TOWNS[official], divisions.outline(name)), name
+    assert divisions.find("Thenmaradchi") == "Thenmaradchi (Chavakachcheri)"
+
+
+def test_a_point_is_in_one_division():
+    assert DsDivisions().at(*TOWNS["Seethawaka"]) == "Seethawaka"
+    assert DsDivisions().at(6.0, 79.0) is None  # at sea
 
 
 def test_names_that_sound_alike_need_the_exact_spelling():

@@ -14,6 +14,7 @@ from ..models import (
     FloodArea, GaugeHistory, GaugeStatus, HelpPlace, MetWarning, ModelledFlood, Outlook, Place, PlaceStatus, Replay,
     Report, new_id,
 )
+from ..services import flood_risk
 from ..services.replay import ditwah
 from .deps import App, Point
 
@@ -49,7 +50,7 @@ class PlanRequest(Point):
 
 @router.get("/info")
 def info(app: App) -> dict:
-    """The hazard's warning levels and the emergency numbers, for the legend and footer."""
+    """The hazard's warning levels, the levels of risk and the emergency numbers, for the legend and footer."""
     hazard = app.hazard
     return {
         "hazard": {
@@ -58,6 +59,7 @@ def info(app: App) -> dict:
             "met_events": hazard.met_events,  # the Met warnings that matter for this hazard
             "unknown": UNKNOWN,
         },
+        "risks": flood_risk.LEVELS,
         "hotlines": [{"number": number, "name": name} for number, name in HOTLINES.items()],
     }
 
@@ -75,8 +77,17 @@ def history(app: App) -> list[GaugeHistory]:
 
 @router.get("/outlook")
 def outlook(app: App) -> Outlook | None:
-    """The rain in the next 24 hours, and which rivers may reach Alert level. Estimates, not official warnings."""
+    """The rain and the rivers that may reach Alert level in the next 24 hours, and the areas that may flood in
+    the next 3 days. Estimates, not official warnings."""
     return app.outlook.current()
+
+
+@router.get("/areas")
+def areas(app: App, response: Response) -> dict[str, dict]:
+    """The outline of every area in the outlook, by its name. Large and never changes, so browsers keep it for a
+    day."""
+    response.headers["Cache-Control"] = f"public, max-age={DAY}"
+    return app.divisions.all()
 
 
 @router.get("/replay")

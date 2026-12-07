@@ -46,8 +46,8 @@ def service(monkeypatch):
     monkeypatch.setattr("app.services.outlook.lessons", lambda: taught)
     rivers = [status("calm", 1), status("filling", 4), status("high", 5.5), status("silent", 4, hours=10), status("new", 4)]
     return OutlookService(
-        SimpleNamespace(current=lambda: rivers), SimpleNamespace(rain_mm=lambda lat, lon: (30.0, 30.0)), Geocoder(),
-        Collection(SqliteStore(":memory:"), "outlook", Outlook),
+        SimpleNamespace(current=lambda: rivers), SimpleNamespace(rain_mm=lambda lat, lon: (30.0, 30.0)),
+        SimpleNamespace(everywhere=lambda: []), Geocoder(), Collection(SqliteStore(":memory:"), "outlook", Outlook),
     )
 
 

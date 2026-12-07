@@ -15,6 +15,7 @@ from .config import Settings
 from .hazards import FLOOD, HazardProfile
 from .models import AuditEntry, Gauge, Outlook, PublicWarning, ReadingDay, Report, SavedMetWarning
 from .services.collector import Collector
+from .services.flood_risk import FloodRiskService
 from .services.met_archive import MetArchive
 from .services.outlook import OutlookService
 from .services.places import PlaceService
@@ -43,6 +44,7 @@ class Container:
     places: PlaceService
     flood_maps: FloodMaps
     flood_model: FloodModel
+    divisions: DsDivisions
     met_archive: MetArchive
     geocoder: Geocoder
     warnings: WarningDesk
@@ -70,12 +72,14 @@ def build(settings: Settings) -> Container:
         [settings.gemini_model, settings.gemini_backup_model], settings.gemini_speech_model, audit, settings.ai_enabled
     )
     help_finder = GooglePlaces(settings.maps_key) if settings.maps_key else OpenStreetMap()
-    flood_maps, flood_model = FloodMaps(), FloodModel()
-    met_archive = MetArchive(MetWarnings(DsDivisions()), Collection(store, "met_warnings", SavedMetWarning))
+    flood_maps, flood_model, divisions = FloodMaps(), FloodModel(), DsDivisions()
+    met_archive = MetArchive(MetWarnings(divisions), Collection(store, "met_warnings", SavedMetWarning))
     weather = RainForecast()
-    outlook = OutlookService(rivers, weather, geocoder, Collection(store, "outlook", Outlook))
+    flood_risk = FloodRiskService(divisions, weather, rivers)
+    outlook = OutlookService(rivers, weather, flood_risk, geocoder, Collection(store, "outlook", Outlook))
     places = PlaceService(
-        rivers, outlook, weather, geocoder, help_finder, flood_maps, flood_model, met_archive, warnings, hazard
+        rivers, outlook, flood_risk, weather, geocoder, help_finder, flood_maps, flood_model, met_archive, warnings,
+        hazard,
     )
     citizen = CitizenHelper(gemini, rivers)
     dmc = DmcReports()
@@ -87,6 +91,7 @@ def build(settings: Settings) -> Container:
         places=places,
         flood_maps=flood_maps,
         flood_model=flood_model,
+        divisions=divisions,
         met_archive=met_archive,
         geocoder=geocoder,
         warnings=warnings,

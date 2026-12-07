@@ -66,7 +66,7 @@ def _moments(gauges: list[Gauge], series: Series, usual: dict[str, float]) -> It
     start = min(points[0][0] for points in series.values()) // DAY * DAY + DAY
     end = max(points[-1][0] for points in series.values()) - DAY
     days = [datetime.fromtimestamp(time, timezone.utc).date() for time in (start, end + 2 * DAY)]
-    forecasts = {gauge.id: PastForecasts().next_day_mm(gauge.lat, gauge.lon, *days) for gauge in gauges}
+    forecasts = {gauge.id: PastForecasts().next_mm(gauge.lat, gauge.lon, *days) for gauge in gauges}
     times = {gauge.id: [time for time, _ in series[gauge.id]] for gauge in gauges}
     smooth = {gauge.id: without_spikes(series[gauge.id]) for gauge in gauges}
 

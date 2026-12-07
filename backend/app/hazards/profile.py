@@ -32,11 +32,11 @@ class HazardProfile:
         """The warning level for a gauge reading, given that gauge's own steps."""
         if not steps:
             return UNKNOWN
-        return self.levels[_steps_crossed(value, steps)]
+        return self.levels[steps_crossed(value, steps)]
 
     def assess_rain(self, mm_24h: float) -> Severity:
         """The warning level for the rain expected in the next 24 hours."""
-        return self.rain_levels[_steps_crossed(mm_24h, self.rain_steps_mm)]
+        return self.rain_levels[steps_crossed(mm_24h, self.rain_steps_mm)]
 
     def assess_met(self, warnings: Sequence[MetWarning]) -> Severity:
         """The rain level set by the Department of Meteorology's own warnings (yellow, amber, red)."""
@@ -60,6 +60,6 @@ class HazardProfile:
         return list(UNKNOWN_ADVICE if severity.rank < 0 else self.advice[severity.rank])
 
 
-def _steps_crossed(value: float, steps: Sequence[float]) -> int:
+def steps_crossed(value: float, steps: Sequence[float]) -> int:
     """How many of the ascending steps the value has reached."""
     return sum(value >= step for step in steps)

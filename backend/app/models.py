@@ -148,18 +148,34 @@ class TownRain(BaseModel):
     mm: float  # in the next 24 hours
 
 
+class FloodRisk(BaseModel):
+    """How likely an area is to flood in the next 3 days. An estimate, not an official warning."""
+
+    area: Place  # a DS division, and its middle
+    risk: Severity  # "Low risk", "Medium risk" or "High risk"
+    rain_mm: float  # the rain forecast there for the next 3 days
+    rain_steps: list[float]  # how much rain makes the risk medium, then high
+
+
 class Outlook(BaseModel):
-    """What the next 24 hours may bring: the rain around the country, and which rivers may rise."""
+    """What may come: the rain around the country and the rivers that may rise in the next 24 hours, and the
+    areas that may flood in the next 3 days."""
 
     id: str
     time: int
     rain: list[TownRain] = []
     rivers: list[RiverOutlook]  # every river at a normal level, the likeliest to rise first
-    tested: list[Phrase]  # how often it was right about the past
+    tested: list[Phrase]  # how often that was right about the past
+    areas: list[FloodRisk] = []  # every area, the most at risk first
+    areas_tested: list[Phrase] = []
 
     def rising(self) -> list[RiverOutlook]:
         """The rivers that may reach Alert level."""
         return [river for river in self.rivers if river.chance.rank > 0]
+
+    def at_risk(self) -> list[FloodRisk]:
+        """The areas that may flood."""
+        return [area for area in self.areas if area.risk.rank > 0]
 
 
 class FloodArea(BaseModel):
@@ -301,6 +317,7 @@ class PlaceStatus(BaseModel):
     gauge_distance_km: float | None
     rain: Rain | None
     outlook: RiverOutlook | None  # whether the river near here may rise; None if it can't be estimated
+    flood_risk: FloodRisk | None  # whether this area may flood; None if it can't be estimated
     warnings: list[PublicWarning]  # warnings and answers approved by a DMC officer in this app
     met_warnings: list[MetWarning]  # from the Department of Meteorology
     met_checked: bool  # false when its warnings could not be read lately, so there may be more

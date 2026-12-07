@@ -6,7 +6,8 @@
     python -m app.cli ds-divisions  # once: save the DS division outlines
     python -m app.cli help-places   # once: save Sri Lanka's hospitals, police and fire stations
     python -m app.cli ditwah        # once: save Cyclone Ditwah's river readings for the replay
-    python -m app.cli outlook       # now and then: teach the flood outlook from all past readings
+    python -m app.cli outlook       # now and then: teach the river outlook from all past readings
+    python -m app.cli flood-risk    # once: teach the flood risk from past floods (takes an hour or two)
     python -m app.cli place-names   # once: save Sri Lanka's towns, villages and district outlines
 """
 
@@ -15,6 +16,7 @@ import sys
 
 from .config import load_settings
 from .container import build
+from .services.flood_risk_training import build_file as save_flood_risk
 from .services.outlook_training import build_file as save_outlook
 from .services.replay import build_file as save_ditwah
 from .sources.ds_divisions import build_file as save_ds_divisions
@@ -25,6 +27,7 @@ from .sources.help import build_file as save_help_places
 SAVE_JOBS = {
     "ditwah": save_ditwah,
     "flood-model": build_grid,
+    "flood-risk": save_flood_risk,
     "ds-divisions": save_ds_divisions,
     "help-places": save_help_places,
     "outlook": save_outlook,

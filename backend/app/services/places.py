@@ -1,6 +1,7 @@
 """Everything a citizen sees for the place they tap on the map."""
 
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from typing import TypeVar
 
 import httpx
@@ -14,6 +15,7 @@ from ..sources.geocode import Geocoder
 from ..sources.help import HelpFinder
 from ..sources.met_warnings import covering
 from ..sources.weather import RainForecast
+from .flood_risk import FloodRiskService
 from .met_archive import MetArchive
 from .outlook import OutlookService
 from .records import WarningDesk
@@ -26,7 +28,7 @@ Result = TypeVar("Result")
 class PlaceService:
     """Joins the river, the rain (the Department of Meteorology's warning, or else the forecast),
     past floods (or, without an official map, the flood model) and official warnings for one
-    point, plus the outlook for its river and nearby help.
+    point, plus the outlook for its river and area, and nearby help.
 
     The warning level and every reason come from rules on real data, never from the AI.
     """
@@ -35,6 +37,7 @@ class PlaceService:
         self,
         rivers: RiverService,
         outlook: OutlookService,
+        flood_risk: FloodRiskService,
         weather: RainForecast,
         geocoder: Geocoder,
         help_finder: HelpFinder,
@@ -46,6 +49,7 @@ class PlaceService:
     ):
         self._rivers = rivers
         self._outlook = outlook
+        self._flood_risk = flood_risk
         self._weather = weather
         self._geocoder = geocoder
         self._help_finder = help_finder
@@ -60,10 +64,14 @@ class PlaceService:
         place = self._geocoder.name_of(lat, lon)
         gauges = self._rivers.near(lat, lon)
         gauge, distance = gauges[0] if gauges and gauges[0][1] <= NEAR_KM else (None, None)
-        rain = _or_fallback(lambda: self.rain(lat, lon), None)
-        met = _or_fallback(lambda: covering(self._met.in_force(), lat, lon, place.district), [])
+        with ThreadPoolExecutor() as pool:  # all at once, as each can take a second or two
+            asked = (
+                pool.submit(_or_fallback, lambda: self.rain(lat, lon), None),
+                pool.submit(_or_fallback, lambda: covering(self._met.in_force(), lat, lon, place.district), []),
+                pool.submit(_or_fallback, lambda: self._flood_maps.covering(lat, lon), None),
+            )
+        rain, met, past_floods = (answer.result() for answer in asked)
         met_rain = [warning for warning in met if self._hazard.sets_rain(warning)]
-        past_floods = _or_fallback(lambda: self._flood_maps.covering(lat, lon), None)
         flooded_before = past_floods is None or bool(past_floods)  # maps not reachable: stay on the safe side
         rain_level = self._rain_level(met_rain, rain, flooded_before)
         met_checked = self._met.up_to_date()
@@ -84,6 +92,7 @@ class PlaceService:
             gauge_distance_km=distance,
             rain=rain,
             outlook=reporting and self._outlook.at(reporting),
+            flood_risk=_or_fallback(lambda: self._flood_risk.at(lat, lon, severity), None),
             warnings=self._warnings.active(place.district),
             met_warnings=[warning.model_copy(update={"geometry": None}) for warning in met],  # the map has it
             met_checked=met_checked,

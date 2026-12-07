@@ -24,16 +24,33 @@ def describe_gauges(statuses: list[GaugeStatus]) -> str:
 
 
 def describe_outlook(outlook: Outlook | None) -> str:
-    """One line per river that may reach Alert level, with the numbers behind it, then how sure that is."""
+    """One line per river that may reach Alert level, with the numbers behind it, then how sure that is, and
+    the areas that may flood."""
     if not outlook or not outlook.rivers:
-        return "Whether rivers may rise in the next 24 hours can't be estimated right now."
+        return "Whether rivers may rise or areas may flood can't be estimated right now."
     lines = [
         f"- {river.text} Chance: {river.chance.label}. It is in {river.gauge.district} District, at {river.level} now. "
         f"Alert level is {river.gauge.steps[0]}. Rain forecast there: {river.rain_mm} mm."
         for river in outlook.rising()
     ] or ["None of the rivers that could be checked looks likely to reach Alert level."]
     sure = [f"How sure this is: {fact}" for fact in outlook.tested]
-    return "\n".join(["This app's own estimate for the next 24 hours, not an official warning:", *lines, *sure])
+    return "\n".join([
+        "This app's own estimate for the next 24 hours, not an official warning:", *lines, *sure,
+        *_describe_areas(outlook),
+    ])
+
+
+def _describe_areas(outlook: Outlook) -> list[str]:
+    """The areas at risk of flooding, a line for each level of risk, then how sure that is."""
+    names: dict[str, list[str]] = {}
+    for risk in outlook.at_risk():
+        names.setdefault(risk.risk.label, []).append(f"{risk.area.name} ({risk.area.district} District)")
+    return [
+        "This app's own estimate of where rain may bring floods in the next 3 days, not an official warning:",
+        *(f"{label}: {', '.join(areas)}." for label, areas in names.items()),
+        *([] if names else ["No area has more than a low risk."]),
+        *(f"How sure this is: {fact}" for fact in outlook.areas_tested),
+    ]
 
 
 def describe_place(status: PlaceStatus) -> str:
@@ -54,6 +71,13 @@ def describe_place(status: PlaceStatus) -> str:
         lines.append(f"Rain forecast: {rain.next_24h_mm} mm in the next day, {rain.next_72h_mm} mm in the next 3 days.")
     if status.outlook:
         lines.append(f"This app's own estimate for the next 24 hours, not an official warning: {status.outlook.text}")
+    if status.flood_risk:
+        risk = status.flood_risk
+        lines.append(
+            f"This app's own estimate of a flood in {risk.area.name} in the next 3 days, not an official warning: "
+            f"{risk.risk.label}. Rain forecast in or around it: {risk.rain_mm} mm. Floods become more likely from "
+            f"about {risk.rain_steps[0]} mm."
+        )
     return "\n".join([*lines, *describe_official(status.warnings, status.met_warnings)])
 
 
