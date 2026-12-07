@@ -1,6 +1,6 @@
 """Real data written out as plain facts for the AI to work from."""
 
-from ..models import GaugeStatus, MetWarning, PlaceStatus, PublicWarning, local_time
+from ..models import GaugeStatus, MetWarning, Outlook, PlaceStatus, PublicWarning, local_time
 
 
 def describe_gauges(statuses: list[GaugeStatus]) -> str:
@@ -22,6 +22,19 @@ def describe_gauges(statuses: list[GaugeStatus]) -> str:
     return "\n".join(lines)
 
 
+def describe_outlook(outlook: Outlook | None) -> str:
+    """One line per river that may reach Alert level, with the numbers behind it, then how sure that is."""
+    if not outlook or not outlook.rivers:
+        return "Whether rivers may rise in the next 24 hours can't be estimated right now."
+    lines = [
+        f"- {river.text} Chance: {river.chance.label}. It is in {river.gauge.district} District, at {river.level} now. "
+        f"Alert level is {river.gauge.steps[0]}. Rain forecast there: {river.rain_mm} mm."
+        for river in outlook.rising()
+    ] or ["None of the rivers that could be checked looks likely to reach Alert level."]
+    sure = [f"How sure this is: {fact}" for fact in outlook.tested]
+    return "\n".join(["This app's own estimate for the next 24 hours, not an official warning:", *lines, *sure])
+
+
 def describe_place(status: PlaceStatus) -> str:
     """A place: its warning level, the reasons, the numbers behind them, and what officials have said."""
     place, gauge, rain = status.place, status.gauge, status.rain
@@ -38,6 +51,8 @@ def describe_place(status: PlaceStatus) -> str:
         )
     if rain:
         lines.append(f"Rain forecast: {rain.next_24h_mm} mm in the next day, {rain.next_72h_mm} mm in the next 3 days.")
+    if status.outlook:
+        lines.append(f"This app's own estimate for the next 24 hours, not an official warning: {status.outlook.text}")
     return "\n".join([*lines, *describe_official(status.warnings, status.met_warnings)])
 
 

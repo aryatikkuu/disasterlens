@@ -6,7 +6,8 @@ import httpx
 import pytest
 
 from app.hazards import FLOOD, UNKNOWN
-from app.models import Gauge, GaugeStatus, now
+from app.models import Gauge, GaugeStatus, RiverOutlook, now, phrase
+from app.services.outlook import POSSIBLE
 from app.services.places import PlaceService
 from app.sources.geocode import Geocoder
 
@@ -36,6 +37,9 @@ def place_status(
         gauges.append(gauge("H", next_level, 30.0))
     return PlaceService(
         rivers=SimpleNamespace(near=lambda lat, lon: gauges),
+        outlook=SimpleNamespace(at=lambda gauge: RiverOutlook(
+            gauge=gauge, level=1, rain_mm=0, chance=POSSIBLE, text=phrase("It could rise.")
+        )),
         weather=SimpleNamespace(rain_mm=forecast),
         geocoder=Geocoder(),
         help_finder=None,
@@ -104,6 +108,18 @@ def test_a_silent_gauge_still_warns_but_never_says_there_is_no_danger():
         "The river gauge H on the Maduru Oya (30 km away) is at Normal level and not changing.",
     ]
     assert reasons(hours=60)[0] == "The river gauge G on the Maduru Oya (24 km away) has not reported for 2 days."
+
+
+def test_the_outlook_is_for_the_nearest_gauge_that_reports():
+    assert place_status().outlook.gauge.id == "G"
+    assert place_status(hours=10, next_level=1.0).outlook.gauge.id == "H"
+    assert place_status(hours=10).outlook is None
+    assert place_status(km=60.0).outlook is None  # too far away to say anything about this place
+
+
+def test_the_outlook_never_changes_the_level():
+    assert place_status().headline == "No flood danger now"
+    assert place_status().outlook.chance == POSSIBLE
 
 
 def test_heavy_rain_where_water_never_reached_is_be_ready_but_very_heavy_rain_is_danger():

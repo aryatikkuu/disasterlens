@@ -1,5 +1,7 @@
-"""Keeps our own copy of the public data up to date: river readings and Met warnings every
-15 minutes, plus a one-time month of river history."""
+"""Keeps our own copy of the public data up to date: river readings, Met warnings and the outlook for the
+rivers every 15 minutes, plus a one-time month of river history."""
+
+from collections.abc import Callable
 
 import httpx
 
@@ -9,6 +11,7 @@ from ..sources.geocode import Geocoder
 from ..sources.history import OpenHistory
 from ..store import Collection
 from .met_archive import MetArchive
+from .outlook import OutlookService
 from .readings import ReadingLog
 
 
@@ -23,6 +26,7 @@ class Collector:
         gauges: Collection[Gauge],
         log: ReadingLog,
         met: MetArchive,
+        outlook: OutlookService,
     ):
         self._live = live
         self._history = history
@@ -30,14 +34,20 @@ class Collector:
         self._gauges = gauges
         self._log = log
         self._met = met
+        self._outlook = outlook
 
     def collect(self, days: float = 1) -> dict:
-        """Save the latest station details, readings and Met warnings. Safe to run as often as needed."""
+        """Save the latest station details, readings, Met warnings and outlook. Safe to run as often as needed."""
         gauges, readings = self._live.fetch(days)
         for gauge in gauges:
             gauge.district = self._geocoder.name_of(gauge.lat, gauge.lon).district
             self._gauges.put(gauge)
-        return {"gauges": len(gauges), "new_readings": self._log.add(readings), "met_warnings": self._save_met()}
+        return {
+            "gauges": len(gauges),
+            "new_readings": self._log.add(readings),
+            "met_warnings": _saved(self._met.save),
+            "outlook": _saved(self._outlook.save),
+        }
 
     def backfill(self) -> dict:
         """Load the last month at once: 7 days from the official service, the rest from
@@ -46,9 +56,10 @@ class Collector:
         result["new_readings"] += self._log.add(self._history.fetch())
         return result
 
-    def _save_met(self) -> int | str:
-        """How many Met warnings were saved. A busy Met feed must not stop the river readings."""
-        try:
-            return self._met.save()
-        except (httpx.HTTPError, ValueError) as error:
-            return f"not saved this time: {error}"  # tried again on the next run
+
+def _saved(save: Callable[[], int]) -> int | str:
+    """How many were saved. A busy source must not stop the river readings."""
+    try:
+        return save()
+    except (httpx.HTTPError, ValueError) as error:
+        return f"not saved this time: {error}"  # tried again on the next run

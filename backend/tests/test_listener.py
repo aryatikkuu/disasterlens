@@ -50,6 +50,7 @@ def test_an_answer_is_drafted_from_official_facts():
         gemini,
         dmc=None,
         rivers=SimpleNamespace(current=lambda: []),
+        outlook=None,
         met=SimpleNamespace(in_force=lambda: [], up_to_date=lambda: False),
         warnings=SimpleNamespace(published=lambda: [SimpleNamespace(kind="warning", text=TEXT.model_copy(update={"en": "Leave now."}))]),
         hazard=FLOOD,

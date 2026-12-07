@@ -7,15 +7,20 @@ from google.genai import types
 from ..hazards import HazardProfile
 from ..models import Draft, Topic, WarningText
 from ..services.met_archive import MetArchive
+from ..services.outlook import OutlookService
 from ..services.records import WarningDesk
 from ..services.rivers import RiverService
 from ..sources.dmc import DmcReports
-from .facts import describe_gauges, describe_official
+from .facts import describe_gauges, describe_official, describe_outlook
 from .gemini import Gemini
 from .numbers import unknown_numbers
 
 WARNING = """Draft a public flood warning from these official facts.
 Say what is happening, where, and what people should do now."""
+
+EARLY_WARNING = """Draft an early notice to the public that these rivers may rise.
+Say which rivers, that this is an estimate and not a flood warning, and how to get ready.
+Say that they could rise, never that they will flood."""
 
 ANSWER = """Many people are asking officials: {question}
 
@@ -41,15 +46,16 @@ Fill in:
 
 
 class WarningDrafter:
-    """Turns a DMC report, the live gauges or people's questions into a three-language draft."""
+    """Turns a DMC report, the live gauges, the outlook or people's questions into a three-language draft."""
 
     def __init__(
-        self, gemini: Gemini, dmc: DmcReports, rivers: RiverService, met: MetArchive, warnings: WarningDesk,
-        hazard: HazardProfile,
+        self, gemini: Gemini, dmc: DmcReports, rivers: RiverService, outlook: OutlookService, met: MetArchive,
+        warnings: WarningDesk, hazard: HazardProfile,
     ):
         self._gemini = gemini
         self._dmc = dmc
         self._rivers = rivers
+        self._outlook = outlook
         self._met = met
         self._warnings = warnings
         self._levels = ", ".join(level.key for level in hazard.levels)
@@ -63,6 +69,14 @@ class WarningDrafter:
         """Draft from the river gauges that are above normal right now."""
         facts = describe_gauges(self._rivers.current())
         return self._draft("warning", WARNING, facts, note, "Irrigation Department gauges")
+
+    def from_outlook(self, note: str = "") -> Draft:
+        """Draft an early notice about the rivers that may rise in the next 24 hours."""
+        outlook = self._outlook.current()
+        if not outlook or not outlook.rising():
+            raise ValueError("No river looks likely to reach Alert level right now.")
+        facts = describe_outlook(outlook)
+        return self._draft("warning", EARLY_WARNING, facts, note, "The app's estimate for the next 24 hours")
 
     def answer(self, topic: Topic, note: str = "") -> Draft:
         """Draft an answer to what people are asking, from everything official we have."""

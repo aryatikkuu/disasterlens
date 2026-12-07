@@ -1,5 +1,5 @@
-"""Routes an outside timer (such as Cloud Scheduler) calls to keep the river data and Met warnings
-fresh. Hosts without one set COLLECT_EVERY_MINUTES instead, and the app runs these jobs itself."""
+"""Routes an outside timer (such as Cloud Scheduler) calls to keep the river data, Met warnings and
+outlook fresh. Hosts without one set COLLECT_EVERY_MINUTES instead, and the app runs these jobs itself."""
 
 from typing import Annotated
 
@@ -14,7 +14,7 @@ App = Annotated[Container, Depends(services)]
 
 @router.post("/collect")
 def collect(app: App) -> dict:
-    """Run every 15 minutes: save the latest gauge readings and Met warnings."""
+    """Run every 15 minutes: save the latest gauge readings and Met warnings, and work out the outlook."""
     return app.collector.collect()
 
 

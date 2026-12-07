@@ -103,6 +103,29 @@ class GaugeHistory(BaseModel):
     points: list[tuple[int, float, int]]  # (time, level, severity rank)
 
 
+class RiverOutlook(BaseModel):
+    """How likely a river is to reach Alert level in the next 24 hours. An estimate, not an official warning."""
+
+    gauge: Gauge
+    level: float  # the river's level now
+    rain_mm: float  # the rain forecast at the gauge for the next 24 hours
+    chance: Severity  # "Low", "Possible" or "Likely"
+    text: Phrase  # the same in a sentence
+
+
+class Outlook(BaseModel):
+    """The estimate for every river at a normal level, the likeliest to rise first."""
+
+    id: str
+    time: int
+    rivers: list[RiverOutlook]
+    tested: list[Phrase]  # how often it was right about the past
+
+    def rising(self) -> list[RiverOutlook]:
+        """The rivers that may reach Alert level."""
+        return [river for river in self.rivers if river.chance.rank > 0]
+
+
 class Replay(BaseModel):
     """A past flood's real river readings, to watch on the map. Never mixed with what is happening now."""
 
@@ -277,6 +300,7 @@ class PlaceStatus(BaseModel):
     gauge: GaugeStatus | None
     gauge_distance_km: float | None
     rain: Rain | None
+    outlook: RiverOutlook | None  # whether the river near here may rise; None if it can't be estimated
     warnings: list[PublicWarning]  # warnings and answers approved by a DMC officer in this app
     met_warnings: list[MetWarning]  # from the Department of Meteorology
     met_checked: bool  # false when its warnings could not be read lately, so there may be more

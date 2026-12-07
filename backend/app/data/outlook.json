@@ -1,0 +1,67 @@
+{
+ "usual": {
+  "rathnapura": 1.41,
+  "horowpothana": 1.63,
+  "baddegama": 1.38,
+  "dunamale": 1.02,
+  "kuda-oya": 1.23,
+  "thawalama": 1.59,
+  "panadugama": 2.62,
+  "glencourse": 9.62,
+  "moraketiya": 0.9,
+  "holombuwa": 0.5,
+  "padiyathalawa": 0.27,
+  "thanamalwila": 0.69,
+  "pitabeddara": 0.64,
+  "badalgama": 2.12,
+  "manampitiya": 0.38,
+  "katharagama": -0.12,
+  "magura": 1.54,
+  "moragaswewa": 0.3,
+  "peradeniya": 1.99,
+  "hanwella": 1.32,
+  "kalawellawa-millakanda": 2.62,
+  "siyambalanduwa": 0.46,
+  "urawa": 0.22,
+  "wellawaya": 0.91,
+  "weraganthota": -2.89,
+  "deraniyagala": 0.63,
+  "nawalapitiya": 1.15,
+  "giriulla": 1.05,
+  "thalgahagoda": 0.45,
+  "nakkala": 0.73,
+  "galgamuwa": 0.19,
+  "norwood": 0.63,
+  "kithulgala": 1.7,
+  "putupaula": 0.75,
+  "yaka-wewa": 0.55,
+  "thaldena": 0.35,
+  "ellagawa": 5.01,
+  "nagalagam-street": 0.518,
+  "thanthirimale": 1.32
+ },
+ "base": -7.015232547327068,
+ "weights": [
+  4.0642970672703935,
+  1.2752562446871916,
+  0.3391532206170585,
+  0.20272161842655548
+ ],
+ "tested": [
+  {
+   "text": "Tested on a year of past readings, it saw {caught} of {rises} rises to Alert level coming, usually about {hours} hours before.",
+   "values": {
+    "caught": 166,
+    "rises": 222,
+    "hours": 14
+   }
+  },
+  {
+   "text": "When it said Possible, the river rose {possible} times out of 100. When it said Likely, {likely} times.",
+   "values": {
+    "possible": 28,
+    "likely": 55
+   }
+  }
+ ]
+}

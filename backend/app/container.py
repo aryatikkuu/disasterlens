@@ -13,9 +13,10 @@ from .ai.gemini import Gemini
 from .ai.listener import Listener
 from .config import Settings
 from .hazards import FLOOD, HazardProfile
-from .models import AuditEntry, Gauge, PublicWarning, ReadingDay, Report, SavedMetWarning
+from .models import AuditEntry, Gauge, Outlook, PublicWarning, ReadingDay, Report, SavedMetWarning
 from .services.collector import Collector
 from .services.met_archive import MetArchive
+from .services.outlook import OutlookService
 from .services.places import PlaceService
 from .services.readings import ReadingLog
 from .services.records import AuditLog, ReportInbox, WarningDesk
@@ -38,6 +39,7 @@ class Container:
     settings: Settings
     hazard: HazardProfile
     rivers: RiverService
+    outlook: OutlookService
     places: PlaceService
     flood_maps: FloodMaps
     flood_model: FloodModel
@@ -68,8 +70,10 @@ def build(settings: Settings) -> Container:
     help_finder = GooglePlaces(settings.maps_key) if settings.maps_key else OpenStreetMap()
     flood_maps, flood_model = FloodMaps(), FloodModel()
     met_archive = MetArchive(MetWarnings(DsDivisions()), Collection(store, "met_warnings", SavedMetWarning))
+    weather = RainForecast()
+    outlook = OutlookService(rivers, weather, Collection(store, "outlook", Outlook))
     places = PlaceService(
-        rivers, RainForecast(), geocoder, help_finder, flood_maps, flood_model, met_archive, warnings, hazard
+        rivers, outlook, weather, geocoder, help_finder, flood_maps, flood_model, met_archive, warnings, hazard
     )
     citizen = CitizenHelper(gemini, rivers)
     dmc = DmcReports()
@@ -77,6 +81,7 @@ def build(settings: Settings) -> Container:
         settings=settings,
         hazard=hazard,
         rivers=rivers,
+        outlook=outlook,
         places=places,
         flood_maps=flood_maps,
         flood_model=flood_model,
@@ -87,11 +92,11 @@ def build(settings: Settings) -> Container:
             Collection(store, "reports", Report), citizen.check_photo if settings.ai_enabled else None
         ),
         audit=audit,
-        collector=Collector(IrrigationGauges(), OpenHistory(), geocoder, gauges, log, met_archive),
+        collector=Collector(IrrigationGauges(), OpenHistory(), geocoder, gauges, log, met_archive, outlook),
         dmc=dmc,
         gemini=gemini,
-        drafter=WarningDrafter(gemini, dmc, rivers, met_archive, warnings, hazard),
+        drafter=WarningDrafter(gemini, dmc, rivers, outlook, met_archive, warnings, hazard),
         listener=Listener(gemini, audit),
         citizen=citizen,
-        assistant=Assistant(gemini, places, rivers, geocoder),
+        assistant=Assistant(gemini, places, rivers, outlook, geocoder),
     )

@@ -40,7 +40,7 @@ def to_check(written: str, report: str) -> list[str] | None:
     """The numbers an officer is told to check in a draft made from a DMC report with this text."""
     text = WarningText(level="alert", districts=[], en=written, si="", ta="", si_back="", ta_back="")
     dmc = SimpleNamespace(pdf=lambda url: b"%PDF", text=lambda pdf: report)
-    drafter = WarningDrafter(FakeGemini(text), dmc, None, None, None, FLOOD)
+    drafter = WarningDrafter(FakeGemini(text), dmc, None, None, None, None, FLOOD)
     return drafter.from_report("url", note="Shelter at school 12").unknown_numbers
 
 
@@ -54,7 +54,7 @@ def check_rumour(*explanations: str) -> tuple[RumourVerdict, FakeGemini]:
     gemini = FakeGemini(*(RumourVerdict(verdict="unclear", explanation=text, based_on=[]) for text in explanations))
     place = PlaceStatus(
         place=Place(name="P", district="Galle", lat=6, lon=80), severity=UNKNOWN, headline="h", reasons=[], advice=[],
-        gauge=None, gauge_distance_km=None, rain=None, warnings=[], met_warnings=[], met_checked=True,
+        gauge=None, gauge_distance_km=None, rain=None, outlook=None, warnings=[], met_warnings=[], met_checked=True,
     )
     return CitizenHelper(gemini, SimpleNamespace(current=lambda: [])).check_rumour("It will reach 10 m", place, "en"), gemini
 
@@ -80,7 +80,7 @@ class FakeAgent(BaseAgent):
 
 def ask(*replies: str, audio: types.Part | None = None) -> str:
     log = SimpleNamespace(model="m", ready=lambda: None, log=lambda *entry, **more: None)
-    assistant = Assistant(log, None, None, Geocoder())
+    assistant = Assistant(log, None, None, None, Geocoder())
     assistant._runner = InMemoryRunner(agent=FakeAgent(name="fake", replies=list(replies)), app_name=APP)
     return asyncio.run(assistant.ask("s", "Is it safe at 6?", 6.9, 80.0, "en", audio))
 

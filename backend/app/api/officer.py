@@ -14,7 +14,8 @@ App = Annotated[Container, Depends(services)]
 
 
 class DraftRequest(BaseModel):
-    report_url: str | None = None  # a DMC report to draft from; None drafts from the live gauges
+    source: Literal["gauges", "outlook", "report"] = "gauges"
+    report_url: str = ""  # the DMC report to draft from
     note: str = Field(default="", max_length=500)
 
 
@@ -36,12 +37,18 @@ def dmc_reports(app: App, kind: Literal["river", "situation", "weather", "landsl
 @router.post("/drafts")
 def draft(app: App, request: DraftRequest) -> PublicWarning:
     """Ask Gemini for a three-language draft. It is saved as a draft, not sent."""
-    if request.report_url:
-        try:
-            return app.warnings.add_draft(app.drafter.from_report(request.report_url, request.note))
-        except ValueError as error:
-            raise HTTPException(status_code=400, detail=str(error)) from error
-    return app.warnings.add_draft(app.drafter.from_gauges(request.note))
+    drafter, note = app.drafter, request.note
+    try:
+        match request.source:
+            case "report":
+                made = drafter.from_report(request.report_url, note)
+            case "outlook":
+                made = drafter.from_outlook(note)
+            case "gauges":
+                made = drafter.from_gauges(note)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    return app.warnings.add_draft(made)
 
 
 @router.post("/topics")

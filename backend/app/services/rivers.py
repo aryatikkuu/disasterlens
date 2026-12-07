@@ -41,7 +41,7 @@ class RiverService:
                 time=time,
                 level=level,
                 severity=self._hazard.assess(level, gauge.steps) if age <= KNOWN else UNKNOWN,
-                rise_per_hour=_rise_per_hour(points),
+                rise_per_hour=rise_per_hour(points),
                 fresh=age <= FRESH,
             ))
         return statuses
@@ -95,7 +95,7 @@ def without_spikes(points: list[tuple[int, float]]) -> list[tuple[int, float]]:
     return list(zip([time for time, _ in points], smoothed))
 
 
-def _rise_per_hour(points: list[tuple[int, float]]) -> float | None:
+def rise_per_hour(points: list[tuple[int, float]]) -> float | None:
     """How fast the level changed over the last few hours (negative when falling)."""
     last_time, last_level = points[-1]
     earlier = [(time, level) for time, level in points if last_time - TREND_WINDOW <= time < last_time]

@@ -9,10 +9,11 @@ from google.adk.runners import InMemoryRunner
 from google.genai import types
 
 from ..config import LANGUAGES
+from ..services.outlook import OutlookService
 from ..services.places import PlaceService
 from ..services.rivers import RiverService
 from ..sources.geocode import Geocoder
-from .facts import describe_gauges, describe_place
+from .facts import describe_gauges, describe_outlook, describe_place
 from .gemini import RULES, AiFailed, Gemini
 from .numbers import TRY_AGAIN, UNSURE, unknown_numbers
 
@@ -23,6 +24,7 @@ INSTRUCTION = RULES + """
 You are DisasterLens, a flood helper for people in Sri Lanka.
 - Before answering about a place, call place_status for it. Use find_place when the person names one.
 - Approved official warnings are the final word: repeat them and never contradict them.
+- The estimate for the next 24 hours is only an estimate: say so, and say that rivers could rise, never that they will.
 - Answer in 3 to 5 short sentences, in the language the message asks for.
 - If the person sent a voice note, start by repeating their question in one short line."""
 
@@ -30,14 +32,16 @@ You are DisasterLens, a flood helper for people in Sri Lanka.
 class Assistant:
     """Keeps one conversation per browser session, in memory."""
 
-    def __init__(self, gemini: Gemini, places: PlaceService, rivers: RiverService, geocoder: Geocoder):
+    def __init__(
+        self, gemini: Gemini, places: PlaceService, rivers: RiverService, outlook: OutlookService, geocoder: Geocoder
+    ):
         self._gemini = gemini
         self._geocoder = geocoder
         agent = Agent(
             name="disasterlens_helper",
             model=gemini.model,
             instruction=INSTRUCTION,
-            tools=_tools(places, rivers, geocoder),
+            tools=_tools(places, rivers, outlook, geocoder),
         )
         self._runner = InMemoryRunner(agent=agent, app_name=APP)
 
@@ -90,7 +94,7 @@ class Assistant:
         return "\n".join(told)
 
 
-def _tools(places: PlaceService, rivers: RiverService, geocoder: Geocoder) -> list:
+def _tools(places: PlaceService, rivers: RiverService, outlook: OutlookService, geocoder: Geocoder) -> list:
     """The agent's tools. Each reads real data; the agent only puts it into words."""
 
     def place_status(latitude: float, longitude: float) -> str:
@@ -106,8 +110,12 @@ def _tools(places: PlaceService, rivers: RiverService, geocoder: Geocoder) -> li
         """Every river gauge in Sri Lanka that is above its normal level right now."""
         return describe_gauges(rivers.current())
 
+    def rivers_that_may_rise() -> str:
+        """Every river in Sri Lanka that may rise to Alert level in the next 24 hours. An estimate."""
+        return describe_outlook(outlook.current())
+
     def find_place(name: str) -> list[dict]:
         """Find a town or village in Sri Lanka by name, to get its latitude and longitude."""
         return [place.model_dump() for place in geocoder.search(name)]
 
-    return [place_status, nearest_help, rivers_above_normal, find_place]
+    return [place_status, nearest_help, rivers_above_normal, rivers_that_may_rise, find_place]

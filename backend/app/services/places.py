@@ -16,6 +16,7 @@ from ..sources.help import HelpFinder
 from ..sources.met_warnings import covering
 from ..sources.weather import RainForecast
 from .met_archive import MetArchive
+from .outlook import OutlookService
 from .records import WarningDesk
 from .rivers import HOUR, KNOWN, NEAR_KM, RiverService
 
@@ -28,7 +29,7 @@ Result = TypeVar("Result")
 class PlaceService:
     """Joins the river, the rain (the Department of Meteorology's warning, or else the forecast),
     past floods (or, without an official map, the flood model) and official warnings for one
-    point, plus nearby help.
+    point, plus the outlook for its river and nearby help.
 
     The warning level and every reason come from rules on real data, never from the AI.
     """
@@ -36,6 +37,7 @@ class PlaceService:
     def __init__(
         self,
         rivers: RiverService,
+        outlook: OutlookService,
         weather: RainForecast,
         geocoder: Geocoder,
         help_finder: HelpFinder,
@@ -46,6 +48,7 @@ class PlaceService:
         hazard: HazardProfile,
     ):
         self._rivers = rivers
+        self._outlook = outlook
         self._weather = weather
         self._geocoder = geocoder
         self._help_finder = help_finder
@@ -72,6 +75,7 @@ class PlaceService:
         severity = max(levels, key=lambda level: level.rank, default=UNKNOWN)
         if unchecked and severity.rank <= 0:
             severity = UNKNOWN  # never say there is no danger without checking both the river and the rain
+        reporting = next((status.gauge for status, km in gauges if status.fresh and km <= NEAR_KM), None)
         reasons = _reasons(gauges, met_rain, rain, past_floods or [], self._flood_model.depth_class(lat, lon))
         return PlaceStatus(
             place=place,
@@ -82,6 +86,7 @@ class PlaceService:
             gauge=gauge,
             gauge_distance_km=distance,
             rain=rain,
+            outlook=reporting and self._outlook.at(reporting),
             warnings=self._warnings.active(place.district),
             met_warnings=[warning.model_copy(update={"geometry": None}) for warning in met],  # the map has it
             met_checked=met_checked,

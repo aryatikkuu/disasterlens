@@ -10,7 +10,7 @@ from pathlib import Path
 from app.ai.numbers import UNSURE
 from app.config import HOTLINES
 from app.hazards import FLOOD, UNKNOWN
-from app.services import places, replay
+from app.services import outlook, outlook_training, places, replay
 from app.sources.flood_maps import LAYERS
 from app.sources.flood_model import DEPTHS
 from app.sources.geocode import _districts
@@ -36,7 +36,8 @@ def gaps(text: str) -> set[str]:
 
 
 SERVER_TEXTS = [
-    *texts_in(places), *texts_in(replay), UNSURE,
+    *texts_in(places), *texts_in(replay), *texts_in(outlook), *texts_in(outlook_training), UNSURE,
+    *(chance.label for chance in (outlook.LOW, outlook.POSSIBLE, outlook.LIKELY)),
     *(places._trend(rise) for rise in (-1, 0, 1)),
     *(level.label for level in (*FLOOD.levels, *FLOOD.rain_levels, UNKNOWN)),
     *FLOOD.headlines,

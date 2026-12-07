@@ -4,6 +4,7 @@ github.com/nuuuwan/lk_irrigation copies the Irrigation Department's readings eve
 so we can show a month of history from day one, longer than the official 7 days.
 """
 
+from collections import defaultdict
 from datetime import datetime
 
 from ..models import SRI_LANKA_TIME, Gauge, Reading
@@ -26,6 +27,13 @@ class OpenHistory:
             for clock, level in levels.items()
             if level is not None
         ]
+
+    def series(self, url: str) -> dict[str, list[tuple[int, float]]]:
+        """Each gauge's readings as (time, level), oldest first."""
+        series: dict[str, list[tuple[int, float]]] = defaultdict(list)
+        for reading in self.fetch(url):
+            series[reading.gauge_id].append((reading.time, reading.level))
+        return {gauge_id: sorted(points) for gauge_id, points in series.items()}
 
 
 def _to_time(day: str, clock: str) -> int:

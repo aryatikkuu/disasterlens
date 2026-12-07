@@ -1,7 +1,6 @@
 """Cyclone Ditwah (November 2025) from the real river readings, to watch on the map and to show how
 much warning the rivers gave. Built once and saved in app/data."""
 
-from collections import defaultdict
 from datetime import datetime
 from functools import cache
 from pathlib import Path
@@ -27,12 +26,12 @@ def ditwah() -> Replay:
 def build_file() -> dict:
     """Download the readings of every gauge that has warning levels, and save the replay.
     Run with: python -m app.cli ditwah"""
-    series: dict[str, list[tuple[int, float]]] = defaultdict(list)
-    for reading in OpenHistory().fetch(SINCE_NOVEMBER_2025):
-        if START <= reading.time < END:
-            series[reading.gauge_id].append((reading.time, reading.level))
-    gauges = [gauge for gauge in IrrigationGauges().fetch()[0] if gauge.steps and gauge.id in series]
-    readings = {gauge.id: without_spikes(sorted(series[gauge.id])) for gauge in gauges}
+    series = {
+        gauge_id: [point for point in points if START <= point[0] < END]
+        for gauge_id, points in OpenHistory().series(SINCE_NOVEMBER_2025).items()
+    }
+    gauges = [gauge for gauge in IrrigationGauges().fetch()[0] if gauge.steps and series.get(gauge.id)]
+    readings = {gauge.id: without_spikes(series[gauge.id]) for gauge in gauges}
 
     reached = {gauge.id: _reached(readings[gauge.id], gauge) for gauge in gauges}
     replay = Replay(
