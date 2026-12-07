@@ -10,25 +10,26 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 
 First it asks for a language and where you are: type a town or village, or use your location. Then, for that place:
 
-- **The danger in a few huge words**, on the warning level's colour, then what to do. A Listen button reads it and the AI's answers aloud, for people who can't read them.
+- **The danger in a few huge words**, on the warning level's colour, then three answers: is the river flooding now, could it flood soon, and is rain coming. Then what to do. A Listen button reads it and the AI's answers aloud, for people who can't read them.
 - **Official warnings** from the Department of Meteorology and the DMC.
+- **Whether it could flood in the next 3 days**: Low, Medium or High risk, drawn as the rain on its way against how much has brought floods to that area before. It was learnt from 15 years of recorded floods, and is always called an estimate.
 - **The rain** in the next 24 hours and 3 days.
 - **The river nearby**, drawn as water against the lines where each level starts, and whether it may rise. That estimate, from the river's level and the rain forecast, was tested on a year of past readings: it saw 166 of 222 rises coming, usually about 14 hours before. It is always called an estimate.
 - **Help**: ask a question (text or voice), the nearest hospitals, police and fire stations, report flooding or ask for rescue (photo or SOS), check a rumour, and make a family plan.
 
-Beside it is the map. It shows:
+Beside it is the map, with three tabs:
 
-- The 40 river gauges, coloured by level, with the high rivers named ("Mahaweli Ganga: Alert") and those that may rise marked ▲. A slider looks back over 30 days.
-- Land that flooded before, in blue, for rivers above normal and the place's own river. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled as an estimate.
-- The area of any heavy-rain warning, and the help nearby.
-- On its second tab, the rain forecast for the main town of each of the 25 districts.
-- A replay of Cyclone Ditwah (November 2025) from the real river readings: 19 of 39 gauges reached Major flood. It shows when the app would have warned your place.
+- **River levels**: the 40 river gauges, coloured by level, with the high rivers named ("Mahaweli Ganga: Alert") and those that may rise marked ▲. A slider looks back over 30 days. It also shows the area of any heavy-rain warning, the help nearby, and, in blue, land that flooded before, for rivers above normal and the place's own river. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled as an estimate.
+- **Where it may flood**: all 330 DS divisions, coloured by their risk in the next 3 days, with the rivers that are high now.
+- **Rain in the next 24 hours**: the forecast for the main town of each of the 25 districts.
+
+There is also a replay of Cyclone Ditwah (November 2025) from the real river readings: 19 of 39 gauges reached Major flood. It shows when the app would have warned your place.
 
 The place is kept in the address, so the link can be shared and the back button works.
 
 **`/officer/` for officers** (needs the officer key, when one is set)
 
-- The current situation, including the Department of Meteorology's warnings and the districts and DS divisions they cover.
+- The current situation, including the areas that may flood, and the Department of Meteorology's warnings with the districts and DS divisions they cover.
 - Draft warnings from live gauges, the rivers that may rise, or a DMC report (PDF), check them with English read-backs, edit, then approve.
 - What people are asking: Gemini sorts the last 48 hours of questions and rumours into topics and drafts an answer to each. Once an officer approves it, people there see it, and the rumour check and assistant use it.
 - Citizen reports and SOS calls, with a button that tells the sender an officer has seen it, and the log of every AI answer.
@@ -62,8 +63,9 @@ Data jobs, run from `backend` with `.venv/bin/python -m app.cli <job>`:
 | Job | Does |
 |---|---|
 | `backfill` | Loads the last month of river readings. Safe to run again |
-| `collect` | Saves the latest readings and Met warnings, and works out which rivers may rise |
+| `collect` | Saves the latest readings and Met warnings, and works out which rivers may rise and which areas may flood |
 | `outlook` | Teaches and tests the estimate of which rivers may rise, on all past readings. Run it again now and then |
+| `flood-risk` | Teaches and tests the estimate of which areas may flood, on past floods and rain. Takes an hour or two, as the free rain history is slow to give |
 | `ditwah` | Rebuilds the saved Cyclone Ditwah replay |
 | `flood-model` | Rebuilds the saved flood model grid |
 | `ds-divisions` | Rebuilds the saved DS division outlines |
@@ -120,7 +122,7 @@ Limits and costs of the free plan:
 - The app sleeps after 15 minutes without visitors and takes about a minute to wake. With SQLite, everything saved (readings, approved warnings, reports) is wiped each time it sleeps, restarts or redeploys. The river history is loaded again when it wakes, but Met warnings that start and end while it sleeps are missed.
 - Each workspace gets 750 free hours a month, more than one app can use. If they run out, Render pauses the app rather than charging.
 - Keep the build spend limit at $0 (**Workspace settings > Build Pipeline**). Past 500 free minutes a month, builds then stop rather than charge.
-- Bandwidth is the one cost that can reach the card: 5 GB a month is free, then $0.15 per GB, with no cap. One visit is about 0.5 MB, and a half-minute Listen about 3 MB with the forwarding page above. Render emails before the limit. Delete the service when it is no longer needed.
+- Bandwidth is the one cost that can reach the card: 5 GB a month is free, then $0.15 per GB, with no cap. A first visit is about 0.9 MB, and a half-minute Listen about 3 MB with the forwarding page above. Render emails before the limit. Delete the service when it is no longer needed.
 
 ## Deploy on Google Cloud
 
@@ -179,10 +181,11 @@ gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --
 | Irrigation Department flood maps (ArcGIS) | The land 17 past floods reached on 15 rivers |
 | EU Copernicus GloFAS global river flood hazard maps (JRC) | A modelled 1-in-100-year flood at about 90 m, for rivers without an official map. Licence ODbL 1.0: the Sri Lanka grid in `backend/app/data` is made from it and shared under the same licence |
 | Department of Meteorology warning feed (CAP, was.meteo.gov.lk) | Weather warnings in force now, in Sinhala, Tamil and English, with their districts, DS divisions and area outline. Public, no key. The feed keeps no past warnings, so each collect run saves them, and the slider shows them from the day collecting began |
-| geoBoundaries, Sri Lanka DS divisions (OCHA, from the Survey Department) | The outlines of all 330 DS divisions, to place the DS divisions a Met warning names. Licence CC BY 3.0 IGO; a trimmed copy is in `backend/app/data` |
+| geoBoundaries, Sri Lanka DS divisions (OCHA, from the Survey Department) | The outlines of all 330 DS divisions, to place the DS divisions a Met warning names and to show which areas may flood. Licence CC BY 3.0 IGO; a trimmed copy is in `backend/app/data` |
 | dmc.gov.lk | Official situation reports (PDF), for drafting |
 | MET Norway (api.met.no) | Rain forecast, used where the Department of Meteorology has no warning. Free, no key, worldwide. Licence CC BY 4.0. It asks apps to say who they are, so a copy of this app should put its own link in `backend/app/sources/weather.py` |
-| Open-Meteo (previous-runs-api.open-meteo.com) | Past rain forecasts from ECMWF's model, as they were given at the time. Only used by the `outlook` job. Free for non-commercial use, no key. Licence CC BY 4.0 |
+| DesInventar, the UN's disaster database (desinventar.net) | Floods recorded in each DS division since 1974, from the DMC. Only used by the `flood-risk` job, which downloads it (18 MB) and saves only how much rain floods each area. We found no licence on the site |
+| Open-Meteo (previous-runs-api and archive-api.open-meteo.com) | Past rain from ECMWF: forecasts as they were given at the time, and the rain that fell (ERA5). Only used by the `outlook` and `flood-risk` jobs. Free for non-commercial use, no key. Licence CC BY 4.0 |
 | OpenStreetMap towns and villages (Overpass API) and district outlines (geoBoundaries) | Place search, place names, districts and the island on the first screen. 6,880 places and 25 districts are saved in `backend/app/data`, so they work when public services are busy. Licence ODbL 1.0, shared under the same licence |
 | OpenStreetMap Nominatim | Searches for names that are not on that list |
 | OpenStreetMap hospitals, police and fire stations (Overpass API) / Google Places | Nearest help. The public Overpass servers are often too busy to ask live, so Sri Lanka's 1,418 places are saved in `backend/app/data`. Licence ODbL 1.0, shared under the same licence |
@@ -202,6 +205,9 @@ These are prototype choices, not official rules:
 | Gauges can go silent in a flood, as 13 of 39 did for a day or more in Cyclone Ditwah. A reading over 6 hours old can still show danger, but never that there is none. After 48 hours the river's level is not known, and after 7 days the gauge is left out. While the nearest gauge is silent, the next ones within 40 km are used too, up to the first that still reports | `backend/app/services/rivers.py` |
 | The estimate of which rivers may rise is a logistic regression on four things: how close the river is to Alert, how fast it rose in the last 3 hours, and the rain forecast for the next 24 hours at the gauge and over the river. It says Possible from a 20% chance and Likely from 50%. It never changes a place's level | `backend/app/services/outlook.py` |
 | It was tested two months at a time, after learning only from the other months. When it said Possible the river rose 28 times out of 100, and for Likely 55, so most of its Possibles are false alarms. In November and December 2025, with Cyclone Ditwah, it saw 40 of 46 rises coming. It can't see street floods, or rivers without a gauge | `backend/app/services/outlook_training.py` |
+| The estimate of which areas may flood is a logistic regression on two things: the rain in 3 days, and how often floods were recorded in or within 15 km of the area from 2005 to 2019. Medium risk starts at a 5% chance and High at 20%, saved as millimetres of rain for each area. A river at Alert in the area makes it at least Medium, and at Minor flood High. A place's own warning makes it at least Medium there, and the worst one High. It never changes a place's level | `backend/app/services/flood_risk.py` |
+| It was tested a year at a time, after learning only from the other years. When it said High there was a flood 24 times out of 100, for Medium 8 and for Low 1, and it saw 51 of 100 floods coming. That test used the rain that fell, as forecasts from those years are not kept, so with real forecasts it will probably do worse. With the forecasts given before Cyclone Ditwah, it would have said High at 26 of the 28 gauges that reached Minor flood, in the 3 days before. Records name a whole DS division, so it can't say which street | `backend/app/services/flood_risk_training.py` |
+| An area's rain is the forecast at the middle of a square of about 28 km, as in what was learnt. A place uses its own forecast instead when that is more | `backend/app/services/flood_risk.py` |
 | The Cyclone Ditwah replay uses today's warning levels, and river levels only: no rain or official warnings from then | `backend/app/services/replay.py` |
 | Approved warnings and answers show for 24 hours | `backend/app/services/records.py` |
 | A number Gemini writes must be in the facts it was given, exactly or rounded. Numbers written as words are not checked, and neither are family plans, which use general amounts such as litres of water | `backend/app/ai/numbers.py` |
