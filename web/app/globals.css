@@ -95,7 +95,7 @@ p.answer { margin: 4px 0 10px; white-space: pre-wrap; }
 /* Words always shown beside the markers that matter, e.g. "Kelani Ganga: Alert". */
 .leaflet-tooltip.map-tag { font-size: 14px; font-weight: 600; padding: 2px 6px; }
 .map-number { display: grid; place-items: center; }
-.map-number b { min-width: 30px; padding: 0 5px; border: 2px solid #fff; border-radius: 13px; color: #fff; font-size: 14px; line-height: 22px; text-align: center; }
+.map-number b { min-width: 24px; padding: 0 3px; border: 1px solid #fff; border-radius: 11px; color: #fff; font-size: 14px; line-height: 19px; text-align: center; }
 .map-icon { font-size: 22px; line-height: 26px; text-align: center; background: none; border: none; }
 
 /* Keep the flood model's 90 m cells sharp instead of blurring small patches away. */

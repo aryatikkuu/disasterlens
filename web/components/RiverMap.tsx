@@ -38,7 +38,7 @@ export type MapImage = {
   bounds: [[number, number], [number, number]]; // [[south, west], [north, east]]
 };
 
-const SRI_LANKA_CENTRE: [number, number] = [7.87, 80.77];
+const SRI_LANKA: [[number, number], [number, number]] = [[5.85, 79.5], [9.9, 82]]; // [[south, west], [north, east]]
 const PICKED_COLOUR = "#1f2933";
 const BASE_MAP = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 const BASE_MAP_CREDIT = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
@@ -134,16 +134,32 @@ function mapIcon(html: string, className: string): DivIcon {
   return icons.get(html)!;
 }
 
-/** Holds the Leaflet map. Used instead of react-leaflet's MapContainer, which keeps using a
+/** Holds the Leaflet map, with the whole country in view until it is moved. Used instead of react-leaflet's MapContainer, which keeps using a
  *  removed map when React re-runs effects (after a crash or a hot reload), so nothing draws. */
 function MapView({ children }: { children: ReactNode }) {
   const element = useRef<HTMLDivElement>(null);
   const [context, setContext] = useState<LeafletContextInterface | null>(null);
 
   useEffect(() => {
-    const map = new LeafletMap(element.current!, { minZoom: 7 }).setView(SRI_LANKA_CENTRE, 8);
+    const map = new LeafletMap(element.current!, { minZoom: 6.5, zoomSnap: 0.1 }); // small steps, so the country fits closely
+    let fitting = false;
+    let moved = false;
+    map.on("movestart", () => {
+      moved ||= !fitting;
+    });
+    const fit = () => {
+      map.invalidateSize();
+      if (moved) return;
+      fitting = true;
+      map.fitBounds(SRI_LANKA, { animate: false, paddingBottomRight: [0, 30] }); // above the credits
+      fitting = false;
+    };
+    fit();
+    const resized = new ResizeObserver(fit); // the map shrinks as the legend below it loads
+    resized.observe(element.current!);
     setContext(createLeafletContext(map));
     return () => {
+      resized.disconnect();
       setContext(null);
       map.remove();
     };
