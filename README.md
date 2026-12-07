@@ -68,6 +68,7 @@ Data jobs, run from `backend` with `.venv/bin/python -m app.cli <job>`:
 | `GEMINI_API_KEY` | Turns on the AI features. Without it, the data still works |
 | `GEMINI_MODEL` | Default `gemini-4-hydrogen` |
 | `GEMINI_SPEECH_MODEL` | Reads warnings aloud. Default `gemini-3.8-flash-tts` |
+| `GOOGLE_GEMINI_BASE_URL` | Sends the Gemini calls to another address, which must forward them to Google. Only needed if Google refuses the server's location (see Render below) |
 | `GOOGLE_MAPS_API_KEY` | Nearest help from Google Places. Without it, the saved OpenStreetMap list is used |
 | `OFFICER_KEY` | Locks the officer page and the data jobs. Empty leaves them open, which is only for your own computer. **Set it in any shared deployment** |
 | `STORE` | `sqlite` (default), `postgres` or `firestore` |
@@ -96,6 +97,12 @@ The live copy runs at https://disasterlens-1cni.onrender.com, on Render's free p
 4. When the build finishes, open the app's link. Each start loads the last month of river data, which takes a few minutes. The officer key is under the service's **Environment** tab.
 5. A public Git address does not deploy new pushes by itself. After pushing, click **Manual Deploy** on the service.
 
+If the AI features fail with "User location is not supported", Google is refusing that server's address. It did this to the live copy, in Singapore, in December 2026. A free Render page can forward the calls instead:
+
+1. Choose **New > Static Site** with this repository. Build command `mkdir -p relay && echo DisasterLens > relay/index.html`, publish directory `relay`.
+2. Under **Redirects/Rewrites** add a **Rewrite** from `/SECRET/*` to `https://generativelanguage.googleapis.com/*`. Make `SECRET` a long random word, so strangers can't use up your bandwidth.
+3. On the app's **Environment** tab, set `GOOGLE_GEMINI_BASE_URL` to `https://YOUR-STATIC-SITE.onrender.com/SECRET`.
+
 To keep data while the app sleeps, choose **New > Blueprint** with this repository instead. `render.yaml` adds a free Postgres database, which Render deletes 30 days after it is made unless upgraded.
 
 Limits and costs of the free plan:
@@ -103,7 +110,7 @@ Limits and costs of the free plan:
 - The app sleeps after 15 minutes without visitors and takes about a minute to wake. With SQLite, everything saved (readings, approved warnings, reports) is wiped each time it sleeps, restarts or redeploys. The river history is loaded again when it wakes, but Met warnings that start and end while it sleeps are missed.
 - Each workspace gets 750 free hours a month, more than one app can use. If they run out, Render pauses the app rather than charging.
 - Keep the build spend limit at $0 (**Workspace settings > Build Pipeline**). Past 500 free minutes a month, builds then stop rather than charge.
-- Bandwidth is the one cost that can reach the card: 5 GB a month is free, then $0.15 per GB, with no cap. One visit is about 0.5 MB, and each Listen about 1 MB. Render emails before the limit. Delete the service when it is no longer needed.
+- Bandwidth is the one cost that can reach the card: 5 GB a month is free, then $0.15 per GB, with no cap. One visit is about 0.5 MB, and a half-minute Listen about 3 MB with the forwarding page above. Render emails before the limit. Delete the service when it is no longer needed.
 
 ## Deploy on Google Cloud
 
@@ -207,7 +214,9 @@ There are no logins, and no names or phone numbers are asked for.
 | A report's place and words | Officers only |
 | A voice note | Gemini. Officers see the answer, which repeats the question |
 
-On Gemini's free tier, Google may use what it is sent to improve its products, so the screens tell people to leave out private details.
+On Gemini's free tier, `gemini-4-hydrogen` allows 20 requests a day, and one question to the assistant usually takes two or more. After that the AI features stop until the next day, and the rest keeps working.
+
+On the free tier, Google may also use what it is sent to improve its products, so the screens tell people to leave out private details.
 
 ## How the code is laid out
 
