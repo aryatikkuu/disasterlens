@@ -11,22 +11,22 @@ app/data is made from it and is shared under the same licence.
 
 import base64
 import io
-import json
 import warnings
 import zlib
+from functools import cache
 from math import cos, radians
-from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 from ..cache import cached
+from ..clock import DAY
+from ..files import DATA, read_json, save_json
 from ..models import ModelledFlood
 from .http import client
 
 TILE_URL = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP100/{}_RP100_depth_reclass.tif"
 TILES = ("ID186_N10_E70", "ID194_N10_E80")  # the two model tiles that cover Sri Lanka
 SRI_LANKA = {"west": 79.5, "south": 5.85, "east": 82.0, "north": 9.9}
-DATA = Path(__file__).parent.parent / "data"
 GRID, GRID_INFO = DATA / "flood_model_rp100.png", DATA / "flood_model_rp100.json"
 
 DEPTHS = {1: "under 1 metre", 2: "1 to 3 metres", 3: "3 to 10 metres", 4: "over 10 metres"}  # the model's classes
@@ -45,11 +45,11 @@ class FloodModel:
         inside = 0 <= x < grid.width and 0 <= y < grid.height
         return grid.getpixel((x, y)) if inside else 0
 
-    @cached(seconds=24 * 3600)
-    def around(self, lat: float, lon: float, radius_km: float = RADIUS_KM) -> ModelledFlood:
-        """A see-through picture of the modelled flood within `radius_km` of a point."""
+    @cached(seconds=DAY)
+    def around(self, lat: float, lon: float) -> ModelledFlood:
+        """A see-through picture of the modelled flood within RADIUS_KM of a point."""
         grid, info = _grid()
-        reach_lat = radius_km / KM_PER_DEGREE
+        reach_lat = RADIUS_KM / KM_PER_DEGREE
         reach_lon = reach_lat / cos(radians(lat))
         left, top = _cell(info, lat + reach_lat, lon - reach_lon)
         right, bottom = _cell(info, lat - reach_lat, lon + reach_lon)
@@ -89,18 +89,17 @@ def build_grid() -> dict:
         top = round((info["north"] - tile["north"]) / size)
         for (x, y), block in tile["blocks"].items():
             grid.paste(block, (left + x, top + y))
-    DATA.mkdir(exist_ok=True)
     grid.point(lambda value: value if value in DEPTHS else 0).save(GRID, optimize=True)  # 255 = no data
-    GRID_INFO.write_text(json.dumps(info, indent=2))
+    save_json(GRID_INFO, info)
     return {"cells": width * height, "bytes": GRID.stat().st_size}
 
 
-@cached(seconds=10**9)
+@cache
 def _grid() -> tuple[Image.Image, dict]:
     """The saved grid, loaded once."""
     grid = Image.open(GRID)
     grid.load()  # read it now, not lazily while several requests use it
-    return grid, json.loads(GRID_INFO.read_text())
+    return grid, read_json(GRID_INFO)
 
 
 def _cell(info: dict, lat: float, lon: float) -> tuple[int, int]:

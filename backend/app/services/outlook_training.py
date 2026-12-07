@@ -11,14 +11,14 @@ from datetime import date, datetime, timezone
 from statistics import mean, median
 from typing import NamedTuple
 
+from ..clock import DAY, HOUR
 from ..models import Gauge, Phrase, phrase
 from ..sources.gauges import IrrigationGauges
 from ..sources.history import SINCE_NOVEMBER_2025, OpenHistory
 from ..sources.past_rain import PastForecasts
 from .outlook import FILE, LIKELY, LOW, POSSIBLE, Lessons, in_words, river_rain, signs
-from .rivers import FRESH, HOUR, rise_per_hour, without_spikes
+from .rivers import FRESH, rise_per_hour, without_spikes
 
-DAY = 24 * HOUR
 STEP = 3 * HOUR  # how often the past is looked at
 RECENT = 12  # readings, more than enough to see how fast the river rises
 ENOUGH = 4  # readings in a day, or we can't tell whether the river reached Alert

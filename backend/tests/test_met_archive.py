@@ -2,8 +2,9 @@
 
 import httpx
 
-from app.models import MetWarning, SavedMetWarning, now
-from app.services.met_archive import DAY, MetArchive
+from app.clock import DAY, now
+from app.models import MetWarning, SavedMetWarning
+from app.services.met_archive import MetArchive
 from app.store import Collection
 from app.store.sqlite import SqliteStore
 

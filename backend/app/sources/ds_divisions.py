@@ -6,13 +6,13 @@ boundaries. Licence: Creative Commons Attribution 3.0 IGO. Refresh the saved cop
 `python -m app.cli ds-divisions`.
 """
 
-from pathlib import Path
+from functools import cache
 
-from ..cache import cached
+from ..files import DATA
 from ..spelling import letters, sounds
 from .outlines import load_outlines, save_outlines
 
-FILE = Path(__file__).parent.parent / "data" / "ds_divisions.geojson"
+FILE = DATA / "ds_divisions.geojson"
 # Names warnings have used instead of a DS division's own name, each checked on the map.
 ALIASES = {
     "Mullaitivu": "Maritimepattu",  # the town, which lies in Maritimepattu
@@ -31,7 +31,7 @@ class DsDivisions:
         return exact.get(letters(name)) or similar.get(sounds(name))
 
 
-@cached(seconds=10**9)
+@cache
 def _indexes() -> tuple[dict, dict]:
     """Every outline by its name's letters, and by how its name sounds where that is unique
     (three pairs, such as Galgamuwa and Galigamuwa, sound alike, so they need the exact name)."""

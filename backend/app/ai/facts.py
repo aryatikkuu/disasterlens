@@ -1,6 +1,7 @@
 """Real data written out as plain facts for the AI to work from."""
 
-from ..models import GaugeStatus, MetWarning, Outlook, PlaceStatus, PublicWarning, local_time
+from ..clock import local_time
+from ..models import GaugeStatus, MetWarning, Outlook, PlaceStatus, PublicWarning
 
 
 def describe_gauges(statuses: list[GaugeStatus]) -> str:

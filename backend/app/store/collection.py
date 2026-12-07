@@ -9,6 +9,10 @@ from .base import DocumentStore
 Model = TypeVar("Model", bound=BaseModel)
 
 
+class NotSaved(LookupError):
+    """Raised when something asked for is not saved, or not any more."""
+
+
 class Collection(Generic[Model]):
     """Saves and loads one kind of model. Every model must have an `id` field."""
 
@@ -20,6 +24,12 @@ class Collection(Generic[Model]):
     def get(self, doc_id: str) -> Model | None:
         doc = self._store.get(self._name, doc_id)
         return self._model.model_validate(doc) if doc else None
+
+    def require(self, doc_id: str) -> Model:
+        item = self.get(doc_id)
+        if item is None:
+            raise NotSaved("This is no longer saved. Please send it again.")
+        return item
 
     def put(self, item: Model) -> Model:
         self._store.put(self._name, item.id, item.model_dump(mode="json"))

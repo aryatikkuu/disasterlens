@@ -1,5 +1,7 @@
 """Reading the Department of Meteorology's CAP feed, and how its warnings set a place's rain level."""
 
+from types import SimpleNamespace
+
 import pytest
 
 from app.hazards import FLOOD
@@ -31,9 +33,9 @@ Divisional Secretariats: Hambantota, Padaw Iya, Nowhere</areaDesc>
 @pytest.fixture
 def met(monkeypatch) -> MetWarnings:
     """The feed reader, answered from the copies above instead of the internet."""
-    def fake_get(url: str) -> str:
-        return LIST.format(language=url.split("/")[-2]) if url.endswith("rss.xml") else CAP
-    monkeypatch.setattr(met_warnings, "_get", fake_get)
+    def fake_get(url: str) -> SimpleNamespace:
+        return SimpleNamespace(text=LIST.format(language=url.split("/")[-2]) if url.endswith("rss.xml") else CAP)
+    monkeypatch.setattr(met_warnings.client, "get", fake_get)
     return MetWarnings(DsDivisions())
 
 

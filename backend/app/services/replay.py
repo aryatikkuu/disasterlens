@@ -3,16 +3,17 @@ much warning the rivers gave. Built once and saved in app/data."""
 
 from datetime import datetime
 from functools import cache
-from pathlib import Path
 from statistics import median
 
+from ..clock import HOUR, SRI_LANKA_TIME
+from ..files import DATA
 from ..hazards import FLOOD
-from ..models import SRI_LANKA_TIME, Gauge, Phrase, Replay, phrase
+from ..models import Gauge, Phrase, Replay, phrase
 from ..sources.gauges import IrrigationGauges
 from ..sources.history import SINCE_NOVEMBER_2025, OpenHistory
-from .rivers import HOUR, summary, without_spikes
+from .rivers import summary, without_spikes
 
-FILE = Path(__file__).parent.parent / "data" / "ditwah.json"
+FILE = DATA / "ditwah.json"
 START = int(datetime(2025, 11, 25, tzinfo=SRI_LANKA_TIME).timestamp())
 END = int(datetime(2025, 12, 4, tzinfo=SRI_LANKA_TIME).timestamp())
 SILENT = 24 * HOUR  # some gauges skip every night, so only a full day without readings counts as silent

@@ -21,7 +21,6 @@ class RainForecast:
     def rain_mm(self, lat: float, lon: float) -> tuple[float, float]:
         """Total rain expected in the next 24 and 72 hours, in millimetres."""
         response = client.get(URL, params={"lat": lat, "lon": lon}, headers={"User-Agent": WHO_WE_ARE})
-        response.raise_for_status()
         periods = _periods(response.json()["properties"]["timeseries"])
         next_day, next_three_days = (
             round(sum(mm for starts, mm in periods if starts < hours), 1) for hours in (DAY, THREE_DAYS)

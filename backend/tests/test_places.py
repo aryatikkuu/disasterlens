@@ -5,8 +5,9 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
+from app.clock import now
 from app.hazards import FLOOD, UNKNOWN
-from app.models import Gauge, GaugeStatus, RiverOutlook, now, phrase
+from app.models import Gauge, GaugeStatus, RiverOutlook, phrase
 from app.services.outlook import POSSIBLE
 from app.services.places import PlaceService
 from app.sources.geocode import Geocoder

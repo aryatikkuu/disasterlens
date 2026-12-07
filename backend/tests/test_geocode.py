@@ -29,6 +29,12 @@ def test_towns_are_found_by_their_sinhala_name_and_the_start_of_their_name():
     assert Geocoder().search("Colo")[0].name == "Colombo"
 
 
+def test_nothing_is_looked_up_online_while_a_name_is_being_typed(monkeypatch):
+    monkeypatch.setattr(geocode, "_online", lambda query: pytest.fail("asked online"))
+    assert Geocoder().search("Colo", typing=True)[0].name == "Colombo"
+    assert Geocoder().search("Xyzzy", typing=True) == []
+
+
 def test_an_unlisted_name_finds_nothing_while_the_online_search_is_down():
     assert Geocoder().search("Xyzzy") == []
 

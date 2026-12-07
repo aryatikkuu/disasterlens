@@ -1,9 +1,8 @@
 """The Cyclone Ditwah replay saved in app/data, and the counts taken from it."""
 
+from app.clock import HOUR
 from app.models import Gauge
 from app.services.replay import END, START, _facts, _reached, ditwah
-
-HOUR = 3600
 
 
 def test_the_saved_replay_covers_the_cyclone():

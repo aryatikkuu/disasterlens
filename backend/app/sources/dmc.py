@@ -29,7 +29,6 @@ class DmcReports:
     def latest(self, kind: str = "river") -> list[DmcReport]:
         """The 10 newest reports of one kind (river, situation, weather or landslide)."""
         page = client.get(LISTING.format(REPORT_TYPES[kind]))
-        page.raise_for_status()
         return [
             DmcReport(title=title.strip(), kind=kind, published=f"{date} {time}", url=BASE + html.unescape(path))
             for title, date, time, path in ROW.findall(page.text)
@@ -39,9 +38,7 @@ class DmcReports:
         """Download a report. Only DMC report links are allowed, so the AI reads nothing else."""
         if not url.startswith(BASE + "/images/dmcreports/"):
             raise ValueError("Only DMC report links can be drafted from.")
-        response = client.get(url)
-        response.raise_for_status()
-        return response.content
+        return client.get(url).content
 
     def text(self, pdf: bytes) -> str:
         """The words and numbers in a report, or nothing if it is a scanned picture."""

@@ -3,6 +3,4 @@
 from .flood import FLOOD
 from .profile import UNKNOWN, HazardProfile
 
-PROFILES = {FLOOD.key: FLOOD}
-
-__all__ = ["FLOOD", "PROFILES", "UNKNOWN", "HazardProfile"]
+__all__ = ["FLOOD", "UNKNOWN", "HazardProfile"]

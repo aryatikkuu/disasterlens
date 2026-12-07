@@ -5,10 +5,9 @@ from typing import TypeVar
 
 import httpx
 
+from ..clock import DAY, HOUR, local_time, now
 from ..hazards import UNKNOWN, HazardProfile
-from ..models import (
-    FloodArea, GaugeStatus, HelpPlace, MetWarning, Phrase, PlaceStatus, Rain, Severity, local_time, now, phrase,
-)
+from ..models import FloodArea, GaugeStatus, HelpPlace, MetWarning, Phrase, PlaceStatus, Rain, Severity, phrase
 from ..sources.flood_maps import FloodMaps
 from ..sources.flood_model import DEPTHS, FloodModel
 from ..sources.geocode import Geocoder
@@ -18,9 +17,7 @@ from ..sources.weather import RainForecast
 from .met_archive import MetArchive
 from .outlook import OutlookService
 from .records import WarningDesk
-from .rivers import HOUR, KNOWN, NEAR_KM, RiverService
-
-STEADY_PER_HOUR = 0.02  # smaller changes than this count as steady, not rising or falling
+from .rivers import KNOWN, NEAR_KM, RiverService
 
 NearGauges = list[tuple[GaugeStatus, float]]  # each gauge and how far it is in km, nearest first
 Result = TypeVar("Result")
@@ -62,7 +59,7 @@ class PlaceService:
         lat, lon = _nearby(lat, lon)
         place = self._geocoder.name_of(lat, lon)
         gauges = self._rivers.near(lat, lon)
-        gauge, distance = gauges[0] if gauges else (None, None)
+        gauge, distance = gauges[0] if gauges and gauges[0][1] <= NEAR_KM else (None, None)
         rain = _or_fallback(lambda: self.rain(lat, lon), None)
         met = _or_fallback(lambda: covering(self._met.in_force(), lat, lon, place.district), [])
         met_rain = [warning for warning in met if self._hazard.sets_rain(warning)]
@@ -172,7 +169,7 @@ def _gauge_reason(status: GaugeStatus, km: float) -> Phrase:
     if age > KNOWN:
         return phrase(
             "The river gauge {gauge} on the {river} ({km} km away) has not reported for {days} days.",
-            days=round(age / (24 * HOUR)), **which,
+            days=round(age / DAY), **which,
         )
     if status.severity == UNKNOWN:
         return phrase("The river gauge {gauge} on the {river} ({km} km away) has no warning levels set.", **which)
@@ -183,13 +180,8 @@ def _gauge_reason(status: GaugeStatus, km: float) -> Phrase:
         )
     return phrase(
         "The river gauge {gauge} on the {river} ({km} km away) is at {level} level and {trend}.",
-        level=status.severity.label, trend=_trend(status.rise_per_hour), **which,
+        level=status.severity.label, trend=status.trend, **which,
     )
-
-
-def _trend(rise_per_hour: float | None) -> str:
-    rise = rise_per_hour or 0
-    return "rising" if rise > STEADY_PER_HOUR else "falling" if rise < -STEADY_PER_HOUR else "not changing"
 
 
 def _met_reason(warning: MetWarning) -> Phrase:

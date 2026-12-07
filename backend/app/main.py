@@ -13,7 +13,6 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 from google.genai import errors as gemini_errors
 
 from .ai.gemini import AiFailed, AiUnavailable
@@ -21,6 +20,8 @@ from .api import citizen, jobs, officer
 from .config import Settings, load_settings
 from .container import Container, build
 from .services.data_timer import DataTimer
+from .store import NotSaved
+from .web import WebFiles
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -36,6 +37,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"]
     )
+
+    @app.exception_handler(NotSaved)
+    def not_saved(request: Request, error: NotSaved) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, status_code=404)
 
     @app.exception_handler(AiUnavailable)
     def ai_off(request: Request, error: AiUnavailable) -> JSONResponse:
@@ -61,7 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for module in (citizen, officer, jobs):
         app.include_router(module.router)
     if Path(settings.web_dir).is_dir():
-        app.mount("/", StaticFiles(directory=settings.web_dir, html=True), name="web")
+        app.mount("/", WebFiles(directory=settings.web_dir, html=True), name="web")
     return app
 
 

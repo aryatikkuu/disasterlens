@@ -5,17 +5,15 @@ from types import SimpleNamespace
 import pytest
 
 from app.ai.drafter import WarningDrafter
+from app.clock import DAY, HOUR, now
 from app.hazards import FLOOD
-from app.models import Draft, Gauge, GaugeStatus, Outlook, WarningText, now
+from app.models import Draft, Gauge, GaugeStatus, Outlook, WarningText
 from app.services.outlook import LIKELY, LOW, POSSIBLE, OutlookService, in_words, lessons, signs
 from app.services.outlook_training import Moment, _rises, _test, _two_months
 from app.sources.geocode import Geocoder
 from app.store import Collection
 from app.store.sqlite import SqliteStore
 from tests.fakes import FakeGemini
-
-HOUR = 3600
-DAY = 24 * HOUR
 
 
 def chance(level: float = 1.0, rise: float = 0.0, rain: float = 0.0) -> float:

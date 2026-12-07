@@ -1,29 +1,15 @@
-"""The shared vocabulary of the app: every record the services store, return or send.
-
-Times are whole seconds since 1970 (UTC), so they sort and compare simply.
-"""
+"""The shared vocabulary of the app: every record the services store, return or send."""
 
 import re
-import time
 import uuid
-from datetime import datetime, timedelta, timezone
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field
 
 from .config import Language
 
-
-SRI_LANKA_TIME = timezone(timedelta(hours=5, minutes=30))
-
-
-def now() -> int:
-    return int(time.time())
-
-
-def local_time(seconds: int) -> str:
-    """A time as people in Sri Lanka read it, e.g. "28/11, 15:03"."""
-    return datetime.fromtimestamp(seconds, SRI_LANKA_TIME).strftime("%-d/%-m, %H:%M")
+Trend = Literal["rising", "falling", "not changing"]
+STEADY_PER_HOUR = 0.02  # a river changing less than this is not rising or falling
 
 
 def new_id() -> str:
@@ -96,6 +82,12 @@ class GaugeStatus(BaseModel):
     severity: Severity
     rise_per_hour: float | None  # negative when falling; None without enough readings
     fresh: bool  # read lately enough to show there is no danger now
+
+    @computed_field
+    @property
+    def trend(self) -> Trend:
+        rise = self.rise_per_hour or 0
+        return "rising" if rise > STEADY_PER_HOUR else "falling" if rise < -STEADY_PER_HOUR else "not changing"
 
 
 class GaugeHistory(BaseModel):
@@ -305,7 +297,7 @@ class PlaceStatus(BaseModel):
     headline: str  # what the level means, e.g. "Be ready", or what could not be checked
     reasons: list[Phrase]  # short, plain sentences
     advice: list[str]  # a few short steps
-    gauge: GaugeStatus | None
+    gauge: GaugeStatus | None  # the nearest, if it is near enough to say something about this place
     gauge_distance_km: float | None
     rain: Rain | None
     outlook: RiverOutlook | None  # whether the river near here may rise; None if it can't be estimated

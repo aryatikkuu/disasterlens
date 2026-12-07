@@ -6,10 +6,12 @@ import inspect
 import json
 import re
 from pathlib import Path
+from typing import get_args
 
 from app.ai.numbers import UNSURE
 from app.config import HOTLINES
 from app.hazards import FLOOD, UNKNOWN
+from app.models import Trend
 from app.services import outlook, outlook_training, places, replay
 from app.sources.flood_maps import LAYERS
 from app.sources.flood_model import DEPTHS
@@ -38,7 +40,7 @@ def gaps(text: str) -> set[str]:
 SERVER_TEXTS = [
     *texts_in(places), *texts_in(replay), *texts_in(outlook), *texts_in(outlook_training), UNSURE,
     *(chance.label for chance in (outlook.LOW, outlook.POSSIBLE, outlook.LIKELY)),
-    *(places._trend(rise) for rise in (-1, 0, 1)),
+    *get_args(Trend),
     *(level.label for level in (*FLOOD.levels, *FLOOD.rain_levels, UNKNOWN)),
     *FLOOD.headlines,
     *(step for rank in range(-1, 4) for step in FLOOD.advice_for(UNKNOWN.model_copy(update={"rank": rank}))),

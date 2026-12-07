@@ -20,8 +20,6 @@ class HazardProfile:
     Adding a new hazard (landslides next) means adding one more profile, not changing code.
     """
 
-    key: str
-    name: str
     levels: tuple[Severity, ...]  # levels[0] is normal; levels[i] starts at a gauge's step i-1
     rain_levels: tuple[Severity, ...]  # same ranks as `levels`
     rain_steps_mm: tuple[float, ...]  # 24-hour rain where each rain level starts

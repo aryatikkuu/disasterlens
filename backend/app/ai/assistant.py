@@ -4,6 +4,8 @@ The agent can only see real data through its tools, code checks every number it 
 data, and every answer is logged.
 """
 
+from collections import deque
+
 from google.adk.agents import Agent
 from google.adk.runners import InMemoryRunner
 from google.genai import types
@@ -19,6 +21,7 @@ from .numbers import TRY_AGAIN, UNSURE, unknown_numbers
 
 APP = "disasterlens"
 USER = "citizen"  # no logins: each browser keeps its own random session id
+MOST_SESSIONS = 500  # conversations remembered at once; the oldest is forgotten first
 
 INSTRUCTION = RULES + """
 You are DisasterLens, a flood helper for people in Sri Lanka.
@@ -47,6 +50,7 @@ class Assistant:
             tools=_tools(places, rivers, outlook, geocoder),
         )
         self._runner = InMemoryRunner(agent=agent, app_name=APP)
+        self._sessions: deque[str] = deque()  # oldest first
 
     async def ask(
         self, session_id: str, question: str, lat: float, lon: float, language: str,
@@ -55,10 +59,7 @@ class Assistant:
         """Answer a question, or a voice note. An answer with numbers that are not in the data is written
         again once, and then not given at all."""
         self._gemini.ready()
-        sessions = self._runner.session_service
-        if not await sessions.get_session(app_name=APP, user_id=USER, session_id=session_id):
-            await sessions.create_session(app_name=APP, user_id=USER, session_id=session_id)
-
+        await self._remember(session_id)
         place = self._geocoder.name_of(lat, lon)
         context = f"(The person is looking at latitude {lat}, longitude {lon}. Reply in {LANGUAGES[language]}.)"
         message = [types.Part(text=f"{context}\n{question}"), *([audio] if audio else [])]
@@ -74,6 +75,16 @@ class Assistant:
             if not unknown_numbers(said, await self._facts(session_id)):
                 return answer
         raise AiFailed(UNSURE)
+
+    async def _remember(self, session_id: str) -> None:
+        """Start a conversation if this is a new one."""
+        sessions = self._runner.session_service
+        if await sessions.get_session(app_name=APP, user_id=USER, session_id=session_id):
+            return
+        await sessions.create_session(app_name=APP, user_id=USER, session_id=session_id)
+        self._sessions.append(session_id)
+        if len(self._sessions) > MOST_SESSIONS:
+            await sessions.delete_session(app_name=APP, user_id=USER, session_id=self._sessions.popleft())
 
     async def _run(self, session_id: str, parts: list[types.Part]) -> tuple[str, list[str], str]:
         """Send the agent a message. Returns its answer, the tools it used to get there, and the model that answered."""

@@ -7,6 +7,9 @@ from functools import wraps
 from typing import Any
 
 
+MOST = 1000  # results kept for each function, so a busy day can't fill the memory
+
+
 def cached(seconds: int) -> Callable:
     """Remember a function's result for each set of arguments, for `seconds`.
 
@@ -27,7 +30,10 @@ def cached(seconds: int) -> Callable:
             value = func(*args, **kwargs)
             if value:
                 with lock:
+                    results.pop(key, None)  # so the oldest always comes first
                     results[key] = (time.monotonic() + seconds, value)
+                    if len(results) > MOST:
+                        del results[next(iter(results))]
             return value
 
         return wrapper

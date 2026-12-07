@@ -9,6 +9,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 
 from ..cache import cached
+from ..clock import DAY
 from ..geo import inside
 from ..models import FloodArea
 from .http import get_json
@@ -18,7 +19,6 @@ URL = (
     "Flood_Map/FeatureServer/{layer}/query"
 )
 SIMPLIFY_DEGREES = 0.0005  # about 50 m: keeps the shape, and keeps the download small for phones
-DAY = 24 * 3600
 
 # Each map's layer in the service, by its river, spelled as the gauge service spells it.
 # Rivers without a gauge are kept too, so a place on them can still be checked.

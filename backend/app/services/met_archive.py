@@ -7,11 +7,10 @@ the day it first ran, and when the feed is busy, the saved copies stand in for i
 
 import httpx
 
-from ..models import MetWarning, SavedMetWarning, now
+from ..clock import DAY, HOUR, now
+from ..models import MetWarning, SavedMetWarning
 from ..sources.met_warnings import MetWarnings
 from ..store import Collection
-
-HOUR, DAY = 3600, 24 * 3600
 
 
 class MetArchive:

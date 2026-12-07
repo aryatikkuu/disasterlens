@@ -1,20 +1,20 @@
 """River gauges as citizens and officers see them: now, over the past month, and nearby."""
 
 from ..cache import cached
+from ..clock import DAY, HOUR, now
 from ..geo import km_between
 from ..hazards import UNKNOWN, HazardProfile
-from ..models import Gauge, GaugeHistory, GaugeStatus, now
+from ..models import Gauge, GaugeHistory, GaugeStatus
 from ..store import Collection
 from .readings import ReadingLog
 
-HOUR = 3600
 TREND_WINDOW = 3 * HOUR  # the rise per hour is measured over the last 3 hours
 NEAR_KM = 40  # a normal level at a gauge further away than this does not make a place safe
 
 # Gauges report hourly, but can go silent in a flood (13 of 39 did, for a day or more, in Cyclone Ditwah). By a reading's age:
 FRESH = 6 * HOUR  # up to here it shows the river now; after it, only a high level still counts
 KNOWN = 48 * HOUR  # after this the river's level is not known
-LISTED = 7 * 24 * HOUR  # after this the gauge is left out
+LISTED = 7 * DAY  # after this the gauge is left out
 
 
 class RiverService:
@@ -50,7 +50,7 @@ class RiverService:
     def history(self, days: int = 30, step_hours: int = 3) -> list[GaugeHistory]:
         """Each gauge over the last `days`, one point every few hours."""
         gauges = {gauge.id: gauge for gauge in self._gauges.find()}
-        series = self._log.series(since=now() - days * 24 * HOUR)
+        series = self._log.series(since=now() - days * DAY)
         return [
             summary(gauges[gauge_id], without_spikes(points), self._hazard, step_hours)
             for gauge_id, points in series.items() if gauge_id in gauges

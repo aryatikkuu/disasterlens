@@ -17,7 +17,6 @@ def ask(query: str) -> list[dict]:
     for server in SERVERS:
         try:
             response = client.post(server, data={"data": query}, timeout=180)
-            response.raise_for_status()
             return response.json()["elements"]
         except (httpx.HTTPError, ValueError, KeyError):
             continue  # busy or broken server: try the next one

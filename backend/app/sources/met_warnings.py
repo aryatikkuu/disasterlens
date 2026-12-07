@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 
 from ..cache import cached
+from ..clock import DAY
 from ..config import LANGUAGES
 from ..geo import inside, polygons
 from ..models import MetWarning
@@ -29,7 +30,7 @@ LABEL = re.compile(r"(Yellow|Amber|Red) Warning \([^)]*\)")  # e.g. "Amber Warni
 # The list ends each text with its status and end time, e.g. " Status: Active. Valid until: 07
 # December 2026, 11:00 AM." (in each language). The page shows these itself.
 STATUS_AND_END = re.compile(r"\s*[^.:]+:\s*[^.:]+\.\s*[^.:]+:\s*\d{1,2} [^:]+:\d{2} [AP]M\.?$")
-FIVE_MINUTES, DAY = 5 * 60, 24 * 3600
+FIVE_MINUTES = 5 * 60
 
 
 class MetWarnings:
@@ -48,7 +49,7 @@ class MetWarnings:
     def _list(self, language: str) -> str:
         """The list of warnings in force, in one language. Kept as text, which is never empty,
         so it is cached even when there are no warnings."""
-        return _get(f"{BASE}/{language}/rss.xml")
+        return client.get(f"{BASE}/{language}/rss.xml").text
 
     def _warning(self, cap_id: str, lists: dict[str, dict[str, ET.Element]]) -> MetWarning:
         """One warning: its words from the lists, its area and times from its own file."""
@@ -72,7 +73,7 @@ class MetWarnings:
     def _area(self, cap_id: str, version: str) -> dict:
         """When the warning starts and ends, and where it covers, from its English file. `version`
         is its text in the list, so the file is read again only when the Department changes it."""
-        info = _parse(_get(f"{BASE}/en/{cap_id}.xml")).find("{*}info")
+        info = _parse(client.get(f"{BASE}/en/{cap_id}.xml").text).find("{*}info")
         area = "\n".join(part.findtext("{*}areaDesc", "") for part in info.iterfind("{*}area"))
         divisions = _listed("Divisional Secretariats", area)
         outlines = [self._divisions.outline(name) for name in divisions]
@@ -95,12 +96,6 @@ def covering(warnings: list[MetWarning], lat: float, lon: float, district: str |
         warning for warning in warnings
         if (warning.geometry and inside(lat, lon, warning.geometry)) or wanted in map(letters, warning.districts)
     ]
-
-
-def _get(url: str) -> str:
-    response = client.get(url)
-    response.raise_for_status()
-    return response.text
 
 
 def _parse(text: str) -> ET.Element:

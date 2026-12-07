@@ -2,10 +2,10 @@
 
 from collections.abc import Callable
 
-from ..models import AuditEntry, Draft, PhotoCheck, PublicWarning, Report, WarningText, new_id, now
+from ..clock import HOUR, now
+from ..models import AuditEntry, Draft, PhotoCheck, PublicWarning, Report, WarningText, new_id
 from ..store import Collection
 
-HOUR = 3600
 WARNING_HOURS = 24  # an approved warning or answer shows to citizens for a day, unless replaced sooner
 
 
@@ -21,9 +21,7 @@ class WarningDesk:
 
     def approve(self, warning_id: str, officer: str, text: WarningText) -> PublicWarning:
         """Publish a draft with the officer's edits, and record who approved it."""
-        warning = self._warnings.get(warning_id)
-        if warning is None:
-            raise KeyError(warning_id)
+        warning = self._warnings.require(warning_id)
         return self._warnings.put(warning.model_copy(update={
             "status": "published", "text": text, "approved_by": officer, "approved_at": now()
         }))
@@ -36,7 +34,7 @@ class WarningDesk:
         """Every warning and answer citizens somewhere can see now."""
         return self._warnings.since("approved_at", now() - WARNING_HOURS * HOUR)
 
-    def active(self, district: str | None = None) -> list[PublicWarning]:
+    def active(self, district: str | None) -> list[PublicWarning]:
         """The ones citizens in a district should see: for that district, or island-wide."""
         wanted = (district or "").lower()
         return [
@@ -62,10 +60,7 @@ class ReportInbox:
         return sorted(reports, key=lambda report: not report.sos)  # stable: still newest first
 
     def get(self, report_id: str) -> Report:
-        report = self._reports.get(report_id)
-        if report is None:
-            raise KeyError(report_id)
-        return report
+        return self._reports.require(report_id)
 
     def mark_seen(self, report_id: str) -> Report:
         """Let the person who sent it know that an officer has seen it."""

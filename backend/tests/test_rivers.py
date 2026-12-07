@@ -2,15 +2,14 @@
 
 import pytest
 
+from app.clock import HOUR, now
 from app.hazards import FLOOD
-from app.models import Gauge, GaugeHistory, Reading, ReadingDay, now
-from app.services.readings import ReadingLog
+from app.models import Gauge, GaugeHistory, Reading, ReadingDay
 from app.services.places import _reasons
+from app.services.readings import ReadingLog
 from app.services.rivers import RiverService
 from app.store import Collection
 from app.store.sqlite import SqliteStore
-
-HOUR = 3600
 
 
 @pytest.fixture

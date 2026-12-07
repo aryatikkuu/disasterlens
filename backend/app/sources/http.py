@@ -1,5 +1,5 @@
 """One shared web client, so every source uses the same timeout, names itself politely, and
-has its failures logged."""
+has its failures logged and raised."""
 
 import logging
 from typing import Any
@@ -11,26 +11,24 @@ USER_AGENT = "DisasterLens/0.1 (flood warning prototype)"
 log = logging.getLogger("uvicorn.error")  # shown in the host's logs beside the server's own lines
 
 
-class LoggedClient(httpx.Client):
-    """Logs why a source failed. It names the server but not the full address, which can hold
-    someone's location."""
+class SourceClient(httpx.Client):
+    """Raises an httpx.HTTPError when a source fails, and logs why. The log names the server but not the
+    full address, which can hold someone's location."""
 
     def send(self, request: httpx.Request, **kwargs: Any) -> httpx.Response:
         try:
-            response = super().send(request, **kwargs)
+            return super().send(request, **kwargs).raise_for_status()
+        except httpx.HTTPStatusError as error:
+            answer = error.response
+            log.warning("%s answered %s: %s", request.url.host, answer.status_code, answer.text[:200])
+            raise
         except httpx.HTTPError as error:
             log.warning("%s did not answer: %s", request.url.host, type(error).__name__)
             raise
-        if response.is_error:
-            log.warning("%s answered %s: %s", request.url.host, response.status_code, response.text[:200])
-        return response
 
 
-client = LoggedClient(timeout=30, follow_redirects=True, headers={"User-Agent": USER_AGENT})
+client = SourceClient(timeout=30, follow_redirects=True, headers={"User-Agent": USER_AGENT})
 
 
 def get_json(url: str, **params: Any) -> Any:
-    """GET a URL and return its JSON, raising if the server answered with an error."""
-    response = client.get(url, params=params)
-    response.raise_for_status()
-    return response.json()
+    return client.get(url, params=params).json()

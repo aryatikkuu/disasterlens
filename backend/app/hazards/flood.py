@@ -6,8 +6,6 @@ from .profile import HazardProfile
 GREEN, AMBER, ORANGE, RED = "#2e7d32", "#f9a825", "#ef6c00", "#c62828"
 
 FLOOD = HazardProfile(
-    key="flood",
-    name="Flood",
     # Each gauge publishes its own alert, minor flood and major flood levels.
     levels=(
         Severity(rank=0, key="normal", label="Normal", colour=GREEN),

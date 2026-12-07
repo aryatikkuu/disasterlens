@@ -8,14 +8,15 @@ All of it is from OpenStreetMap, the outlines through geoBoundaries (ADM2). Lice
 (© OpenStreetMap contributors). Refresh it with `python -m app.cli place-names`.
 """
 
-import json
 import threading
 import time
-from pathlib import Path
+from functools import cache
 
 import httpx
 
 from ..cache import cached
+from ..clock import DAY
+from ..files import DATA, read_json, save_json
 from ..geo import inside, km_between
 from ..models import Place
 from ..spelling import by_language, letters, sounds
@@ -23,22 +24,21 @@ from . import overpass
 from .http import get_json
 from .outlines import load_outlines, save_outlines
 
-DATA = Path(__file__).parent.parent / "data"
 TOWNS_FILE, DISTRICTS_FILE = DATA / "towns.json", DATA / "districts.geojson"
 KINDS = ("city", "town", "suburb", "village", "quarter", "neighbourhood", "hamlet", "locality")  # biggest first
 TOWNS_QUERY = f'{overpass.IN_SRI_LANKA}node["place"~"^({"|".join(KINDS)})$"]["name"](area.lk);out;'
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 LIMIT = 5
 HERE_KM = 2  # further than this from the nearest town or village, a place is only near it
-DAY, FOREVER = 24 * 3600, 10**9
 _turn = threading.Lock()  # one online request at a time, a second apart, as Nominatim asks
 
 
 class Geocoder:
     """Finds places by name, and names the place at a point."""
 
-    def search(self, query: str) -> list[Place]:
-        return _by_name(query) or _online(query)
+    def search(self, query: str, typing: bool = False) -> list[Place]:
+        """Places with this name. While it is still being typed only the saved list is used, as Nominatim asks."""
+        return _by_name(query) or ([] if typing else _online(query))
 
     def main_towns(self) -> list[Place]:
         """Each district's main town. Every district in Sri Lanka is named after it."""
@@ -63,8 +63,8 @@ def _by_name(query: str) -> list[Place]:
     wanted, sound = _key(query), sounds(query)
     exact = [town for town, keys in _towns() if wanted in keys]
     longer = [town for town, keys in _towns() if wanted not in keys and any(key.startswith(wanted) for key in keys)]
-    alike = [town for town, keys in _towns() if sound and sound in map(sounds, keys)]
-    return (exact + longer or alike)[:LIMIT]
+    found = exact + longer or [town for town, keys in _towns() if sound and sound in map(sounds, keys)]
+    return found[:LIMIT]
 
 
 @cached(seconds=DAY)
@@ -84,18 +84,17 @@ def _online(query: str) -> list[Place]:
     ]
 
 
-@cached(seconds=FOREVER)
+@cache
 def _towns() -> list[tuple[Place, list[str]]]:
     """Every saved town and village, biggest first, with the keys its names are found by."""
-    towns = json.loads(TOWNS_FILE.read_text(encoding="utf-8"))["towns"]
     return [
         (Place(**town, names=by_language(also)), [_key(name) for name in (town["name"], *also)])
-        for town in towns
+        for town in read_json(TOWNS_FILE)["towns"]
         for also in [town.get("also", [])]
     ]
 
 
-@cached(seconds=FOREVER)
+@cache
 def _districts() -> list[tuple[str, dict]]:
     return [(name.removesuffix(" District"), outline) for name, outline in load_outlines(DISTRICTS_FILE)]
 
@@ -114,12 +113,12 @@ def build_file() -> dict:
     Run with: python -m app.cli place-names"""
     districts = save_outlines("ADM2", DISTRICTS_FILE)["areas"]
     elements = sorted(overpass.ask(TOWNS_QUERY), key=lambda element: KINDS.index(element["tags"]["place"]))
-    TOWNS_FILE.write_text(json.dumps({
+    size = save_json(TOWNS_FILE, {
         "source": "OpenStreetMap contributors, through the Overpass API",
         "licence": "ODbL 1.0",
         "towns": [_trimmed(element) for element in elements],
-    }, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    return {"towns": len(elements), "bytes": TOWNS_FILE.stat().st_size, "districts": districts}
+    })
+    return {"towns": len(elements), "bytes": size, "districts": districts}
 
 
 def _trimmed(element: dict) -> dict:

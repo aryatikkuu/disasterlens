@@ -6,11 +6,12 @@ the list is downloaded once and saved in app/data. Licence: ODbL 1.0 (© OpenStr
 contributors). Refresh it with `python -m app.cli help-places`.
 """
 
-import json
-from pathlib import Path
+from functools import cache
 from typing import Protocol
 
 from ..cache import cached
+from ..clock import DAY
+from ..files import DATA, read_json, save_json
 from ..geo import km_between
 from ..models import HelpPlace
 from . import overpass
@@ -19,7 +20,7 @@ from .http import client
 KINDS = {"hospital": "Hospital", "police": "Police", "fire_station": "Fire station"}
 RADIUS_KM = 10
 LIMIT = 10
-FILE = Path(__file__).parent.parent / "data" / "help_places.json"
+FILE = DATA / "help_places.json"
 # Every hospital, police and fire station inside Sri Lanka, with a middle point for buildings.
 QUERY = f'{overpass.IN_SRI_LANKA}nwr["amenity"~"^({"|".join(KINDS)})$"](area.lk);out center tags;'
 
@@ -38,7 +39,7 @@ class GooglePlaces:
     def __init__(self, api_key: str):
         self._api_key = api_key
 
-    @cached(seconds=24 * 3600)
+    @cached(seconds=DAY)
     def near(self, lat: float, lon: float) -> list[HelpPlace]:
         response = client.post(
             self.URL,
@@ -52,7 +53,6 @@ class GooglePlaces:
                 },
             },
         )
-        response.raise_for_status()
         return _nearest_first(lat, lon, [
             HelpPlace(
                 kind=next((KINDS[t] for t in place["types"] if t in KINDS), "Help"),
@@ -73,11 +73,10 @@ class OpenStreetMap:
         return _nearest_first(lat, lon, _saved())
 
 
-@cached(seconds=10**9)
+@cache
 def _saved() -> list[HelpPlace]:
     """Every saved place of help, read from the file once."""
-    places = json.loads(FILE.read_text(encoding="utf-8"))["places"]
-    return [HelpPlace(**place, distance_km=0) for place in places]
+    return [HelpPlace(**place, distance_km=0) for place in read_json(FILE)["places"]]
 
 
 def _nearest_first(lat: float, lon: float, places: list[HelpPlace]) -> list[HelpPlace]:
@@ -90,12 +89,12 @@ def build_file() -> dict:
     """Download every hospital, police and fire station in Sri Lanka once and save them.
     Run with: python -m app.cli help-places"""
     places = [_trimmed(element) for element in overpass.ask(QUERY)]
-    FILE.write_text(json.dumps({
+    size = save_json(FILE, {
         "source": "OpenStreetMap contributors, through the Overpass API",
         "licence": "ODbL 1.0",
         "places": places,
-    }, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    return {"places": len(places), "bytes": FILE.stat().st_size}
+    })
+    return {"places": len(places), "bytes": size}
 
 
 def _trimmed(element: dict) -> dict:

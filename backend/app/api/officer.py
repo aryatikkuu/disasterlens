@@ -1,16 +1,14 @@
 """Routes for the DMC officer console: draft, check, approve; answer people; see reports and the AI log."""
 
-from typing import Annotated, Literal
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from ..container import Container
 from ..models import AuditEntry, DmcReport, PublicWarning, Report, Topic, WarningText
-from .deps import officer_only, services
+from .deps import App, officer_only
 
 router = APIRouter(prefix="/api/officer", dependencies=[Depends(officer_only)])
-App = Annotated[Container, Depends(services)]
 
 
 class DraftRequest(BaseModel):
@@ -66,10 +64,7 @@ def answer(app: App, request: AnswerRequest) -> PublicWarning:
 @router.post("/warnings/{warning_id}/approve")
 def approve(app: App, warning_id: str, request: ApproveRequest) -> PublicWarning:
     """Publish a draft to citizens, with the officer's edits and name."""
-    try:
-        return app.warnings.approve(warning_id, request.officer, request.text)
-    except KeyError as error:
-        raise HTTPException(status_code=404, detail="No such warning.") from error
+    return app.warnings.approve(warning_id, request.officer, request.text)
 
 
 @router.get("/warnings")
@@ -85,10 +80,7 @@ def reports(app: App) -> list[Report]:
 @router.post("/reports/{report_id}/seen")
 def seen(app: App, report_id: str) -> Report:
     """Tell the person who sent a report that an officer has seen it."""
-    try:
-        return app.reports.mark_seen(report_id)
-    except KeyError as error:
-        raise HTTPException(status_code=404, detail="No such report.") from error
+    return app.reports.mark_seen(report_id)
 
 
 @router.get("/audit")

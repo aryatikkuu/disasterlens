@@ -8,18 +8,19 @@ warning level, and is always called an estimate.
 from collections import defaultdict
 from functools import cache
 from math import exp, sqrt
-from pathlib import Path
 from statistics import mean
 
 from pydantic import BaseModel
 
-from ..models import Gauge, GaugeStatus, Outlook, Phrase, Place, RiverOutlook, Severity, TownRain, now, phrase
+from ..clock import HOUR, now
+from ..files import DATA
+from ..models import Gauge, GaugeStatus, Outlook, Phrase, Place, RiverOutlook, Severity, TownRain, phrase
 from ..sources.geocode import Geocoder
 from ..sources.weather import RainForecast
 from ..store import Collection
-from .rivers import HOUR, TREND_WINDOW, RiverService
+from .rivers import TREND_WINDOW, RiverService
 
-FILE = Path(__file__).parent.parent / "data" / "outlook.json"
+FILE = DATA / "outlook.json"
 LATEST = "latest"  # only the latest estimate is kept
 KEPT = HOUR  # it is worked out every 15 minutes; if that fails for this long, there is no estimate
 

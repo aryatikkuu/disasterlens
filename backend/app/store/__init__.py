@@ -2,7 +2,7 @@
 
 from ..config import Settings
 from .base import DocumentStore
-from .collection import Collection
+from .collection import Collection, NotSaved
 
 
 def make_store(settings: Settings) -> DocumentStore:
@@ -20,4 +20,4 @@ def make_store(settings: Settings) -> DocumentStore:
     return SqliteStore(settings.sqlite_path)
 
 
-__all__ = ["Collection", "DocumentStore", "make_store"]
+__all__ = ["Collection", "DocumentStore", "NotSaved", "make_store"]

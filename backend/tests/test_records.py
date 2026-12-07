@@ -1,6 +1,7 @@
 """Only officer-approved warnings reach citizens, and only in the districts they name."""
 
-from app.models import Draft, PublicWarning, Report, WarningText, new_id, now
+from app.clock import now
+from app.models import Draft, PublicWarning, Report, WarningText, new_id
 from app.services.records import ReportInbox, WarningDesk
 from app.store import Collection
 from app.store.sqlite import SqliteStore

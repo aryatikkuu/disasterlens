@@ -2,23 +2,22 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi import APIRouter, File, Form, Query, Response, UploadFile
 from google.genai import types
 from pydantic import BaseModel, Field
 
 from ..ai.citizen import FamilyPlan, Household, RumourVerdict
+from ..clock import DAY, now
 from ..config import HOTLINES, Language
-from ..container import Container
 from ..hazards import UNKNOWN
 from ..models import (
     FloodArea, GaugeHistory, GaugeStatus, HelpPlace, MetWarning, ModelledFlood, Outlook, Place, PlaceStatus, Replay,
-    Report, new_id, now,
+    Report, new_id,
 )
 from ..services.replay import ditwah
-from .deps import Point, services
+from .deps import App, Point
 
 router = APIRouter(prefix="/api")
-App = Annotated[Container, Depends(services)]
 
 
 class AskForm(Point):
@@ -54,14 +53,12 @@ def info(app: App) -> dict:
     hazard = app.hazard
     return {
         "hazard": {
-            "name": hazard.name,
             "levels": hazard.levels,
             "headlines": hazard.headlines,  # what each level means, e.g. "Be ready"
             "met_events": hazard.met_events,  # the Met warnings that matter for this hazard
             "unknown": UNKNOWN,
         },
         "hotlines": [{"number": number, "name": name} for number, name in HOTLINES.items()],
-        "ai_enabled": app.settings.ai_enabled,
     }
 
 
@@ -71,9 +68,9 @@ def gauges(app: App) -> list[GaugeStatus]:
 
 
 @router.get("/gauges/history")
-def history(app: App, days: Annotated[int, Query(ge=1, le=30)] = 30) -> list[GaugeHistory]:
-    """Every gauge every 3 hours, for the map's time slider and the place chart."""
-    return app.rivers.history(days)
+def history(app: App) -> list[GaugeHistory]:
+    """Every gauge every 3 hours for 30 days, for the map's time slider and the place chart."""
+    return app.rivers.history()
 
 
 @router.get("/outlook")
@@ -89,8 +86,10 @@ def replay() -> Replay:
 
 
 @router.get("/flood-areas")
-def flood_areas(app: App) -> list[FloodArea]:
-    """Where past floods reached on each river, from official flood maps. Not a forecast."""
+def flood_areas(app: App, response: Response) -> list[FloodArea]:
+    """Where past floods reached on each river, from official flood maps. Not a forecast. Large and
+    never urgent, so browsers keep it for a day."""
+    response.headers["Cache-Control"] = f"public, max-age={DAY}"
     return app.flood_maps.all()
 
 
@@ -109,10 +108,10 @@ def met_warnings(app: App) -> list[MetWarning]:
 
 
 @router.get("/met-warnings/history")
-def met_history(app: App, days: Annotated[int, Query(ge=1, le=30)] = 30) -> list[MetWarning]:
-    """Saved Met warnings in force at any time in the last `days`, for the map's slider. They
+def met_history(app: App) -> list[MetWarning]:
+    """Saved Met warnings in force at any time in the last 30 days, for the map's slider. They
     start on the day the collect job first ran, as the Department's feed keeps no history."""
-    return app.met_archive.history(days)
+    return app.met_archive.history()
 
 
 @router.get("/place")
@@ -126,8 +125,9 @@ def help_nearby(app: App, point: Annotated[Point, Query()]) -> list[HelpPlace]:
 
 
 @router.get("/search")
-def search(app: App, q: Annotated[str, Query(min_length=2, max_length=100)]) -> list[Place]:
-    return app.geocoder.search(q)
+def search(app: App, q: Annotated[str, Query(min_length=2, max_length=100)], typing: bool = False) -> list[Place]:
+    """Places with this name. `typing` is for suggestions while it is still being typed."""
+    return app.geocoder.search(q, typing)
 
 
 @router.post("/ask")
@@ -171,7 +171,4 @@ def report(app: App, request: ReportRequest) -> Report:
 @router.get("/reports/{report_id}")
 def report_seen(app: App, report_id: str) -> dict:
     """Whether an officer has seen a report, for the person who sent it."""
-    try:
-        return {"seen": app.reports.get(report_id).seen_at is not None}
-    except KeyError as error:
-        raise HTTPException(status_code=404, detail="Your report is no longer saved. Please send it again.") from error
+    return {"seen": app.reports.get(report_id).seen_at is not None}

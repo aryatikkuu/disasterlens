@@ -7,7 +7,8 @@ so we can show a month of history from day one, longer than the official 7 days.
 from collections import defaultdict
 from datetime import datetime
 
-from ..models import SRI_LANKA_TIME, Gauge, Reading
+from ..clock import SRI_LANKA_TIME
+from ..models import Gauge, Reading
 from .http import get_json
 
 DATA = "https://raw.githubusercontent.com/nuuuwan/lk_irrigation/main/data"
