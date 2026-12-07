@@ -90,7 +90,8 @@ export function gaugeMarkers(
         size: high ? 11 : 5,
         tag,
       }];
-    });
+    })
+    .reverse(); // the last is drawn on top, so a high river is never hidden under a lower one
 }
 
 /** The river levels in plain words, e.g. "Alert · Be ready", for the legend, and the mark for rivers that may rise. */
