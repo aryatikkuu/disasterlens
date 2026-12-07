@@ -79,7 +79,7 @@ class FakeAgent(BaseAgent):
 
 
 def ask(*replies: str, audio: types.Part | None = None) -> str:
-    log = SimpleNamespace(model="m", ready=lambda: None, log=lambda *entry, **more: None)
+    log = SimpleNamespace(models=["m"], ready=lambda: None, log=lambda *entry, **more: None)
     assistant = Assistant(log, None, None, None, Geocoder())
     assistant._runner = InMemoryRunner(agent=FakeAgent(name="fake", replies=list(replies)), app_name=APP)
     return asyncio.run(assistant.ask("s", "Is it safe at 6?", 6.9, 80.0, "en", audio))

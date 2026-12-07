@@ -5,6 +5,7 @@ data, and every answer is logged.
 """
 
 from google.adk.agents import Agent
+from google.adk.models import FallbackModel
 from google.adk.runners import InMemoryRunner
 from google.genai import types
 
@@ -39,7 +40,7 @@ class Assistant:
         self._geocoder = geocoder
         agent = Agent(
             name="disasterlens_helper",
-            model=gemini.model,
+            model=FallbackModel(models=gemini.models),
             instruction=INSTRUCTION,
             tools=_tools(places, rivers, outlook, geocoder),
         )
@@ -60,28 +61,29 @@ class Assistant:
         context = f"(The person is looking at latitude {lat}, longitude {lon}. Reply in {LANGUAGES[language]}.)"
         message = [types.Part(text=f"{context}\n{question}"), *([audio] if audio else [])]
         for attempt in (message, [types.Part(text=TRY_AGAIN)]):
-            answer, tools_used = await self._run(session_id, attempt)
+            answer, tools_used, model = await self._run(session_id, attempt)
             # The answer to a voice note starts by repeating the question, which may have its own numbers.
             first_line, _, rest = answer.partition("\n")
             heard, said = (first_line, rest or answer) if audio else (question, answer)
             self._gemini.log(
-                "assistant", "tools: " + (", ".join(tools_used) or "none"), question or "(voice note)", answer,
+                "assistant", model, "tools: " + (", ".join(tools_used) or "none"), question or "(voice note)", answer,
                 asked=f'In {place.district or "Sri Lanka"}, someone asked: "{heard}"' if attempt is message else "",
             )
             if not unknown_numbers(said, await self._facts(session_id)):
                 return answer
         raise AiFailed(UNSURE)
 
-    async def _run(self, session_id: str, parts: list[types.Part]) -> tuple[str, list[str]]:
-        """Send the agent a message. Returns its answer, and the tools it used to get there."""
-        answer, tools_used = "", []
+    async def _run(self, session_id: str, parts: list[types.Part]) -> tuple[str, list[str], str]:
+        """Send the agent a message. Returns its answer, the tools it used to get there, and the model that answered."""
+        answer, tools_used, model = "", [], ""
         async for event in self._runner.run_async(
             user_id=USER, session_id=session_id, new_message=types.Content(role="user", parts=parts)
         ):
             tools_used += [call.name for call in event.get_function_calls()]
             if event.is_final_response() and event.content and event.content.parts:
                 answer = "".join(part.text or "" for part in event.content.parts)
-        return answer, tools_used
+                model = event.model_version or ""
+        return answer, tools_used, model
 
     async def _facts(self, session_id: str) -> str:
         """Everything the agent was told in this conversation: the person's messages and the tools' data."""

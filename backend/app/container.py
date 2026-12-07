@@ -66,7 +66,9 @@ def build(settings: Settings) -> Container:
     geocoder = Geocoder()
     warnings = WarningDesk(Collection(store, "warnings", PublicWarning))
     audit = AuditLog(Collection(store, "ai_log", AuditEntry))
-    gemini = Gemini(settings.gemini_model, settings.gemini_speech_model, audit, settings.ai_enabled)
+    gemini = Gemini(
+        [settings.gemini_model, settings.gemini_backup_model], settings.gemini_speech_model, audit, settings.ai_enabled
+    )
     help_finder = GooglePlaces(settings.maps_key) if settings.maps_key else OpenStreetMap()
     flood_maps, flood_model = FloodMaps(), FloodModel()
     met_archive = MetArchive(MetWarnings(DsDivisions()), Collection(store, "met_warnings", SavedMetWarning))

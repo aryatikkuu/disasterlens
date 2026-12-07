@@ -1,9 +1,11 @@
-"""Reading a text aloud, with a stand-in for Gemini."""
+"""Answers and reading aloud, with a stand-in for Gemini."""
 
 import base64
 from types import SimpleNamespace
 
 import pytest
+from google.genai import errors
+from pydantic import BaseModel
 
 from app.ai.gemini import AiFailed, AiUnavailable, Gemini
 
@@ -23,10 +25,39 @@ class FakeVoice:
         return SimpleNamespace(output_audio=SimpleNamespace(data=base64.b64encode(self._sound).decode()))
 
 
-def gemini(client: FakeVoice | None, log: list) -> Gemini:
-    made = Gemini("text-model", "voice-model", SimpleNamespace(record=lambda **entry: log.append(entry)), enabled=False)
+class Reply(BaseModel):
+    text: str
+
+
+class FakeModels:
+    """Stands in for Gemini's client: the first model fails with an error code, and the rest answer."""
+
+    def __init__(self, code: int):
+        self._error = errors.APIError(code, {})
+        self.models = self
+
+    def generate_content(self, model: str, **request) -> SimpleNamespace:
+        if model == "first-model":
+            raise self._error
+        return SimpleNamespace(parsed=Reply(text="Be ready."))
+
+
+def gemini(client: FakeVoice | FakeModels | None, log: list) -> Gemini:
+    made = Gemini(["first-model", "backup-model"], "voice-model", SimpleNamespace(record=lambda **entry: log.append(entry)), enabled=False)
     made._client = client
     return made
+
+
+def test_the_backup_model_answers_when_the_first_is_over_its_limit():
+    log = []
+    assert gemini(FakeModels(429), log).ask("rumour", "Is it true?", Reply, "the data").text == "Be ready."
+    [entry] = log
+    assert entry["model"] == "backup-model"
+
+
+def test_the_backup_model_is_not_asked_about_a_bad_request():
+    with pytest.raises(errors.APIError):
+        gemini(FakeModels(400), []).ask("rumour", "Is it true?", Reply, "the data")
 
 
 def test_a_text_is_read_aloud_once_and_logged():

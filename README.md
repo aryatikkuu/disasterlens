@@ -67,6 +67,7 @@ Data jobs, run from `backend` with `.venv/bin/python -m app.cli <job>`:
 |---|---|
 | `GEMINI_API_KEY` | Turns on the AI features. Without it, the data still works |
 | `GEMINI_MODEL` | Default `gemini-4-hydrogen` |
+| `GEMINI_BACKUP_MODEL` | Answers when that one is busy or over its limit. Default `gemini-3.5-flash-lite` |
 | `GEMINI_SPEECH_MODEL` | Reads warnings aloud. Default `gemini-3.8-flash-tts` |
 | `GOOGLE_GEMINI_BASE_URL` | Sends the Gemini calls to another address, which must forward them to Google. Only needed if Google refuses the server's location (see Render below) |
 | `GOOGLE_MAPS_API_KEY` | Nearest help from Google Places. Without it, the saved OpenStreetMap list is used |
@@ -214,7 +215,7 @@ There are no logins, and no names or phone numbers are asked for.
 | A report's place and words | Officers only |
 | A voice note | Gemini. Officers see the answer, which repeats the question |
 
-On Gemini's free tier, `gemini-4-hydrogen` allows 20 requests a day, and one question to the assistant usually takes two or more. After that the AI features stop until the next day, and the rest keeps working.
+On Gemini's free tier, `gemini-4-hydrogen` allows 20 requests a day, and one question to the assistant usually takes two or more. After that `gemini-3.5-flash-lite` answers, with 500 a day. Read-aloud allows 10 new texts a day.
 
 On the free tier, Google may also use what it is sent to improve its products, so the screens tell people to leave out private details.
 
