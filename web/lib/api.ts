@@ -1,5 +1,6 @@
 // Every call the web app makes to the backend, in one place.
 
+import type { Geometry } from "geojson";
 import type {
   AuditEntry, DmcReport, FamilyPlan, FloodArea, GaugeHistory, GaugeStatus, HelpPlace, Household, Info, Language,
   MetWarning, ModelledFlood, Outlook, Place, PlaceStatus, Point, PublicWarning, Replay, Report, RumourVerdict, Topic,
@@ -45,6 +46,7 @@ export const api = {
   gauges: () => request<GaugeStatus[]>("/api/gauges"),
   history: () => request<GaugeHistory[]>("/api/gauges/history"),
   outlook: () => request<Outlook | null>("/api/outlook"),
+  areas: () => request<Record<string, Geometry>>("/api/areas"),
   replay: () => request<Replay>("/api/replay"),
   floodAreas: () => request<FloodArea[]>("/api/flood-areas"),
   floodModel: ({ lat, lon }: Point) => request<ModelledFlood>(`/api/flood-model?lat=${lat}&lon=${lon}`),

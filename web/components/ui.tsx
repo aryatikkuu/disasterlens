@@ -70,16 +70,17 @@ export function Badge({ severity }: { severity: Severity }) {
 }
 
 /** A row of buttons, one of which is chosen. */
-export function Tabs<T extends string>({ tabs, active, onChange }: {
+export function Tabs<T extends string>({ tabs, active, onChange, disabled }: {
   tabs: Record<T, string>;
   active: T;
   onChange: (tab: T) => void;
+  disabled?: boolean;
 }) {
   const { t } = useWords();
   return (
     <div className="tabs">
       {(Object.keys(tabs) as T[]).map((tab) => (
-        <button key={tab} aria-pressed={tab === active} onClick={() => onChange(tab)}>{t(tabs[tab] as Text)}</button>
+        <button key={tab} aria-pressed={tab === active} disabled={disabled && tab !== active} onClick={() => onChange(tab)}>{t(tabs[tab] as Text)}</button>
       ))}
     </div>
   );

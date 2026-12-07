@@ -1,28 +1,30 @@
 "use client";
-// How high the river is, as water against the lines where each warning level starts.
+// How much water there is, against the lines where each level starts: a river and its warning levels, or the
+// rain on its way and how much of it brings floods.
 
 import type { CSSProperties } from "react";
 import { useWords } from "../../lib/language";
 import type { Severity } from "../../lib/types";
 
 // How far up the picture each thing is, in percent. The warning levels are always the same distance apart, so
-// every river looks alike and the words never overlap.
+// every picture looks alike and the words never overlap.
 const LOWEST = 10, FIRST_STEP = 42, STEP = 22, TOP = 96;
 
 type Props = {
+  label: string; // what the water is
   level: number;
-  lowest: number; // the lowest it has been lately
-  steps: number[]; // the level where each warning level starts
+  lowest: number; // the least it can be, or has been lately
+  steps: number[]; // where each level starts
   levels: Severity[]; // levels[i + 1] starts at steps[i]
 };
 
-export default function RiverLevel({ level, lowest, steps, levels }: Props) {
+export default function WaterLevel({ label, level, lowest, steps, levels }: Props) {
   const { t } = useWords();
   const lines = steps.map((_, i) => FIRST_STEP + i * STEP);
   const water = heightOf(level, [lowest, ...steps], [LOWEST, ...lines]);
   return (
     <div className="river">
-      <div className="water" style={at(water)}><strong>{t("Water now")}</strong></div>
+      <div className="water" style={at(water)}><strong>{label}</strong></div>
       {lines.map((line, i) => (
         <div key={line} className="line" style={{ ...at(line), color: levels[i + 1].colour }}>
           <strong>{t(levels[i + 1].label)}</strong>

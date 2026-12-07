@@ -1,38 +1,42 @@
 "use client";
-// What someone must know about their place, the most important first: what the level means, any official
-// warning, what to do, the rain and the river.
+// What someone must know about their place, the most important first: what the level means, whether it is
+// flooding, may flood or will rain, any official warning, what to do, and then more on each.
 
 import { useWords } from "../../lib/language";
-import type { GaugeHistory, Info, PlaceStatus, PublicWarning } from "../../lib/types";
+import type { GaugeHistory, Info, Phrase, PlaceStatus, PublicWarning } from "../../lib/types";
 import GaugeChart from "../GaugeChart";
 import { MAP_ID } from "../MapPanel";
 import MetWarningList from "../MetWarningList";
 import Sign from "../Sign";
 import { Badge, GoTo, RainCredit, Section } from "../ui";
+import Answers, { answersFor } from "./Answers";
+import FloodHere from "./FloodHere";
 import ListenButton from "./ListenButton";
 import { ASK_ID } from "./PlaceMore";
 import RainAmount from "./RainAmount";
-import RiverLevel from "./RiverLevel";
+import WaterLevel from "./WaterLevel";
 
 const MOST_SPOKEN = 1500; // letters the server reads aloud at once
 
 type Props = { status: PlaceStatus; history: GaugeHistory[]; info: Info };
 
-export default function PlaceNow({ status, history, info }: Props) {
+export default function PlaceNow({ status, history, info, floodsTested }: Props & { floodsTested: Phrase[] }) {
   const { language, t, nameOf } = useWords();
-  const { place, rain, outlook, met_warnings: met } = status;
+  const { place, rain, outlook, flood_risk: flood, met_warnings: met } = status;
   const warnings = status.warnings.filter((item) => item.kind === "warning");
-  const answers = status.warnings.filter((item) => item.kind === "answer");
+  const official = status.warnings.filter((item) => item.kind === "answer");
   const placeName = place.near ? t("Near {place}", { place: nameOf(place) }) : nameOf(place);
-  const heavyRainWarning = met.some((warning) => info.hazard.met_events.includes(warning.event))
-    && t("An official heavy rain warning is in force here, so it may rain more than this.");
+  const rainWarning = met.some((warning) => info.hazard.met_events.includes(warning.event));
+  const heavyRain = rainWarning && t("An official heavy rain warning is in force here, so it may rain more than this.");
+  const answers = answersFor(status, rainWarning, info.hazard.unknown);
   const spoken = [
     `${placeName}. ${t(status.headline)}.`,
+    ...answers.map(({ question, answer }) => `${t(question)} ${t(answer)}.`),
     ...status.advice.map((step) => t(step)),
     rain && t("Rain: {day} mm in the next day, {days} mm in the next 3 days.", {
       day: Math.round(rain.next_24h_mm), days: Math.round(rain.next_72h_mm),
     }),
-    rain && heavyRainWarning,
+    rain && heavyRain,
     outlook && `${t("Next 24 hours")}: ${t(outlook.text)}`,
     ...met.map((warning) => warning.headline[language]),
     ...status.warnings.map((warning) => warning.text[language] || warning.text.en),
@@ -51,17 +55,19 @@ export default function PlaceNow({ status, history, info }: Props) {
         </div>
       </Sign>
 
+      <Answers answers={answers} />
       <ApprovedList title={t("Official warning")} items={warnings} />
       <Section title={t("What to do")}>
         <ul className="list steps">{status.advice.map((step) => <li key={step}>{t(step)}</li>)}</ul>
       </Section>
-      <ApprovedList title={t("Answers from officials")} items={answers} />
+      <ApprovedList title={t("Answers from officials")} items={official} />
       {met.length > 0 && <Section title={t("Weather warnings now")}><MetWarningList warnings={met} /></Section>}
 
+      {flood && <FloodHere flood={flood} risks={info.risks} tested={floodsTested} />}
       {rain && (
-        <Section title={t("Rain")}>
+        <Section title={t("Rain here")}>
           <RainAmount rain={rain} />
-          {heavyRainWarning && <p><strong>{heavyRainWarning}</strong></p>}
+          {heavyRain && <p><strong>{heavyRain}</strong></p>}
           <RainCredit />
         </Section>
       )}
@@ -82,7 +88,7 @@ function River({ status, history, info }: Props) {
   return (
     <Section title={t("{river} at {gauge}", { river: gauge.basin, gauge: gauge.name })}>
       {gauge.steps && reading.severity.rank >= 0 && (
-        <RiverLevel level={level} lowest={Math.min(level, ...points.map(([, past]) => past))} steps={gauge.steps} levels={levels} />
+        <WaterLevel label={t("Water now")} level={level} lowest={Math.min(level, ...points.map(([, past]) => past))} steps={gauge.steps} levels={levels} />
       )}
       {outlook && (
         <>

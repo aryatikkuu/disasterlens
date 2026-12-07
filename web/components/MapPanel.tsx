@@ -1,24 +1,28 @@
 "use client";
-// The map with everything around it, for citizens and officers: the switch between rivers and rain, what
-// the marks mean, and the slider to look back.
+// The map with everything around it, for citizens and officers: the switch between the rivers, the areas that
+// may flood and the rain, what the marks mean, and the slider to look back.
 
 import dynamic from "next/dynamic";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
+import { api } from "../lib/api";
 import { useFloodLayer } from "../lib/floods";
+import { useLoad } from "../lib/hooks";
 import { useWords } from "../lib/language";
 import type { MapLayer } from "../lib/map";
 import { metLayer } from "../lib/met";
 import { rainLayer } from "../lib/rain";
-import { riverLayer, type RiverView, type Timeline } from "../lib/rivers";
+import { riskLayer } from "../lib/risk";
+import { highRiverLayer, riverLayer, type RiverView, type Timeline } from "../lib/rivers";
 import type { Info, MetWarning, Outlook, Point } from "../lib/types";
 import Icon from "./Icon";
 import TimeSlider from "./TimeSlider";
 import { inColour, RainCredit, Tabs } from "./ui";
 
-const RiverMap = dynamic(() => import("./RiverMap"), { ssr: false });
+export const loadMap = () => import("./RiverMap");
+const RiverMap = dynamic(loadMap, { ssr: false, loading: () => <div className="map-box"><div className="map" /></div> });
 
 export const MAP_ID = "map";
-const MAPS = { rivers: "River levels", rain: "Rain in the next 24 hours" } as const;
+const MAPS = { rivers: "River levels", areas: "Where it may flood", rain: "Rain in the next 24 hours" } as const;
 
 type Props = {
   info: Info | null;
@@ -26,6 +30,7 @@ type Props = {
   timeline: Timeline;
   met: MetWarning[];
   outlook: Outlook | null; // null when the map shows the past
+  first?: keyof typeof MAPS; // what it shows to begin with
   extra: MapLayer; // what only this screen shows
   picked?: Point | null;
   basin?: string; // the picked place's river
@@ -35,25 +40,30 @@ type Props = {
 };
 
 export default function MapPanel({
-  info, rivers, timeline, met, outlook, extra, picked, basin, replaying = false, onPick, children,
+  info, rivers, timeline, met, outlook, first = "rivers", extra, picked, basin, replaying = false, onPick, children,
 }: Props) {
   const words = useWords();
   const { t } = words;
-  const [map, setMap] = useState<keyof typeof MAPS>("rivers");
-  const rain = outlook?.rain ?? [];
-  const showRain = map === "rain" && rain.length > 0;
+  const [chosen, choose] = useState(first);
+  const map = outlook ? chosen : "rivers";
+  const outlines = useLoad(api.areas).result;
   const floods = useFloodLayer(rivers, timeline.time, picked, basin);
   const warnings = metLayer(met, info, t);
-  const layers = showRain
-    ? [rainLayer(rain, words, onPick), warnings]
-    : [riverLayer(rivers, info, timeline.time, t, outlook), floods, warnings, extra];
+  const risks = useMemo( // there are hundreds of areas, so they are drawn again only when they change
+    () => riskLayer(outlook?.areas ?? [], outlines, info?.risks ?? [], words), [outlook, outlines, info, words],
+  );
+  const layers = {
+    rivers: () => [riverLayer(rivers, info, timeline.time, t, outlook), floods, warnings, extra],
+    areas: () => [risks, highRiverLayer(rivers, info, timeline.time, t)],
+    rain: () => [rainLayer(outlook?.rain ?? [], words, onPick), warnings],
+  }[map]();
 
   return (
     <section className="map-panel" id={MAP_ID}>
-      {rain.length > 0 && <Tabs tabs={MAPS} active={map} onChange={setMap} />}
-      <RiverMap layers={layers} picked={picked} onPick={onPick} />
+      <Tabs tabs={MAPS} active={map} onChange={choose} disabled={!outlook} />
+      <RiverMap layers={layers} wide={map !== "rivers"} picked={picked} onPick={onPick} />
       <Legend layers={layers} />
-      {showRain && <RainCredit />}
+      {map !== "rivers" && <RainCredit />}
       <details className="past" open={replaying || undefined}>
         <summary>{t("See past days")}</summary>
         <div className="row">

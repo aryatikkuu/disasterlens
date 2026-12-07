@@ -5,6 +5,7 @@
 import { useWords } from "../lib/language";
 import { mayRise } from "../lib/rivers";
 import type { Outlook } from "../lib/types";
+import HowSure from "./HowSure";
 import { Badge, Section } from "./ui";
 
 export default function RisingRivers({ outlook }: { outlook: Outlook | null }) {
@@ -19,14 +20,8 @@ export default function RisingRivers({ outlook }: { outlook: Outlook | null }) {
           <li key={gauge.id}><Badge severity={chance} /> <strong>{t(text)}</strong></li>
         ))}
       </ul>
-      <p className="muted">{t("This is a computer estimate, not an official warning.")}</p>
-      <details>
-        <summary>{t("How sure is this?")}</summary>
-        <ul>
-          {outlook.tested.map((fact) => <li key={t(fact)}>{t(fact)}</li>)}
-          <li>{t("It goes by the river's level now and the rain forecast, so it can't see sudden floods on streets or where there is no river gauge.")}</li>
-        </ul>
-      </details>
+      <HowSure tested={outlook.tested}
+        more={t("It goes by the river's level now and the rain forecast, so it can't see sudden floods on streets or where there is no river gauge.")} />
     </Section>
   );
 }

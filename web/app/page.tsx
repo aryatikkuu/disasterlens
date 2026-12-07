@@ -7,7 +7,7 @@ import PlaceMore from "../components/citizen/PlaceMore";
 import PlaceNow from "../components/citizen/PlaceNow";
 import ReplayPanel from "../components/citizen/ReplayPanel";
 import Welcome from "../components/citizen/Welcome";
-import MapPanel from "../components/MapPanel";
+import MapPanel, { loadMap } from "../components/MapPanel";
 import Sign from "../components/Sign";
 import { Hotlines, LanguageChoice, Status, TopBar } from "../components/ui";
 import { api } from "../lib/api";
@@ -26,7 +26,8 @@ export default function CitizenPage() {
 function CitizenApp() {
   const spot = useSpot();
   const info = useLive(api.info).result;
-  const rivers = useRivers(); // asked for at once, so it is there by the time a place is chosen
+  const rivers = useRivers(); // asked for at once, like the map, so they are there by the time a place is chosen
+  useEffect(() => void loadMap(), []);
   return (
     <div className="app">
       {spot ? <Main point={typeof spot === "string" ? null : spot} info={info} rivers={rivers} /> : <Welcome />}
@@ -38,14 +39,13 @@ function CitizenApp() {
 /** A place (or, without one, the whole country) beside the map. */
 function Main({ point, info, rivers }: { point: Point | null; info: Info | null; rivers: Rivers }) {
   const { t } = useWords();
-  const { place, help } = usePlace(point, rivers);
+  const { status, waiting, error, help } = usePlace(point, rivers);
   const replay = useAction(api.replay); // a past flood, while it is being replayed
   const past = replay.result;
   const view = past ? { gauges: past.gauges.map((gauge) => ({ gauge })), history: past.history } : rivers;
   const timeline = useTimeline(view.history);
   const isNow = timeline.isLatest && !past;
   const met = useMetWarnings(isNow ? null : timeline.time);
-  const status = point && place.result;
 
   const startReplay = async () => {
     if (await replay.run()) timeline.choose(0);
@@ -62,45 +62,48 @@ function Main({ point, info, rivers }: { point: Point | null; info: Info | null;
         <LanguageChoice />
       </TopBar>
       <main className="split">
-        <div className="now">
+        <div className={waiting ? "now waiting" : "now"}>
           <Status error={rivers.error || replay.error} />
           {past && info ? <ReplayPanel replay={past} place={status} info={info} time={timeline.time} onEnd={endReplay} />
             : !point ? <Country rivers={rivers} warnings={met.now} />
-            : status && info ? <PlaceNow status={status} history={rivers.history} info={info} />
-            : <Sign title={t("Working…")}><Status error={place.error} /></Sign>}
+            : status && info ? <PlaceNow status={status} history={rivers.history} info={info} floodsTested={rivers.outlook?.areas_tested ?? []} />
+            : <Sign title={t("Working…")}><Status error={error} /></Sign>}
         </div>
         <MapPanel info={info} rivers={view} timeline={timeline} met={met.shown} outlook={isNow ? rivers.outlook : null}
-          extra={helpLayer(point && help.result, t)} picked={point} basin={status?.gauge?.gauge.basin}
+          first={point ? "rivers" : "areas"} extra={helpLayer(help, t)} picked={point} basin={status?.gauge?.gauge.basin}
           replaying={!!past} onPick={showPlace}>
           {!past && <button disabled={replay.busy} onClick={startReplay}>{t("Replay Cyclone Ditwah")}</button>}
         </MapPanel>
-        {point && !past && <div className="more"><PlaceMore point={point} status={status} help={help.result} /></div>}
+        {point && !past && <div className={waiting ? "more waiting" : "more"}><PlaceMore point={point} status={status} help={help} /></div>}
       </main>
     </>
   );
 }
 
-/** The place's status, asked for again whenever the rivers change, and the help near it. */
+/** A place's status, and which place it is for. */
+const statusOf = async (point: Point) => ({ point, status: await api.place(point) });
+
+/** The place's status, asked for again whenever the rivers change, and the help near it. While a newly picked
+ *  place loads, the last one's status stays (`waiting`), so the page doesn't jump. */
 function usePlace(point: Point | null, { gauges }: Rivers) {
-  const place = useAction(api.place);
-  const help = useAction(api.help);
-  const { run: askPlace, setResult: setPlace, result } = place;
-  const { run: askHelp, setResult: setHelp } = help;
+  const { result, error, run: askStatus } = useAction(statusOf);
+  const { result: help, run: askHelp, setResult: setHelp } = useAction(api.help);
+  const waiting = point !== null && result?.point !== point;
 
   useEffect(() => {
-    setPlace(null);
     setHelp(null);
     window.scrollTo({ top: 0 }); // on a phone, to the answer
     if (point) askHelp(point);
-  }, [point, askHelp, setPlace, setHelp]);
+  }, [point, askHelp, setHelp]);
 
   useEffect(() => {
-    if (point) askPlace(point);
-  }, [point, gauges, askPlace]);
+    if (point) askStatus(point);
+  }, [point, gauges, askStatus]);
 
   useEffect(() => {
-    if (result) rememberPlace(result.place);
+    if (result) rememberPlace(result.status.place);
   }, [result]);
 
-  return { place, help };
+  const status = point && result && !(waiting && error) ? result.status : null;
+  return { status, waiting: waiting && status !== null, error, help: point && help };
 }

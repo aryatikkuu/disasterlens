@@ -4,6 +4,7 @@
 import { useWords } from "../../lib/language";
 import type { Rivers } from "../../lib/rivers";
 import type { MetWarning } from "../../lib/types";
+import FloodAreas from "../FloodAreas";
 import MetWarningList from "../MetWarningList";
 import RaisedRivers from "../RaisedRivers";
 import RisingRivers from "../RisingRivers";
@@ -21,6 +22,7 @@ export default function Country({ rivers, warnings }: Props) {
     <>
       <Sign title={t("Sri Lanka")}><p>{t("Tap your area on the map.")}</p></Sign>
       {warnings.length > 0 && <Section title={t("Weather warnings now")}><MetWarningList warnings={warnings} /></Section>}
+      <FloodAreas outlook={rivers.outlook} />
       <RaisedRivers rivers={rivers} />
       <RisingRivers outlook={rivers.outlook} />
       {rainiest.length > 0 && (

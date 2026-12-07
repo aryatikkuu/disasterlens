@@ -22,6 +22,7 @@ export type Info = {
     met_events: string[]; // the Met warnings that matter for this hazard, e.g. "Heavy Rain"
     unknown: Severity;
   };
+  risks: Severity[]; // how likely an area is to flood, from low to high
   hotlines: { number: string; name: Text }[];
 };
 
@@ -55,11 +56,22 @@ export type RiverOutlook = {
   text: Phrase; // the same in a sentence
 };
 
-/** What the next 24 hours may bring: the rain around the country, and which rivers may rise. */
+/** How likely an area is to flood in the next 3 days. An estimate, not an official warning. */
+export type FloodRisk = {
+  area: Place;
+  risk: Severity; // "Low risk", "Medium risk" or "High risk"
+  rain_mm: number; // the rain forecast there for the next 3 days
+  rain_steps: number[]; // how much rain makes the risk medium, then high
+};
+
+/** What may come: the rain and the rivers that may rise in the next 24 hours, and the areas that may flood in
+ *  the next 3 days. */
 export type Outlook = {
   rain: TownRain[];
   rivers: RiverOutlook[]; // every river at a normal level, the likeliest to rise first
-  tested: Phrase[]; // how often it was right about the past
+  tested: Phrase[]; // how often that was right about the past
+  areas: FloodRisk[]; // every area, the most at risk first
+  areas_tested: Phrase[];
 };
 
 /** A past flood's real river readings, to watch on the map. */
@@ -138,6 +150,7 @@ export type PlaceStatus = {
   gauge_distance_km: number | null;
   rain: Rain | null;
   outlook: RiverOutlook | null; // null if the river near here is already high, or can't be estimated
+  flood_risk: FloodRisk | null; // null if it can't be estimated
   warnings: PublicWarning[]; // warnings and answers approved by a DMC officer in this app
   met_warnings: MetWarning[]; // from the Department of Meteorology
   met_checked: boolean; // false when its warnings could not be read lately, so there may be more

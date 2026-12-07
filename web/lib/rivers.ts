@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { api } from "./api";
 import { useLive } from "./hooks";
 import type { Words } from "./language";
-import type { MapLayer } from "./map";
+import type { MapLayer, MapMarker } from "./map";
 import type { Gauge, GaugeHistory, GaugeStatus, HistoryPoint, Info, Outlook, Severity, Text } from "./types";
 
 const MOST_NAMES = 8; // rivers named on the map at once, so it stays readable in a big flood
@@ -79,6 +79,27 @@ export function gaugesAt({ gauges, history }: RiverView, time: number) {
   });
 }
 
+/** A gauge as a dot in its warning level's colour, big if the river is high. */
+const riverMarker = (gauge: Gauge, severity: Severity, t: Words["t"]): MapMarker => ({
+  id: `gauge-${gauge.id}`,
+  lat: gauge.lat,
+  lon: gauge.lon,
+  colour: severity.colour,
+  label: `${t("{river} at {gauge}", { river: gauge.basin, gauge: gauge.name })}: ${t(severity.label)}`,
+  size: severity.rank > 0 ? 11 : 5,
+});
+
+/** Only the rivers that are high at `time`, for a map that is mostly about something else. */
+export function highRiverLayer(rivers: RiverView, info: Info | null, time: number, t: Words["t"]): MapLayer {
+  if (!info) return {};
+  const high = gaugesAt(rivers, time).filter(({ point }) => point[2] > 0);
+  const levels = info.hazard.levels.filter(({ rank }) => high.some(({ point }) => point[2] === rank));
+  return {
+    markers: high.map(({ gauge, point }) => riverMarker(gauge, severityOf(info, point[2]), t)),
+    legend: levels.map(({ label, colour }) => ({ label: t("River now: {level}", { level: label }), colour })),
+  };
+}
+
 /** One marker per gauge, coloured by its warning level at `time`. Rivers above normal get a big dot and
  *  their name beside it (once per river, highest first). Those that may rise, from an outlook if the map
  *  shows now, get their name too. The rest stay small. */
@@ -93,21 +114,11 @@ export function riverLayer(
     .sort((a, b) => b.point[2] - a.point[2])
     .map(({ gauge, point }) => {
       const severity = severityOf(info, point[2]);
-      const high = point[2] > 0;
-      const level = t(severity.label);
-      const name = high ? `${t(gauge.basin as Text)}: ${level}`
+      const name = point[2] > 0 ? `${t(gauge.basin as Text)}: ${t(severity.label)}`
         : rising.has(gauge.id) ? `▲ ${t("{river}: may rise", { river: gauge.basin })}` : undefined;
       const tag = named.has(gauge.basin) || named.size >= MOST_NAMES ? undefined : name;
       if (tag) named.add(gauge.basin);
-      return {
-        id: `gauge-${gauge.id}`,
-        lat: gauge.lat,
-        lon: gauge.lon,
-        colour: severity.colour,
-        label: `${t("{river} at {gauge}", { river: gauge.basin, gauge: gauge.name })}: ${level}`,
-        size: high ? 11 : 5,
-        tag,
-      };
+      return { ...riverMarker(gauge, severity, t), tag };
     })
     .reverse(); // the last is drawn on top, so a high river is never hidden under a lower one
 

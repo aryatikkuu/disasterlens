@@ -22,6 +22,7 @@ export type MapArea = {
   colour: string;
   credit: string; // who the area comes from, shown in the map's corner
   label?: string; // shown on hover; areas without one are a pale background, e.g. a warning area
+  tile?: boolean; // one of many side by side that cover the map
 };
 
 /** A see-through picture laid over the map, e.g. a flood model. */
@@ -31,7 +32,7 @@ export type MapImage = {
   bounds: [[number, number], [number, number]]; // [[south, west], [north, east]]
 };
 
-/** One step of a scale, from least to most: a warning level or an amount of rain. */
+/** One step of a scale, from least to most: a warning level, a risk or an amount of rain. */
 type ScaleStep = { label: string; meaning: string; colour: string };
 
 /** What any other mark means: a dot, a shaded area or an icon, in plain words. */

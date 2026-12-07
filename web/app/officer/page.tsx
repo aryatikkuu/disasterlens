@@ -2,6 +2,7 @@
 // The DMC officer console: the situation, AI drafts to approve, what people ask, their reports, and the AI log.
 
 import { useCallback, useEffect, useState } from "react";
+import FloodAreas from "../../components/FloodAreas";
 import MapPanel from "../../components/MapPanel";
 import MetWarningList from "../../components/MetWarningList";
 import AuditList from "../../components/officer/AuditList";
@@ -83,6 +84,7 @@ function Console() {
           {tab === "situation" && (
             <div>
               <RaisedRivers rivers={rivers} />
+              <FloodAreas outlook={rivers.outlook} />
               <RisingRivers outlook={rivers.outlook} />
               <Section title="Weather warnings now">
                 {met.now.length === 0 && <p>The Department of Meteorology has no warnings out.</p>}
