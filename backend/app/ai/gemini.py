@@ -73,7 +73,7 @@ class Gemini:
                 input=[{"type": "user_input", "content": [{
                     "type": "text", "text": text, "annotations": [{"type": "speech_metadata", "style": SPEECH_STYLE}],
                 }]}],
-                response_format={"type": "audio", "mime_type": "audio/wav", "sample_rate": 16000},
+                response_format={"type": "audio"},  # a WAV file
                 generation_config={"speech_config": [{"voice": "Kore"}]},
                 store=False,
                 api_version="v1beta",
