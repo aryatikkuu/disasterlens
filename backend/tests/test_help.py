@@ -24,6 +24,12 @@ def test_the_nearest_places_within_10_km_come_first(monkeypatch):
     assert saved[1].distance_km == 0  # the saved list is not changed, so requests never mix
 
 
+def test_only_the_two_nearest_of_each_kind_are_given(monkeypatch):
+    hospitals = [place("Hospital", f"H{i}", 7.293 + i / 1000, 80.635) for i in range(1, 5)]
+    monkeypatch.setattr(help, "_saved", lambda: [*hospitals, place("Police", "P", 7.31, 80.62)])
+    assert [p.name for p in OpenStreetMap().near(*KANDY)] == ["H1", "H2", "P"]
+
+
 def test_the_saved_list_covers_every_kind_of_help():
     assert {p.kind for p in help._saved()} == set(KINDS.values())
     assert OpenStreetMap().near(*KANDY)  # Kandy town has help within 10 km

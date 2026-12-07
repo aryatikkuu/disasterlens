@@ -19,7 +19,7 @@ from .http import client
 
 KINDS = {"hospital": "Hospital", "police": "Police", "fire_station": "Fire station"}
 RADIUS_KM = 10
-LIMIT = 10
+EACH = 2  # how many of each kind
 FILE = DATA / "help_places.json"
 # Every hospital, police and fire station inside Sri Lanka, with a middle point for buildings.
 QUERY = f'{overpass.IN_SRI_LANKA}nwr["amenity"~"^({"|".join(KINDS)})$"](area.lk);out center tags;'
@@ -46,7 +46,7 @@ class GooglePlaces:
             headers={"X-Goog-Api-Key": self._api_key, "X-Goog-FieldMask": self.FIELDS},
             json={
                 "includedTypes": list(KINDS),
-                "maxResultCount": LIMIT,
+                "maxResultCount": 20,
                 "rankPreference": "DISTANCE",
                 "locationRestriction": {
                     "circle": {"center": {"latitude": lat, "longitude": lon}, "radius": RADIUS_KM * 1000}
@@ -80,9 +80,11 @@ def _saved() -> list[HelpPlace]:
 
 
 def _nearest_first(lat: float, lon: float, places: list[HelpPlace]) -> list[HelpPlace]:
-    """The closest few within RADIUS_KM, each a copy with its distance from the point."""
+    """The closest few of each kind within RADIUS_KM, each a copy with its distance from the point."""
     measured = [place.model_copy(update={"distance_km": km_between(lat, lon, place.lat, place.lon)}) for place in places]
-    return sorted((place for place in measured if place.distance_km <= RADIUS_KM), key=lambda place: place.distance_km)[:LIMIT]
+    nearest = sorted((place for place in measured if place.distance_km <= RADIUS_KM), key=lambda place: place.distance_km)
+    kinds = [place.kind for place in nearest]
+    return [place for i, place in enumerate(nearest) if kinds[:i].count(place.kind) < EACH]
 
 
 def build_file() -> dict:
