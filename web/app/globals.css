@@ -22,6 +22,8 @@ blockquote.answer { border-color: #1565c0; background: #f0f6fd; }
 .panel { width: 420px; overflow-y: auto; padding: 12px; border-left: 1px solid #e3e7eb; }
 
 .replay-banner { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 8px 12px; background: #4a148c; color: #fff; }
+.map-area > .tabs { margin: 8px 12px; }
+.map-area > .muted { margin: 0; padding: 0 12px 10px; }
 .slider { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid #e3e7eb; }
 .slider input { flex: 1; min-width: 120px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 4px 12px 10px; font-size: 15px; }
@@ -45,6 +47,7 @@ label.row { flex-direction: row; }
 .muted { color: #6b7785; font-size: 13px; }
 .error { color: #c62828; }
 .headline { margin: 0; padding: 12px 14px; border-left: 8px solid var(--level); background: color-mix(in srgb, var(--level) 12%, #fff); border-radius: 8px; font-size: 20px; font-weight: 700; }
+.rain { margin: 0; font-size: 17px; font-weight: 600; }
 .headline .badge { display: table; margin-bottom: 4px; }
 .phone-only { display: none; }
 details summary { cursor: pointer; color: #1565c0; }
@@ -91,6 +94,8 @@ p.answer { margin: 4px 0 10px; white-space: pre-wrap; }
 
 /* Words always shown beside the markers that matter, e.g. "Kelani Ganga: Alert". */
 .leaflet-tooltip.map-tag { font-size: 14px; font-weight: 600; padding: 2px 6px; }
+.map-number { display: grid; place-items: center; }
+.map-number b { min-width: 30px; padding: 0 5px; border: 2px solid #fff; border-radius: 13px; color: #fff; font-size: 14px; line-height: 22px; text-align: center; }
 .map-icon { font-size: 22px; line-height: 26px; text-align: center; background: none; border: none; }
 
 /* Keep the flood model's 90 m cells sharp instead of blurring small patches away. */

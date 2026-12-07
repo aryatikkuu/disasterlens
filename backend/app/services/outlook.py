@@ -1,6 +1,7 @@
-"""Which rivers may reach Alert level in the next 24 hours, from how high each one is now and the rain forecast.
+"""The next 24 hours: the rain around the country, and which rivers may reach Alert level, from how high each
+one is now and the rain forecast.
 
-The estimate was learnt from past river readings, in outlook_training.py. It never changes a place's
+The estimate for the rivers was learnt from past river readings, in outlook_training.py. It never changes a place's
 warning level, and is always called an estimate.
 """
 
@@ -12,7 +13,8 @@ from statistics import mean
 
 from pydantic import BaseModel
 
-from ..models import Gauge, GaugeStatus, Outlook, Phrase, RiverOutlook, Severity, now, phrase
+from ..models import Gauge, GaugeStatus, Outlook, Phrase, Place, RiverOutlook, Severity, TownRain, now, phrase
+from ..sources.geocode import Geocoder
 from ..sources.weather import RainForecast
 from ..store import Collection
 from .rivers import HOUR, TREND_WINDOW, RiverService
@@ -47,19 +49,21 @@ def lessons() -> Lessons:
 
 
 class OutlookService:
-    """Works out the estimate in the collect job, as asking for the rain at every gauge takes a while."""
+    """Works out the outlook in the collect job, as asking for the rain at every gauge and town takes a while."""
 
-    def __init__(self, rivers: RiverService, weather: RainForecast, saved: Collection[Outlook]):
+    def __init__(self, rivers: RiverService, weather: RainForecast, geocoder: Geocoder, saved: Collection[Outlook]):
         self._rivers = rivers
         self._weather = weather
+        self._geocoder = geocoder
         self._saved = saved
 
     def save(self) -> int:
-        """Estimate every river that is at a normal level now, the likeliest to rise first. Returns how many."""
+        """Save the rain in every main town, and an estimate for every river that is at a normal level now, the
+        likeliest to rise first. Returns how many rivers."""
         usual = lessons().usual
         statuses = [status for status in self._rivers.current() if status.gauge.id in usual]
         gauges = [status.gauge for status in statuses]
-        rain = {gauge.id: self._weather.rain_mm(round(gauge.lat, 3), round(gauge.lon, 3))[0] for gauge in gauges}
+        rain = {gauge.id: self._next_day(gauge) for gauge in gauges}
         over_river = river_rain(gauges, rain)
 
         def chance(status: GaugeStatus) -> float:
@@ -71,8 +75,13 @@ class OutlookService:
         normal = [s for s in statuses if s.fresh and s.severity.rank == 0 and usual[s.gauge.id] < s.gauge.steps[0]]
         chances = sorted(((chance(status), status) for status in normal), key=lambda item: -item[0])
         rivers = [_river(status, chance, rain[status.gauge.id]) for chance, status in chances]
-        self._saved.put(Outlook(id=LATEST, time=now(), rivers=rivers, tested=lessons().tested))
+        towns = [TownRain(place=town, mm=self._next_day(town)) for town in self._geocoder.main_towns()]
+        self._saved.put(Outlook(id=LATEST, time=now(), rain=towns, rivers=rivers, tested=lessons().tested))
         return len(rivers)
+
+    def _next_day(self, spot: Gauge | Place) -> float:
+        """The rain expected there in the next 24 hours, in millimetres."""
+        return self._weather.rain_mm(round(spot.lat, 3), round(spot.lon, 3))[0]
 
     def current(self) -> Outlook | None:
         """The latest estimate, or None if there has not been one lately."""

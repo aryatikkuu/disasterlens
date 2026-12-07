@@ -40,6 +40,10 @@ class Geocoder:
     def search(self, query: str) -> list[Place]:
         return _by_name(query) or _online(query)
 
+    def main_towns(self) -> list[Place]:
+        """Each district's main town. Every district in Sri Lanka is named after it."""
+        return [_by_name(district)[0] for district, _ in _districts()]
+
     @cached(seconds=DAY)
     def name_of(self, lat: float, lon: float) -> Place:
         km, nearest = min(

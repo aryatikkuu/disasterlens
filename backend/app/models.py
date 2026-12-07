@@ -103,29 +103,6 @@ class GaugeHistory(BaseModel):
     points: list[tuple[int, float, int]]  # (time, level, severity rank)
 
 
-class RiverOutlook(BaseModel):
-    """How likely a river is to reach Alert level in the next 24 hours. An estimate, not an official warning."""
-
-    gauge: Gauge
-    level: float  # the river's level now
-    rain_mm: float  # the rain forecast at the gauge for the next 24 hours
-    chance: Severity  # "Low", "Possible" or "Likely"
-    text: Phrase  # the same in a sentence
-
-
-class Outlook(BaseModel):
-    """The estimate for every river at a normal level, the likeliest to rise first."""
-
-    id: str
-    time: int
-    rivers: list[RiverOutlook]
-    tested: list[Phrase]  # how often it was right about the past
-
-    def rising(self) -> list[RiverOutlook]:
-        """The rivers that may reach Alert level."""
-        return [river for river in self.rivers if river.chance.rank > 0]
-
-
 class Replay(BaseModel):
     """A past flood's real river readings, to watch on the map. Never mixed with what is happening now."""
 
@@ -160,6 +137,37 @@ class Rain(BaseModel):
     next_24h_mm: float
     next_72h_mm: float
     severity: Severity
+
+
+class RiverOutlook(BaseModel):
+    """How likely a river is to reach Alert level in the next 24 hours. An estimate, not an official warning."""
+
+    gauge: Gauge
+    level: float  # the river's level now
+    rain_mm: float  # the rain forecast at the gauge for the next 24 hours
+    chance: Severity  # "Low", "Possible" or "Likely"
+    text: Phrase  # the same in a sentence
+
+
+class TownRain(BaseModel):
+    """The rain forecast for a district's main town."""
+
+    place: Place
+    mm: float  # in the next 24 hours
+
+
+class Outlook(BaseModel):
+    """What the next 24 hours may bring: the rain around the country, and which rivers may rise."""
+
+    id: str
+    time: int
+    rain: list[TownRain] = []
+    rivers: list[RiverOutlook]  # every river at a normal level, the likeliest to rise first
+    tested: list[Phrase]  # how often it was right about the past
+
+    def rising(self) -> list[RiverOutlook]:
+        """The rivers that may reach Alert level."""
+        return [river for river in self.rivers if river.chance.rank > 0]
 
 
 class FloodArea(BaseModel):

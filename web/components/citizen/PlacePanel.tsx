@@ -1,5 +1,5 @@
 "use client";
-// The place the person picked, simplest first: what the level means, what to do, why,
+// The place the person picked, simplest first: what the level means, the rain, what to do, why,
 // any official warning and nearby help. The numbers and the river chart sit in "details".
 
 import { formatTrend } from "../../lib/format";
@@ -8,7 +8,7 @@ import type { GaugeHistory, HelpPlace, Info, PlaceStatus, PublicWarning, Text } 
 import GaugeChart from "../GaugeChart";
 import MetWarningList from "../MetWarningList";
 import ListenButton from "./ListenButton";
-import { Badge, Headline } from "../ui";
+import { Badge, Headline, RainCredit } from "../ui";
 
 const MOST_SPOKEN = 1500; // letters the server reads aloud at once
 
@@ -26,9 +26,17 @@ export default function PlacePanel({ status, help, history, info, sliderTime }: 
   const warnings = status.warnings.filter((item) => item.kind === "warning");
   const answers = status.warnings.filter((item) => item.kind === "answer");
   const placeName = place.near ? t("Near {place}", { place: nameOf(place) }) : nameOf(place);
+  const heavyRainWarning = status.met_warnings.some((warning) => info?.hazard.met_events.includes(warning.event));
+  const rainWords = rain && [
+    t("Rain: {day} mm in the next day, {days} mm in the next 3 days.", {
+      day: Math.round(rain.next_24h_mm), days: Math.round(rain.next_72h_mm),
+    }),
+    ...(heavyRainWarning ? [t("An official heavy rain warning is in force here, so it may rain more than this.")] : []),
+  ].join(" ");
   const spoken = [
     `${placeName}. ${t(status.headline)}.`,
     ...status.advice.map((step) => t(step)),
+    ...(rainWords ? [rainWords] : []),
     ...(outlook ? [`${t("Next 24 hours")}: ${t(outlook.text)}`] : []),
     ...status.met_warnings.map((warning) => warning.headline[language]),
     ...status.warnings.map((warning) => warning.text[language] || warning.text.en),
@@ -43,6 +51,7 @@ export default function PlacePanel({ status, help, history, info, sliderTime }: 
       </div>
 
       <Headline severity={status.severity}>{t(status.headline)}</Headline>
+      {rainWords && <p className="rain">🌧️ {rainWords}</p>}
       <ListenButton key={spoken} text={spoken} />
 
       <section>
@@ -115,13 +124,7 @@ export default function PlacePanel({ status, help, history, info, sliderTime }: 
             )}
           </>
         )}
-        {rain && (
-          <p>
-            {t("Rain: {day} mm in the next day, {days} mm in the next 3 days.", { day: rain.next_24h_mm, days: rain.next_72h_mm })}{" "}
-            {t("Added up from this forecast:")} <a href="https://www.met.no/en">MET Norway</a> (
-            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
-          </p>
-        )}
+        {rain && <RainCredit />}
       </details>
     </div>
   );

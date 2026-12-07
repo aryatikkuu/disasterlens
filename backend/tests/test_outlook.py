@@ -9,6 +9,7 @@ from app.hazards import FLOOD
 from app.models import Draft, Gauge, GaugeStatus, Outlook, WarningText, now
 from app.services.outlook import LIKELY, LOW, POSSIBLE, OutlookService, in_words, lessons, signs
 from app.services.outlook_training import Moment, _rises, _test, _two_months
+from app.sources.geocode import Geocoder
 from app.store import Collection
 from app.store.sqlite import SqliteStore
 from tests.fakes import FakeGemini
@@ -47,7 +48,7 @@ def service(monkeypatch):
     monkeypatch.setattr("app.services.outlook.lessons", lambda: taught)
     rivers = [status("calm", 1), status("filling", 4), status("high", 5.5), status("silent", 4, hours=10), status("new", 4)]
     return OutlookService(
-        SimpleNamespace(current=lambda: rivers), SimpleNamespace(rain_mm=lambda lat, lon: (30.0, 30.0)),
+        SimpleNamespace(current=lambda: rivers), SimpleNamespace(rain_mm=lambda lat, lon: (30.0, 30.0)), Geocoder(),
         Collection(SqliteStore(":memory:"), "outlook", Outlook),
     )
 
@@ -61,6 +62,13 @@ def test_only_rivers_at_a_normal_level_now_are_estimated_likeliest_first(service
     assert str(outlook.rivers[0].text) == "The R at filling could rise to Alert level."
     assert service.at(outlook.rivers[1].gauge).chance == LOW
     assert service.at(status("high", 5.5).gauge) is None
+
+
+def test_every_district_has_its_rain(service):
+    service.save()
+    rain = service.current().rain
+    assert len(rain) == 25
+    assert all(town.place.name == town.place.district and town.mm == 30 for town in rain)
 
 
 def test_an_old_estimate_is_not_shown(service, monkeypatch):

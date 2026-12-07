@@ -18,6 +18,7 @@ export type MapMarker = Point & {
   label: string; // shown on hover
   tag?: string; // a short label always shown beside it, for the markers that matter
   icon?: string; // an emoji drawn instead of a dot, e.g. "🏥"
+  number?: number; // written inside the marker, e.g. millimetres of rain
   size?: number;
   onClick?: () => void;
 };
@@ -100,14 +101,16 @@ export default function RiverMap({ markers, areas = [], images = [], picked, onP
   );
 }
 
-/** One marker: an emoji, or a coloured dot with its short label beside it when it has one. */
+/** One marker: an emoji, a number, or a coloured dot with its short label beside it when it has one. */
 function Dot({ marker }: { marker: MapMarker }) {
   const events = marker.onClick ? { click: marker.onClick } : undefined;
   const label = marker.tag // the keys make a new tooltip when it changes kind, as Leaflet can't change one in place
     ? <Tooltip key="tag" permanent direction="auto" offset={[8, 0]} className="map-tag">{marker.tag}</Tooltip>
     : <Tooltip key="label">{marker.label}</Tooltip>;
-  if (marker.icon) {
-    return <Marker position={[marker.lat, marker.lon]} icon={emojiIcon(marker.icon)} eventHandlers={events}>{label}</Marker>;
+  const icon = marker.icon ? mapIcon(marker.icon, "map-icon")
+    : marker.number !== undefined ? mapIcon(`<b style="background:${marker.colour}">${marker.number}</b>`, "map-number") : null;
+  if (icon) {
+    return <Marker position={[marker.lat, marker.lon]} icon={icon} eventHandlers={events}>{label}</Marker>;
   }
   return (
     <CircleMarker
@@ -123,12 +126,12 @@ function Dot({ marker }: { marker: MapMarker }) {
 
 const icons = new Map<string, DivIcon>();
 
-/** A map icon showing one emoji, made once per emoji. */
-function emojiIcon(emoji: string): DivIcon {
-  if (!icons.has(emoji)) {
-    icons.set(emoji, divIcon({ html: emoji, className: "map-icon", iconSize: [26, 26], iconAnchor: [13, 13] }));
+/** A map icon showing an emoji or a number, made once for each. */
+function mapIcon(html: string, className: string): DivIcon {
+  if (!icons.has(html)) {
+    icons.set(html, divIcon({ html, className, iconSize: [26, 26], iconAnchor: [13, 13] }));
   }
-  return icons.get(emoji)!;
+  return icons.get(html)!;
 }
 
 /** Holds the Leaflet map. Used instead of react-leaflet's MapContainer, which keeps using a

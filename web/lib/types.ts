@@ -57,9 +57,10 @@ export type RiverOutlook = {
   text: Phrase; // the same in a sentence
 };
 
-/** The estimate for every river at a normal level, the likeliest to rise first. */
+/** What the next 24 hours may bring: the rain around the country, and which rivers may rise. */
 export type Outlook = {
-  rivers: RiverOutlook[];
+  rain: TownRain[];
+  rivers: RiverOutlook[]; // every river at a normal level, the likeliest to rise first
   tested: Phrase[]; // how often it was right about the past
 };
 
@@ -78,6 +79,8 @@ export type Place = Point & {
   district: string | null;
 };
 export type HelpPlace = Point & { kind: Text; name: string; distance_km: number; phone: string | null };
+/** The rain forecast for a district's main town, in the next 24 hours. */
+export type TownRain = { place: Place; mm: number };
 export type Rain = { next_24h_mm: number; next_72h_mm: number; severity: Severity };
 
 /** Land a past flood reached, from an official flood map. Not a forecast. */

@@ -23,6 +23,18 @@ export function PrivacyNote() {
   );
 }
 
+/** Where the rain forecast comes from, which its licence asks us to say. */
+export function RainCredit() {
+  const { t } = useWords();
+  return (
+    <p className="muted">
+      {t("The rain is added up from this forecast:")} <a href="https://www.met.no/en">MET Norway</a> (
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).{" "}
+      {t("This is a computer estimate, not an official warning.")}
+    </p>
+  );
+}
+
 /** A warning level as a coloured label. */
 export function Badge({ severity }: { severity: Severity }) {
   const { t } = useWords();

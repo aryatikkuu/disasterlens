@@ -78,7 +78,7 @@ def history(app: App, days: Annotated[int, Query(ge=1, le=30)] = 30) -> list[Gau
 
 @router.get("/outlook")
 def outlook(app: App) -> Outlook | None:
-    """Which rivers may reach Alert level in the next 24 hours. An estimate, not an official warning."""
+    """The rain in the next 24 hours, and which rivers may reach Alert level. Estimates, not official warnings."""
     return app.outlook.current()
 
 

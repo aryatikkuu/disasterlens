@@ -15,18 +15,20 @@ import RaisedRivers from "../components/RaisedRivers";
 import RisingRivers from "../components/RisingRivers";
 import type { MapMarker } from "../components/RiverMap";
 import TimeSlider from "../components/TimeSlider";
-import { Hotlines, Legend, type LegendItem, Status, Tabs } from "../components/ui";
+import { Hotlines, Legend, type LegendItem, RainCredit, Status, Tabs } from "../components/ui";
 import { api } from "../lib/api";
 import { useAction, useLoad } from "../lib/hooks";
 import { LanguageProvider, LANGUAGES, useWords, type Words } from "../lib/language";
 import { useFloods } from "../lib/floods";
 import { metOnMap, useMetWarnings } from "../lib/met";
+import { rainLegend, rainMarkers } from "../lib/rain";
 import { gaugeMarkers, type RiverView, riverLegend, useRivers, useTimes } from "../lib/rivers";
 import type { HelpPlace, Point, Text } from "../lib/types";
 
 const RiverMap = dynamic(() => import("../components/RiverMap"), { ssr: false });
 
 const TABS = { status: "My area", ask: "Ask", rumour: "Is it true?", report: "Report", plan: "Family plan" } as const;
+const MAPS = { rivers: "River levels", rain: "Rain in the next 24 hours" } as const;
 const HELP_ICONS: Record<string, string> = { Hospital: "🏥", Police: "👮", "Fire station": "🚒" };
 const OTHER_HELP = "➕";
 
@@ -35,13 +37,15 @@ export default function CitizenPage() {
 }
 
 function CitizenApp() {
-  const { language, choose, t } = useWords();
+  const words = useWords();
+  const { language, choose, t } = words;
   const info = useLoad(api.info).result;
   const rivers = useRivers();
   const replay = useAction(api.replay); // a past flood, while it is being replayed
   const [chosen, setChosen] = useState<number | null>(null); // a slider step, or null for now
   const [point, setPoint] = useState<Point | null>(null);
   const [tab, setTab] = useState<keyof typeof TABS>("status");
+  const [map, setMap] = useState<keyof typeof MAPS>("rivers");
   const place = useAction(api.place);
   const help = useAction(api.help);
 
@@ -53,7 +57,8 @@ function CitizenApp() {
   const time = times[index] ?? 0;
   const isNow = chosen === null && !past;
   const outlook = isNow ? rivers.outlook : null;
-  const markers = [...gaugeMarkers(view, info, time, t, outlook), ...helpMarkers(help.result, t)];
+  const rain = outlook?.rain ?? []; // a forecast, so only when the map shows now
+  const showRain = map === "rain" && rain.length > 0;
   const floods = useFloods(view, time, point && { point, basin: place.result?.gauge?.gauge.basin });
   const met = useMetWarnings(isNow ? null : time);
   const metMap = metOnMap(met.shown, info, t);
@@ -65,6 +70,18 @@ function CitizenApp() {
     help.setResult(null);
     place.run(picked);
     help.run(picked);
+  };
+
+  const onMap = showRain ? {
+    markers: rainMarkers(rain, words, pick),
+    areas: metMap.areas,
+    images: [],
+    legend: [...rainLegend(t), ...metMap.legend],
+  } : {
+    markers: [...gaugeMarkers(view, info, time, t, outlook), ...helpMarkers(help.result, t)],
+    areas: [...metMap.areas, ...floods.areas],
+    images: floods.images,
+    legend: [...(info ? riverLegend(info, t, outlook) : []), ...floods.legend, ...metMap.legend, ...helpLegend(help.result, t)],
   };
 
   const startReplay = async () => {
@@ -93,14 +110,14 @@ function CitizenApp() {
 
       <main className={point && !past ? "layout picked" : "layout"}>
         <section className="map-area" id="map">
-          <RiverMap markers={markers} areas={[...metMap.areas, ...floods.areas]} images={floods.images} picked={point} onPick={pick} />
+          {rain.length > 0 && <Tabs tabs={MAPS} active={map} onChange={setMap} />}
+          <RiverMap markers={onMap.markers} areas={onMap.areas} images={onMap.images} picked={point} onPick={pick} />
           <TimeSlider key={past ? "replay" : "now"} replay={!!past} times={times} index={index}
             onChange={(i) => setChosen(i === last ? null : i)}>
             {!past && <button disabled={replay.busy} onClick={startReplay}>{t("Replay Cyclone Ditwah")}</button>}
           </TimeSlider>
-          {info && (
-            <Legend items={[...riverLegend(info, t, outlook), ...floods.legend, ...metMap.legend, ...helpLegend(help.result, t)]} />
-          )}
+          {info && <Legend items={onMap.legend} />}
+          {showRain && <RainCredit />}
         </section>
 
         <aside className="panel">

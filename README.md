@@ -11,9 +11,10 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 - A map of Sri Lanka's 40 river gauges, with a slider to look back over 30 days. Rivers that are high are named on the map, such as "Mahaweli Ganga: Alert".
 - Rivers that may rise to Alert level in the next 24 hours, estimated from each river's level and the rain forecast, and marked 🔺 on the map. Tested on a year of past readings, it saw 166 of 222 rises coming, usually about 14 hours before. Always called an estimate.
 - The land past floods reached is shaded blue, for rivers above normal and for the picked place's river. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled as a worst-case estimate.
+- A second map shows the rain forecast for the next 24 hours in each of the 25 districts' main towns.
 - The Department of Meteorology's warnings in force now are listed, and its heavy-rain warnings are shaded on the map.
 - A replay of Cyclone Ditwah (November 2025) from the real river readings: 19 of 39 gauges reached Major flood. Pick a place to see when the app would have warned it.
-- Tap, search or use your location to pick a place. It shows the level in plain words and why, whether the river there may rise, any official warning (from the Department of Meteorology or the DMC), a 30-day river chart, the rain forecast, and the nearest hospitals, police and fire stations (also on the map as 🏥 👮 🚒).
+- Tap, search or use your location to pick a place. It shows the level in plain words and why, the rain forecast, whether the river there may rise, any official warning (from the Department of Meteorology or the DMC), a 30-day river chart, and the nearest hospitals, police and fire stations (also on the map as 🏥 👮 🚒).
 - A Listen button reads the warning and the AI's answers aloud in English, Sinhala or Tamil, for people who can't read them.
 - Tabs to ask a question (text or voice), check a rumour, send a report (photo or SOS) and make a family plan.
 

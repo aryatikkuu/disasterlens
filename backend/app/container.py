@@ -73,7 +73,7 @@ def build(settings: Settings) -> Container:
     flood_maps, flood_model = FloodMaps(), FloodModel()
     met_archive = MetArchive(MetWarnings(DsDivisions()), Collection(store, "met_warnings", SavedMetWarning))
     weather = RainForecast()
-    outlook = OutlookService(rivers, weather, Collection(store, "outlook", Outlook))
+    outlook = OutlookService(rivers, weather, geocoder, Collection(store, "outlook", Outlook))
     places = PlaceService(
         rivers, outlook, weather, geocoder, help_finder, flood_maps, flood_model, met_archive, warnings, hazard
     )
