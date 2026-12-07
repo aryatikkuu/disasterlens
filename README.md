@@ -1,6 +1,6 @@
 # DisasterLens
 
-A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings in Sinhala, Tamil and English. Citizens see their area on a map, ask questions by text or voice, check rumours and send reports.
+A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings in Sinhala, Tamil and English. Citizens say where they are, see the danger and what to do, ask questions by text or voice, check rumours and send reports.
 
 **Numbers come from the data; Gemini only writes the words.** Code checks every number Gemini writes against the data: drafts show officers the numbers to check, and a rumour check or an assistant's answer with a number that isn't in the data is never shown. Every AI answer is logged with its source, and no warning reaches citizens until an officer approves it.
 
@@ -8,15 +8,23 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 
 **`/` for citizens**, in English, Sinhala or Tamil
 
-- A map of Sri Lanka's 40 river gauges, with a slider to look back over 30 days. Rivers that are high are named on the map, such as "Mahaweli Ganga: Alert".
-- Rivers that may rise to Alert level in the next 24 hours, estimated from each river's level and the rain forecast, and marked 🔺 on the map. Tested on a year of past readings, it saw 166 of 222 rises coming, usually about 14 hours before. Always called an estimate.
-- The land past floods reached is shaded blue, for rivers above normal and for the picked place's river. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled as a worst-case estimate.
-- A second map shows the rain forecast for the next 24 hours in each of the 25 districts' main towns.
-- The Department of Meteorology's warnings in force now are listed, and its heavy-rain warnings are shaded on the map.
-- A replay of Cyclone Ditwah (November 2025) from the real river readings: 19 of 39 gauges reached Major flood. Pick a place to see when the app would have warned it.
-- Tap, search or use your location to pick a place. It shows the level in plain words and why, the rain forecast, whether the river there may rise, any official warning (from the Department of Meteorology or the DMC), a 30-day river chart, and the nearest hospitals, police and fire stations (also on the map as 🏥 👮 🚒).
-- A Listen button reads the warning and the AI's answers aloud in English, Sinhala or Tamil, for people who can't read them.
-- Tabs to ask a question (text or voice), check a rumour, send a report (photo or SOS) and make a family plan.
+First it asks for a language and where you are: type a town or village, or use your location. Then, for that place:
+
+- **The danger in a few huge words**, on the warning level's colour, then what to do. A Listen button reads it and the AI's answers aloud, for people who can't read them.
+- **Official warnings** from the Department of Meteorology and the DMC.
+- **The rain** in the next 24 hours and 3 days.
+- **The river nearby**, drawn as water against the lines where each level starts, and whether it may rise. That estimate, from the river's level and the rain forecast, was tested on a year of past readings: it saw 166 of 222 rises coming, usually about 14 hours before. It is always called an estimate.
+- **Help**: ask a question (text or voice), the nearest hospitals, police and fire stations, report flooding or ask for rescue (photo or SOS), check a rumour, and make a family plan.
+
+Beside it is the map. It shows:
+
+- The 40 river gauges, coloured by level, with the high rivers named ("Mahaweli Ganga: Alert") and those that may rise marked ▲. A slider looks back over 30 days.
+- Land that flooded before, in blue, for rivers above normal and the place's own river. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled as an estimate.
+- The area of any heavy-rain warning, and the help nearby.
+- On its second tab, the rain forecast for the main town of each of the 25 districts.
+- A replay of Cyclone Ditwah (November 2025) from the real river readings: 19 of 39 gauges reached Major flood. It shows when the app would have warned your place.
+
+The place is kept in the address, so the link can be shared and the back button works.
 
 **`/officer/` for officers** (needs the officer key, when one is set)
 
@@ -175,7 +183,7 @@ gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --
 | dmc.gov.lk | Official situation reports (PDF), for drafting |
 | MET Norway (api.met.no) | Rain forecast, used where the Department of Meteorology has no warning. Free, no key, worldwide. Licence CC BY 4.0. It asks apps to say who they are, so a copy of this app should put its own link in `backend/app/sources/weather.py` |
 | Open-Meteo (previous-runs-api.open-meteo.com) | Past rain forecasts from ECMWF's model, as they were given at the time. Only used by the `outlook` job. Free for non-commercial use, no key. Licence CC BY 4.0 |
-| OpenStreetMap towns and villages (Overpass API) and district outlines (geoBoundaries) | Place search, place names and districts. 6,880 places and 25 districts are saved in `backend/app/data`, so they work when public services are busy. Licence ODbL 1.0, shared under the same licence |
+| OpenStreetMap towns and villages (Overpass API) and district outlines (geoBoundaries) | Place search, place names, districts and the island on the first screen. 6,880 places and 25 districts are saved in `backend/app/data`, so they work when public services are busy. Licence ODbL 1.0, shared under the same licence |
 | OpenStreetMap Nominatim | Searches for names that are not on that list |
 | OpenStreetMap hospitals, police and fire stations (Overpass API) / Google Places | Nearest help. The public Overpass servers are often too busy to ask live, so Sri Lanka's 1,418 places are saved in `backend/app/data`. Licence ODbL 1.0, shared under the same licence |
 | OpenStreetMap map tiles | The base map, shown in grey so the coloured marks stand out |
@@ -233,11 +241,12 @@ On the free tier, Google may also use what it is sent to improve its products, s
 | `backend/app/container.py` | Where every part is created and connected |
 | `web/app` | The citizen and officer pages |
 | `web/components`, `web/lib` | Page parts, and the map, data and language helpers |
+| `web/app/globals.css` | The whole look, with its colours and sizes at the top |
 | `web/lib/translations.json` | The Sinhala and Tamil for everything citizens read, next to its English |
 
 ## Adding a hazard
 
-Add one `HazardProfile` (levels, headlines, rain steps, the Met warnings that matter, advice) next to `backend/app/hazards/flood.py`. The rules, map and chart read it from there.
+Add one `HazardProfile` (levels, headlines, rain steps, the Met warnings that matter, advice) next to `backend/app/hazards/flood.py`. The rules, map and chart read it from there. Anything new to draw on the map is a `MapLayer` (`web/lib/map.ts`); the map itself doesn't change.
 
 ## AI tools used to build this
 
