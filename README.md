@@ -1,6 +1,6 @@
 # DisasterLens
 
-A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings in Sinhala, Tamil and English. Citizens say where they are, see the danger and what to do, ask questions by text or voice, check rumours and send reports.
+A two-way flood warning line for Sri Lanka, which also shows its official landslide and cyclone warnings. Officers approve AI-drafted warnings in Sinhala, Tamil and English. Citizens say where they are, see the danger and what to do, ask questions by text or voice, check rumours and send reports.
 
 **Numbers come from the data; Gemini only writes the words.** Code checks every number Gemini writes against the data: drafts show officers the numbers to check, and a rumour check or an assistant's answer with a number that isn't in the data is never shown. Every AI answer is logged with its source, and no warning reaches citizens until an officer approves it.
 
@@ -10,16 +10,17 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 
 First it asks for a language and where you are: type a town or village, or use your location. (Or skip that, and see the map of the whole country.) Then, for that place:
 
-- **The danger in a few huge words**, on the warning level's colour, then three answers: is the river flooding now, could it flood soon, and is rain coming. Then what to do. A Listen button reads it and the AI's answers aloud, for people who can't read them.
-- **Official warnings** from the Department of Meteorology and the DMC.
+- **The danger in a few huge words**, on the warning level's colour: the flood's or, if it is worse, an official landslide warning's. Then three answers: is the river flooding now, could it flood soon, and is rain coming. Then what to do. A Listen button reads it and the AI's answers aloud, for people who can't read them.
+- **Official warnings** in force there: landslides, river floods, cyclones and other storms at sea, the weather, and anything the DMC approved here.
 - **Whether it could flood in the next 3 days**: Low, Medium or High risk, drawn as the rain on its way against how much has brought floods to that area before. It was learnt from 15 years of recorded floods, and is always called an estimate.
 - **The rain** in the next 24 hours and 3 days.
 - **The river nearby**, drawn as water against the lines where each level starts, and whether it may rise. That estimate, from the river's level and the rain forecast, was tested on a year of past readings: it saw 166 of 222 rises coming, usually about 14 hours before. It is always called an estimate.
 - **Help**: ask a question (text or voice), the nearest hospitals, police and fire stations, report flooding or ask for rescue (photo or SOS), check a rumour, and make a family plan.
 
-Beside it is the map, with three tabs:
+Beside it is the map, with four tabs:
 
 - **River levels**: the 40 river gauges, coloured by level, with the high rivers named ("Mahaweli Ganga: Alert") and those that may rise marked ▲. A slider looks back over 30 days. It also shows the area of any heavy-rain warning, the help nearby, and, in blue, land that flooded before, for rivers above normal and the place's own river. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled as an estimate.
+- **Warnings now**: the DS divisions with an official landslide or flood warning in yellow, amber or red, the area of any heavy-rain warning, and the forecast path of a cyclone or other storm. The map of the whole country opens on it when there are any.
 - **Where it may flood**: all 330 DS divisions, coloured by their risk in the next 3 days, with the rivers that are high now.
 - **Rain in the next 24 hours**: the forecast for the main town of each of the 25 districts.
 
@@ -29,7 +30,7 @@ The place is kept in the address, so the link can be shared and the back button 
 
 **`/officer/` for officers** (needs the officer key, when one is set)
 
-- The current situation, including the areas that may flood, and the Department of Meteorology's warnings with the districts and DS divisions they cover.
+- The current situation, including the areas that may flood, and every official warning with the areas it covers.
 - Draft warnings from live gauges, the rivers that may rise, or a DMC report (PDF), check them with English read-backs, edit, then approve.
 - What people are asking: Gemini sorts the last 48 hours of questions and rumours into topics and drafts an answer to each. Once an officer approves it, people there see it, and the rumour check and assistant use it.
 - Citizen reports and SOS calls, with a button that tells the sender an officer has seen it, and the log of every AI answer.
@@ -63,7 +64,7 @@ Data jobs, run from `backend` with `.venv/bin/python -m app.cli <job>`:
 | Job | Does |
 |---|---|
 | `backfill` | Loads the last month of river readings. Safe to run again |
-| `collect` | Saves the latest readings and Met warnings, and works out which rivers may rise and which areas may flood |
+| `collect` | Saves the latest readings and official warnings, and works out which rivers may rise and which areas may flood |
 | `outlook` | Teaches and tests the estimate of which rivers may rise, on all past readings. Run it again now and then |
 | `flood-risk` | Teaches and tests the estimate of which areas may flood, on past floods and rain. Takes an hour or two, as the free rain history is slow to give |
 | `ditwah` | Rebuilds the saved Cyclone Ditwah replay |
@@ -181,8 +182,8 @@ gcloud scheduler jobs create http disasterlens-collect --location asia-south1 --
 | Irrigation Department flood maps (ArcGIS) | The land 17 past floods reached on 15 rivers |
 | EU Copernicus GloFAS global river flood hazard maps (JRC) | A modelled 1-in-100-year flood at about 90 m, for rivers without an official map. Licence ODbL 1.0: the Sri Lanka grid in `backend/app/data` is made from it and shared under the same licence |
 | Department of Meteorology warning feed (CAP, was.meteo.gov.lk) | Weather warnings in force now, in Sinhala, Tamil and English, with their districts, DS divisions and area outline. Public, no key. The feed keeps no past warnings, so each collect run saves them, and the slider shows them from the day collecting began |
-| geoBoundaries, Sri Lanka DS divisions (OCHA, from the Survey Department) | The outlines of all 330 DS divisions, to place the DS divisions a Met warning names and to show which areas may flood. Licence CC BY 3.0 IGO; a trimmed copy is in `backend/app/data` |
-| dmc.gov.lk | Official situation reports (PDF), for drafting |
+| geoBoundaries, Sri Lanka DS divisions (OCHA, from the Survey Department) | The outlines of all 330 DS divisions, to place the DS divisions a warning names and to show which areas may flood. Licence CC BY 3.0 IGO; a trimmed copy is in `backend/app/data` |
+| dmc.gov.lk | Official reports (PDF). The app reads three kinds of warning out of them: landslides (National Building Research Institute), river floods (Irrigation Department) and storms (Department of Meteorology). Officers can draft from any of them |
 | MET Norway (api.met.no) | Rain forecast, used where the Department of Meteorology has no warning. Free, no key, worldwide. Licence CC BY 4.0. It asks apps to say who they are, so a copy of this app should put its own link in `backend/app/sources/weather.py` |
 | DesInventar, the UN's disaster database (desinventar.net) | Floods recorded in each DS division since 1974, from the DMC. Only used by the `flood-risk` job, which downloads it (18 MB) and saves only how much rain floods each area. We found no licence on the site |
 | Open-Meteo (previous-runs-api and archive-api.open-meteo.com) | Past rain from ECMWF: forecasts as they were given at the time, and the rain that fell (ERA5). Only used by the `outlook` and `flood-risk` jobs. Free for non-commercial use, no key. Licence CC BY 4.0 |
@@ -200,6 +201,10 @@ These are prototype choices, not official rules:
 | Where the Department of Meteorology has a Heavy Rain warning, its yellow, amber and red set the rain level (Alert, Minor flood and Major flood ranks). Elsewhere the forecast is used and called an estimate. Other Met warnings, such as thunderstorms, are listed but do not set the level | `backend/app/hazards/flood.py`, `backend/app/services/places.py` |
 | Rain levels from the forecast at 75, 100 and 150 mm in 24 hours | `backend/app/hazards/flood.py` |
 | A Met warning covers a place inside its outline, in a district it names, or in a DS division it names. DS names are matched allowing for different spellings, plus a short list of checked aliases (such as Avissawella for Seethawaka). Names still not found are shown to officers to check by hand | `backend/app/sources/met_warnings.py`, `backend/app/sources/ds_divisions.py` |
+| Official landslide warnings set a place's level when they are worse than its flood level. They cover whole DS divisions, so the advice is for people on or below steep slopes. One that ended in the last 12 hours with no new one is still listed, and the place says to call 117 rather than that there is no danger | `backend/app/services/places.py`, `backend/app/services/official.py` |
+| Official flood warnings (yellow, amber, red) count as Alert, Minor flood and Major flood where an official flood map or the flood model says water could reach, and one level lower, but at least Alert, elsewhere in the DS divisions they name | `backend/app/hazards/profile.py` |
+| A storm warning is shown to everyone, with whether to go to sea, but does not set a place's level: the rain it brings does, through the rain and river data. Only storms the Department of Meteorology warns Sri Lanka about are shown | `backend/app/sources/reports/storms.py` |
+| The reports are read by their usual wording and table layout. One that can't be read is linked to, never guessed at, and if they have not been read for an hour the app says so. DS divisions newer than the map's outlines, such as Nildandahinna, warn the ones they were made from. A flood warning whose end date is before its start, which has happened, counts for 48 hours | `backend/app/sources/reports` |
 | "No flood danger now" shows only when the river, the Met warnings (read in the last hour) and the rain forecast could all be checked. The river counts as checked when the nearest gauge has warning levels, is within 40 km and reported in the last 6 hours. Otherwise the place says what can't be checked. A known danger always shows | `backend/app/services/places.py` |
 | The Sinhala and Tamil on the citizen screens were drafted with AI and still need checking by people who speak them. Warnings from the Department of Meteorology are in its own words. Towns without a Sinhala or Tamil name in OpenStreetMap are shown in English | `web/lib/translations.json` |
 | Gauges can go silent in a flood, as 13 of 39 did for a day or more in Cyclone Ditwah. A reading over 6 hours old can still show danger, but never that there is none. After 48 hours the river's level is not known, and after 7 days the gauge is left out. While the nearest gauge is silent, the next ones within 40 km are used too, up to the first that still reports | `backend/app/services/rivers.py` |
@@ -212,7 +217,7 @@ These are prototype choices, not official rules:
 | Approved warnings and answers show for 24 hours | `backend/app/services/records.py` |
 | A number Gemini writes must be in the facts it was given, exactly or rounded. Numbers written as words are not checked, and neither are family plans, which use general amounts such as litres of water | `backend/app/ai/numbers.py` |
 | A lone odd reading is smoothed out; the newest reading is kept as measured | `backend/app/services/rivers.py` |
-| A place's level is the worse of its nearest gauge and its rain. A high gauge counts at any distance, as it may be upstream. The reason names that gauge and how far it is, as it may be on another river | `backend/app/services/places.py` |
+| A place's flood level is the worst of its nearest gauge, its rain and any official flood warning. A high gauge counts at any distance, as it may be upstream. The reason names that gauge and how far it is, as it may be on another river | `backend/app/services/places.py` |
 | Heavy rain (a Met amber warning, or 100 mm forecast) sets only Alert ("Be ready"), unless an official flood map shows water reached the place before. Places on rivers without an official map get Alert too. Very heavy rain (red, or 150 mm) is never lowered | `backend/app/hazards/flood.py`, `backend/app/services/places.py` |
 | A river's past flood areas are shaded when any gauge on it is above normal, or when it is the picked place's river. They show where water reached before, not a forecast, and are simplified to about 50 m | `web/lib/floods.ts`, `backend/app/sources/flood_maps.py` |
 | On rivers without an official map, the flood model is drawn within 15 km of a gauge above normal or of the picked place. A place's reasons mention the model only when no official map covers it | `backend/app/sources/flood_model.py`, `web/lib/floods.ts` |
@@ -241,7 +246,7 @@ On the free tier, Google may also use what it is sent to improve its products, s
 | `backend/app/sources` | One reader for each public data source |
 | `backend/app/services` | The app's work: rivers, places, warnings, reports and the data jobs |
 | `backend/app/ai` | Gemini: warning drafts, people's questions, reading aloud, rumour checks, photo checks, family plans, and the ADK assistant that answers questions |
-| `backend/app/hazards` | Each hazard's levels, headlines and advice (floods for now) |
+| `backend/app/hazards` | Each hazard's levels, headlines and advice: floods and landslides |
 | `backend/app/store` | One small database contract, with SQLite, Postgres and Firestore versions |
 | `backend/app/api` | The web routes |
 | `backend/app/container.py` | Where every part is created and connected |
@@ -252,7 +257,7 @@ On the free tier, Google may also use what it is sent to improve its products, s
 
 ## Adding a hazard
 
-Add one `HazardProfile` (levels, headlines, rain steps, the Met warnings that matter, advice) next to `backend/app/hazards/flood.py`. The rules, map and chart read it from there. Anything new to draw on the map is a `MapLayer` (`web/lib/map.ts`); the map itself doesn't change.
+Add one `HazardProfile` (levels, headlines, advice and, if rain sets it, how) next to `backend/app/hazards/flood.py`. For a new kind of official report, add a `WarningReader` in `backend/app/sources/reports`. Then join it to a place's level in `backend/app/services/places.py`, as landslides are. Anything new to draw on the map is a `MapLayer` (`web/lib/map.ts`); the map itself doesn't change.
 
 ## AI tools used to build this
 
