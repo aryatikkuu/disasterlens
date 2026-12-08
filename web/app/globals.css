@@ -209,7 +209,6 @@ blockquote > * + * { margin-top: var(--space-s); }
 .legend i.area { border-radius: 0; opacity: 0.6; }
 .time { min-width: 110px; font-variant-numeric: tabular-nums; }
 
-.at-sea .map { background: var(--water); } /* with a white island, as on the first screen */
 .base-map { filter: grayscale(1) brightness(1.08) contrast(0.85); } /* soft grey, so the coloured marks stand out */
 .flood-model { image-rendering: pixelated; } /* keeps the model's 90 m cells sharp, so small patches stay visible */
 .leaflet-container { font: inherit; }

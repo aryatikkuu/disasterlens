@@ -6,7 +6,7 @@ import type { MapLayer } from "./map";
 import type { FloodRisk, Outlook, Severity, Text } from "./types";
 
 const MEANINGS: Text[] = ["A flood is unlikely", "A flood is possible", "A flood is much more likely"]; // by rank
-export const CREDIT = 'Areas: <a href="https://www.geoboundaries.org">geoBoundaries</a>';
+const CREDIT = 'Areas: <a href="https://www.geoboundaries.org">geoBoundaries</a>';
 
 /** The areas that may flood, the most at risk first. */
 export const mayFlood = (outlook: Outlook) => outlook.areas.filter(({ risk }) => risk.rank > 0);

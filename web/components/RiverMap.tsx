@@ -1,6 +1,6 @@
 "use client";
 // The map of Sri Lanka. It only draws the layers it is given, so each screen decides what to show. Kept
-// calm on purpose: a plain grey base map (or just the sea), soft areas without borders, and words next to the
+// calm on purpose: a plain grey base map, soft areas without borders, and words next to the
 // few markers that matter.
 
 import "leaflet/dist/leaflet.css";
@@ -25,9 +25,9 @@ const FLOOD_MODEL_CREDIT =
   'Flood model: <a href="https://global-flood.emergency.copernicus.eu/">EU Copernicus GloFAS</a> (ODbL)';
 
 const STEP = 1.5; // levels each press of + or − zooms
-const CLOSE = 13; // the zoom for a picked place: its streets, with the help and the river near it
+const CLOSE = 11; // the zoom from which small icons show; further out they would cover each other
 const FLY = { duration: 0.8 }; // seconds
-const BUTTONS = 80, CREDITS = 30, NARROW = 600; // pixels: how tall they are, and when the buttons would cover the island
+const BUTTONS = 80, CREDITS = 30, NARROW = 600; // pixels: how tall they are, and when the buttons or tags would cover the island
 const SMALL = 26, BIG = 64; // pixels: how wide icons are
 const TAG_OFFSETS: Record<string, [number, number]> = { auto: [8, 0], right: [BIG / 2, 0], bottom: [0, 8] }; // clear of the marker
 
@@ -36,12 +36,11 @@ const TILES = { zIndex: 330 }, BACKGROUND = { zIndex: 340 }, AREAS = { zIndex: 3
 
 type Props = {
   layers: MapLayer[];
-  wide?: boolean; // what it shows is for the whole country, so a picked place doesn't zoom it in
   picked?: Point | null;
   onPick?: (point: Point) => void;
 };
 
-export default function RiverMap({ layers, wide = false, picked, onPick }: Props) {
+export default function RiverMap({ layers, picked, onPick }: Props) {
   const { t } = useWords();
   const areas = layers.flatMap((layer) => layer.areas ?? []);
   const images = layers.flatMap((layer) => layer.images ?? []);
@@ -49,10 +48,9 @@ export default function RiverMap({ layers, wide = false, picked, onPick }: Props
   const markers = layers.flatMap((layer) => layer.markers ?? []);
   const view = layers.flatMap((layer) => layer.view ?? []);
   const everything = useBounds(view);
-  const atSea = layers.some((layer) => layer.atSea);
   return (
-    <MapView everything={everything} atSea={atSea} onPick={onPick}>
-      {!atSea && <TileLayer attribution={BASE_MAP_CREDIT} url={BASE_MAP} className="base-map" />}
+    <MapView everything={everything} picked={picked} onPick={onPick}>
+      <TileLayer attribution={BASE_MAP_CREDIT} url={BASE_MAP} className="base-map" />
       <Pane name="tiles" style={TILES}>
         {areas.filter((area) => area.tile).map((area) => <Area key={area.id} area={area} />)}
       </Pane>
@@ -66,7 +64,7 @@ export default function RiverMap({ layers, wide = false, picked, onPick }: Props
         ))}
       </Pane>
       {lines.map((line) => <Path key={line.id} line={line} />)}
-      {markers.map((marker) => <Dot key={marker.id} marker={marker} />)}
+      <Dots markers={markers} />
       {picked && (
         <Pane name="picked" style={PICKED}>
           <CircleMarker center={[picked.lat, picked.lon]} radius={11} pathOptions={{ color: "#fff", weight: 4, fillColor: "#000", fillOpacity: 1 }}>
@@ -75,7 +73,7 @@ export default function RiverMap({ layers, wide = false, picked, onPick }: Props
         </Pane>
       )}
       {onPick && <PickOnClick onPick={onPick} />}
-      <ZoomTo point={wide || !picked ? null : picked} everything={everything} />
+      <ShowAll everything={everything} />
     </MapView>
   );
 }
@@ -100,8 +98,8 @@ const Path = ({ line: { points, colour, credit, path, label } }: { line: MapLine
 const tiles = canvas({ pane: "tiles" }); // one picture, as hundreds of shapes would be slow on a phone
 
 /** A shaded area. One without a label is large and pale, and lets taps through to what lies inside it. */
-const Area = memo(function Area({ area: { label, tile, solid, geometry, colour, credit } }: { area: MapArea }) {
-  const style: PathOptions = tile ? { color: "#fff", weight: 1, fillColor: colour, fillOpacity: solid ? 1 : 0.7, renderer: tiles }
+const Area = memo(function Area({ area: { label, tile, geometry, colour, credit } }: { area: MapArea }) {
+  const style: PathOptions = tile ? { color: "#fff", weight: 1, fillColor: colour, fillOpacity: 0.7, renderer: tiles }
     : label ? { color: colour, weight: 1, fillOpacity: 0.4 }
     : { stroke: false, fillColor: colour, fillOpacity: 0.12, fillRule: "nonzero" };
   return (
@@ -110,6 +108,18 @@ const Area = memo(function Area({ area: { label, tile, solid, geometry, colour, 
     </GeoJSON>
   );
 });
+
+/** All the markers. Small icons, and on phones the tags that would overlap, show only up close. */
+function Dots({ markers }: { markers: MapMarker[] }) {
+  const map = useMap();
+  const [close, setClose] = useState(map.getZoom() >= CLOSE);
+  useMapEvents({ zoomend: () => setClose(map.getZoom() >= CLOSE) });
+  const isSmall = ({ icon, colour }: MapMarker) => icon && !colour;
+  const tagged = close || map.getSize().x >= NARROW;
+  return markers.filter((marker) => close || !isSmall(marker)).map((marker) => (
+    <Dot key={marker.id} marker={tagged || marker.side ? marker : { ...marker, tag: undefined }} /> // a tag with a side has room
+  ));
+}
 
 /** One marker: an icon, a number, or a coloured dot with its short label beside it when it has one. */
 function Dot({ marker }: { marker: MapMarker }) {
@@ -145,12 +155,12 @@ function mapIcon(html: string, className: string, size = SMALL): DivIcon {
   return icons.get(html)!;
 }
 
-type ViewProps = Pick<Props, "onPick"> & { everything: LatLngBounds; atSea: boolean; children: ReactNode };
+type ViewProps = Pick<Props, "picked" | "onPick"> & { everything: LatLngBounds; children: ReactNode };
 
 /** Holds the Leaflet map, with everything in view until it is moved. Used instead of react-leaflet's
  *  MapContainer, which keeps using a removed map when React re-runs effects (after a crash or a hot reload),
  *  so nothing draws. */
-function MapView({ everything, atSea, onPick, children }: ViewProps) {
+function MapView({ everything, picked, onPick, children }: ViewProps) {
   const { t } = useWords();
   const element = useRef<HTMLDivElement>(null);
   const [context, setContext] = useState<LeafletContextInterface | null>(null);
@@ -185,13 +195,19 @@ function MapView({ everything, atSea, onPick, children }: ViewProps) {
     };
   }, []);
 
+  const zoomIn = () => { // towards the picked place, while it is in view
+    const map = context!.map;
+    const place = picked && map.getBounds().contains([picked.lat, picked.lon]) ? [picked.lat, picked.lon] as [number, number] : null;
+    zoom?.by(STEP, place ? map.latLngToContainerPoint(place) : undefined);
+  };
+
   return (
-    <div className={atSea ? "map-box at-sea" : "map-box"}>
+    <div className="map-box">
       <div ref={element} className="map">
         {context && <LeafletContext value={context}>{children}</LeafletContext>}
       </div>
       <div className="map-buttons">
-        <button aria-label={t("Zoom in")} onClick={() => zoom?.by(STEP)}>+</button>
+        <button aria-label={t("Zoom in")} onClick={zoomIn}>+</button>
         <button aria-label={t("Zoom out")} onClick={() => zoom?.by(-STEP)}>−</button>
         <button onClick={() => context && seeAll(context.map, everything)}>{t("All of Sri Lanka")}</button>
         {onPick && <LocateButton onFound={onPick} iconOnly />}
@@ -217,15 +233,13 @@ function PickOnClick({ onPick }: { onPick: (point: Point) => void }) {
   return null;
 }
 
-/** Zoom in to a place, at once when the map opens on it and flying there after that, or out to everything when
- *  there is none. */
-function ZoomTo({ point, everything }: { point: Point | null; everything: LatLngBounds }) {
+/** Move to show everything when what that is changes, e.g. to make room for a storm. */
+function ShowAll({ everything }: { everything: LatLngBounds }) {
   const map = useMap();
   const open = useRef(false);
   useEffect(() => {
-    if (point) map.flyTo([point.lat, point.lon], Math.max(map.getZoom(), CLOSE), { animate: open.current, ...FLY });
-    else if (open.current) seeAll(map, everything);
-    open.current = true;
-  }, [map, point, everything]);
+    if (open.current) seeAll(map, everything);
+    open.current = true; // it opens showing everything
+  }, [map, everything]);
   return null;
 }

@@ -14,7 +14,7 @@ import { floodWarningLayer, landslideLayer, ofKind, useAreaNames } from "../lib/
 import { rainLayer } from "../lib/rain";
 import { riskLayer } from "../lib/risk";
 import { highRiverLayer, riverLayer, type RiverView, type Timeline } from "../lib/rivers";
-import { islandLayer, stormLayer } from "../lib/storm";
+import { stormLayer } from "../lib/storm";
 import type { Info, MetWarning, Outlook, Point, Text, WarningBoard } from "../lib/types";
 import Icon from "./Icon";
 import TimeSlider from "./TimeSlider";
@@ -63,7 +63,6 @@ export default function MapPanel({
   const drawing = useMemo(() => board && info && { board, info, outlines, names, words }, [board, info, outlines, names, words]);
   const landslides = useMemo(() => (drawing ? landslideLayer(drawing) : {}), [drawing]);
   const floodWarnings = useMemo(() => (drawing ? floodWarningLayer(drawing) : {}), [drawing]);
-  const island = useMemo(() => (drawing ? islandLayer(drawing) : {}), [drawing]);
   const storms = useMemo(() => (drawing ? stormLayer(drawing, picked) : {}), [drawing, picked]);
   const risks = useMemo(() => { // there are hundreds of areas, so they are drawn again only when they change
     const warned = new Set(ofKind(board, "flood").flatMap(({ areas }) => Object.keys(areas))); // a warning beats an estimate
@@ -74,7 +73,7 @@ export default function MapPanel({
     river: () => [riverLayer(rivers, info, timeline.time, t, outlook), floods, metAreas, extra],
     flood: () => [risks, floodWarnings, highRiverLayer(rivers, info, timeline.time, t)],
     landslide: () => [landslides],
-    storm: () => [island, storms],
+    storm: () => [storms],
     rain: () => [rainLayer(outlook?.rain ?? [], words, onPick), metAreas],
   }[map]();
 
@@ -82,7 +81,7 @@ export default function MapPanel({
     <section className="map-panel" id={MAP_ID}>
       <Tabs tabs={MAPS} active={map} onChange={onWant} disabled={missing} before={(name) => <Icon name={name} />} />
       <h2 className="caption">{t(CAPTIONS[map])}</h2>
-      <RiverMap layers={layers} wide={map !== "river"} picked={picked} onPick={onPick} />
+      <RiverMap layers={layers} picked={picked} onPick={onPick} />
       <Legend layers={layers} />
       {(map === "flood" || map === "rain") && <RainCredit />}
       <details className="past" open={replaying || undefined}>

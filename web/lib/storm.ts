@@ -3,14 +3,13 @@
 import type { MapLayer } from "./map";
 import { CREDIT } from "./met";
 import { colourOf, type Drawing, ofKind, summaryOf } from "./official";
-import { CREDIT as AREA_CREDIT } from "./risk";
 import type { OfficialWarning, Point, StormPoint } from "./types";
 
 const DAY = 24 * 3600;
 const MIDDLE = { lat: 7.8, lon: 80.8 }, NEAR = 7; // of Sri Lanka, and how many degrees away the map makes room for a storm
 const KM_PER_DEGREE = 111;
 const TAG_ROOM = 1; // how many degrees under a point its tag needs
-const BLACK = "#0b0b0b", WHITE = "#ffffff";
+const BLACK = "#0b0b0b";
 
 const now = () => Date.now() / 1000;
 
@@ -20,16 +19,6 @@ export function stormKm({ path }: OfficialWarning, place: Point): number | null 
   if (!storm) return null;
   const across = (storm.lon - place.lon) * Math.cos(place.lat * Math.PI / 180); // close enough, this near the equator
   return Math.round(Math.hypot(storm.lat - place.lat, across) * KM_PER_DEGREE / 10) * 10;
-}
-
-/** Sri Lanka in plain white, in a blue sea. */
-export function islandLayer({ outlines, names }: Drawing): MapLayer {
-  return {
-    atSea: true,
-    areas: Object.entries(outlines ?? {}).map(([name, geometry]) => ({
-      id: `island-${name}`, geometry, colour: WHITE, credit: AREA_CREDIT, label: names(name), tile: true, solid: true,
-    })),
-  };
 }
 
 /** Each storm now as a big sign, how far it is from the picked place, and where it will be each day after. */
@@ -42,10 +31,10 @@ export function stormLayer(drawing: Drawing, picked?: Point | null): MapLayer {
   return {
     lines: storms.flatMap(({ warning, here }) => [
       ...(picked ? [{
-        id: "storm-distance", points: [picked, here], colour: WHITE, credit: CREDIT,
+        id: "storm-distance", points: [picked, here], colour: BLACK, credit: CREDIT,
         label: t("{km} km", { km: stormKm(warning, picked)! }),
       }] : []),
-      { id: "storm-path", points: [here, ...warning.path.filter(({ time }) => time > here.time)], colour: WHITE, credit: CREDIT, path: true },
+      { id: "storm-path", points: [here, ...warning.path.filter(({ time }) => time > here.time)], colour: BLACK, credit: CREDIT, path: true },
     ]),
     markers: storms.flatMap(({ warning, here, days }) => [
       { ...here, id: "storm-now", icon: "storm" as const, colour: colourOf(warning, info), label: "", tag: t("Storm now"), side: "right" as const },

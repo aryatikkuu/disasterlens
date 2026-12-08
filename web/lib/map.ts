@@ -24,7 +24,6 @@ export type MapArea = {
   credit: string; // who the area comes from, shown in the map's corner
   label?: string; // shown on hover; areas without one are a pale background, e.g. a warning area
   tile?: boolean; // one of many side by side that cover the map
-  solid?: boolean; // hides the map under it
 };
 
 /** A line through points, with its label in the middle: a path, which is thick and dashed, or a distance. */
@@ -49,7 +48,6 @@ export type MapLayer = {
   images?: MapImage[];
   lines?: MapLine[];
   view?: Point[]; // what to make room for, besides Sri Lanka
-  atSea?: boolean; // it has its own land, so all the rest is blue sea
   scale?: ScaleStep[];
   legend?: LegendItem[];
 };
