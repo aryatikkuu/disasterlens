@@ -43,8 +43,6 @@ button, .button { min-height: 52px; padding: 8px 18px; font-weight: 800; backgro
 button:hover, .button:hover, button.main, [aria-pressed="true"] { color: var(--paper); background: var(--ink); }
 button.main:hover { color: var(--ink); background: var(--paper); }
 button:disabled { cursor: default; opacity: 0.4; }
-button.link { min-height: 44px; padding: 0; text-align: left; background: none; border: none; text-decoration: underline; text-underline-offset: 4px; }
-button.link:hover { color: inherit; }
 input, select, textarea { min-height: 52px; padding: 10px 14px; font-weight: 600; background: var(--paper); border: var(--edge); }
 input[type="checkbox"] { appearance: none; min-height: 0; width: 30px; height: 30px; margin: 0; padding: 0; flex: none; }
 input[type="checkbox"]:checked { background: var(--ink); box-shadow: inset 0 0 0 4px var(--paper); }
@@ -101,14 +99,14 @@ audio { max-width: 100%; }
 .welcome { flex: 1; display: grid; grid-template-columns: 3fr 2fr; }
 .question { display: flex; flex-direction: column; gap: 18px; padding: 24px var(--side); container-type: inline-size; }
 .question .tabs { margin-top: auto; }
-.question .link { margin-bottom: auto; }
+.question .search { margin-bottom: auto; }
 .sea { position: sticky; top: 0; height: calc(100dvh - var(--hotlines)); background: var(--water); }
 .sea img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; }
 .welcome .tabs button { min-height: 56px; padding-inline: 24px; font-size: 22px; }
 .welcome .huge { font-size: calc(clamp(3.5rem, min(17cqi, 14vh), 8.5rem) * var(--big)); }
 .search { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
 .search input { width: 100%; min-height: 64px; font-size: 22px; font-weight: 700; }
-.search button.main { min-height: 64px; font-size: 22px; }
+.search > button { min-height: 64px; font-size: 22px; }
 .places { margin-top: -15px; padding: 0; list-style: none; border: var(--edge); }
 .places li + li { border-top: 1px solid var(--line); }
 .places button { width: 100%; text-align: left; font-weight: 500; border: none; }
@@ -176,10 +174,11 @@ blockquote > * + * { margin-top: 8px; }
 .map { flex: 1; background: #e9e9e9; }
 .map:focus-visible { outline-color: var(--ink); } /* a tap shows it too, so it blends in with the borders */
 .map path { outline: none; } /* only taps reach a dot, never the keyboard */
-.map-buttons { position: absolute; top: 12px; left: 12px; z-index: 1000; display: flex; }
+.map-buttons { position: absolute; top: 12px; left: 12px; z-index: 1000; display: flex; max-width: calc(100% - 24px); }
 .map-buttons button { min-width: 48px; min-height: 48px; padding: 4px 14px; font-size: 16px; }
 .map-buttons button + button { margin-left: -3px; }
-.map-buttons button:not(:last-child) { padding: 0; font-size: 28px; line-height: 1; }
+.map-buttons [aria-label] { padding: 0; font-size: 28px; line-height: 1; }
+.map-buttons p { position: absolute; top: calc(100% + 8px); padding: 8px 14px; background: var(--paper); border: var(--edge); }
 .map-panel > .tabs { border-bottom: var(--edge); }
 .map-panel > .tabs button { flex: 1; margin: 0; border: none; }
 .map-panel > .muted, .past { padding: 0 16px 10px; }
@@ -220,8 +219,13 @@ blockquote > * + * { margin-top: 8px; }
   .split { display: block; }
   .map-panel { position: static; height: auto; border-left: none; border-top: var(--edge); border-bottom: var(--edge); }
   .map-box { flex: none; height: 62vh; }
+  .overview .map-box { height: 52svh; } /* so that all of Sri Lanka shows at once */
+  .overview .sign { gap: 0; padding-block: 12px; }
+  .overview .huge { font-size: 26px; line-height: 1.2; }
   .more > .section:first-child { border-top: none; }
-  .topbar { position: static; }
+  .topbar { position: static; column-gap: 8px; }
+  .topbar .brand { font-size: 20px; }
+  .topbar > button { padding-inline: 8px; }
   .topbar .tabs { width: 100%; }
   .topbar .tabs button { flex: 1; }
   .welcome { display: block; }

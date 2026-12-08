@@ -58,14 +58,14 @@ function Main({ point, info, rivers }: { point: Point | null; info: Info | null;
   return (
     <>
       <TopBar>
-        <button onClick={choosePlace}>{t("Change place")}</button>
+        <button onClick={choosePlace}>{t(point ? "Change place" : "Find a place")}</button>
         <LanguageChoice />
       </TopBar>
-      <main className="split">
+      <main className={point || past ? "split" : "split overview"}>
         <div className={waiting ? "now waiting" : "now"}>
           <Status error={rivers.error || replay.error} />
           {past && info ? <ReplayPanel replay={past} place={status} info={info} time={timeline.time} onEnd={endReplay} />
-            : !point ? <Country rivers={rivers} warnings={met.now} />
+            : !point ? <Sign title={t("Sri Lanka")}><p>{t("Tap your area on the map.")}</p></Sign>
             : status && info ? <PlaceNow status={status} history={rivers.history} info={info} floodsTested={rivers.outlook?.areas_tested ?? []} />
             : <Sign title={t("Working…")}><Status error={error} /></Sign>}
         </div>
@@ -74,7 +74,11 @@ function Main({ point, info, rivers }: { point: Point | null; info: Info | null;
           replaying={!!past} onPick={showPlace}>
           {!past && <button disabled={replay.busy} onClick={startReplay}>{t("Replay Cyclone Ditwah")}</button>}
         </MapPanel>
-        {point && !past && <div className={waiting ? "more waiting" : "more"}><PlaceMore point={point} status={status} help={help} /></div>}
+        {!past && (
+          <div className={waiting ? "more waiting" : "more"}>
+            {point ? <PlaceMore point={point} status={status} help={help} /> : <Country rivers={rivers} warnings={met.now} />}
+          </div>
+        )}
       </main>
     </>
   );

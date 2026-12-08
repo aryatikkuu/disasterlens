@@ -13,6 +13,7 @@ import { useWords } from "../lib/language";
 import type { MapArea, MapLayer, MapMarker } from "../lib/map";
 import { SmoothZoom } from "../lib/smoothZoom";
 import type { Point } from "../lib/types";
+import LocateButton from "./LocateButton";
 
 const SRI_LANKA: [[number, number], [number, number]] = [[5.85, 79.5], [9.9, 82]]; // [[south, west], [north, east]]
 const BASE_MAP = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -41,7 +42,7 @@ export default function RiverMap({ layers, wide = false, picked, onPick }: Props
   const images = layers.flatMap((layer) => layer.images ?? []);
   const markers = layers.flatMap((layer) => layer.markers ?? []);
   return (
-    <MapView>
+    <MapView onPick={onPick}>
       <TileLayer attribution={BASE_MAP_CREDIT} url={BASE_MAP} className="base-map" />
       <Pane name="tiles" style={TILES}>
         {areas.filter((area) => area.tile).map((area) => <Area key={area.id} area={area} />)}
@@ -118,7 +119,7 @@ function mapIcon(html: string, className: string): DivIcon {
 /** Holds the Leaflet map, with the whole country in view until it is moved. Used instead of react-leaflet's
  *  MapContainer, which keeps using a removed map when React re-runs effects (after a crash or a hot reload),
  *  so nothing draws. */
-function MapView({ children }: { children: ReactNode }) {
+function MapView({ onPick, children }: Pick<Props, "onPick"> & { children: ReactNode }) {
   const { t } = useWords();
   const element = useRef<HTMLDivElement>(null);
   const [context, setContext] = useState<LeafletContextInterface | null>(null);
@@ -163,7 +164,8 @@ function MapView({ children }: { children: ReactNode }) {
       <div className="map-buttons">
         <button aria-label={t("Zoom in")} onClick={() => zoom?.by(STEP)}>+</button>
         <button aria-label={t("Zoom out")} onClick={() => zoom?.by(-STEP)}>−</button>
-        <button onClick={() => context && seeAll(context.map)}>{t("See all of Sri Lanka")}</button>
+        <button onClick={() => context && seeAll(context.map)}>{t("All of Sri Lanka")}</button>
+        {onPick && <LocateButton onFound={onPick} iconOnly />}
       </div>
     </div>
   );

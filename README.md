@@ -8,7 +8,7 @@ A two-way flood warning line for Sri Lanka. Officers approve AI-drafted warnings
 
 **`/` for citizens**, in English, Sinhala or Tamil
 
-First it asks for a language and where you are: type a town or village, or use your location. Then, for that place:
+First it asks for a language and where you are: type a town or village, or use your location. (Or skip that, and see the map of the whole country.) Then, for that place:
 
 - **The danger in a few huge words**, on the warning level's colour, then three answers: is the river flooding now, could it flood soon, and is rain coming. Then what to do. A Listen button reads it and the AI's answers aloud, for people who can't read them.
 - **Official warnings** from the Department of Meteorology and the DMC.

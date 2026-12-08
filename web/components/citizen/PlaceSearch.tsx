@@ -1,5 +1,5 @@
 "use client";
-// Find a town or village by name, with suggestions while typing, or use the phone's location.
+// Find a town or village by name, with suggestions while typing.
 
 import { type FormEvent, useEffect, useState } from "react";
 import { api } from "../../lib/api";
@@ -7,7 +7,6 @@ import { useAction } from "../../lib/hooks";
 import { useWords } from "../../lib/language";
 import { lastPlace, showPlace } from "../../lib/spot";
 import type { Place } from "../../lib/types";
-import Icon from "../Icon";
 import { Status } from "../ui";
 
 const PAUSE_MS = 250; // how long to wait for the next letter before suggesting places
@@ -21,7 +20,6 @@ export default function PlaceSearch() {
     places: await (typing ? api.suggest(name) : api.search(name)),
     typing,
   }));
-  const here = useAction(findMe);
   const name = query.trim();
   const enough = name.length >= SHORTEST;
   const { run, result } = found;
@@ -40,7 +38,7 @@ export default function PlaceSearch() {
   };
 
   return (
-    <div className="search">
+    <>
       <form onSubmit={submit}>
         <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} enterKeyHint="search"
           autoComplete="off" placeholder={t("Your town or village")} aria-label={t("Your town or village")} />
@@ -53,9 +51,7 @@ export default function PlaceSearch() {
       )}
       {!name && last && <ul className="places"><PlaceOption place={last} /></ul>}
       <Status error={found.error} />
-      <button className="main" disabled={here.busy} onClick={() => here.run()}><Icon name="locate" /> {t("Use my location")}</button>
-      <Status busy={here.busy} error={here.error} />
-    </div>
+    </>
   );
 }
 
@@ -68,15 +64,4 @@ function PlaceOption({ place }: { place: Place }) {
       </button>
     </li>
   );
-}
-
-/** Show the place where the phone is. */
-async function findMe() {
-  try {
-    const { coords } = await new Promise<GeolocationPosition>((found, failed) =>
-      navigator.geolocation.getCurrentPosition(found, failed, { timeout: 15_000 }));
-    showPlace({ lat: coords.latitude, lon: coords.longitude });
-  } catch {
-    throw new Error("We couldn't find where you are. Type your town or village instead.");
-  }
 }
