@@ -148,7 +148,7 @@ def test_the_worse_danger_comes_first_with_a_step_for_the_other():
     assert flood.advice[-1] == "If you live on or below a steep slope, leave now."
     landslide = place_status(level=4.5, official=[("landslide", 2, 5)])
     assert landslide.headline == "Get ready to leave steep slopes"
-    assert landslide.advice[-1] == "Pack papers, medicines, water and a torch."
+    assert landslide.advice.count("Pack papers, medicines, water and a torch.") == 1  # both dangers ask for it
 
 
 def test_after_a_landslide_warning_ends_people_are_told_to_check():

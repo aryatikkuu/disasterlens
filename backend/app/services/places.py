@@ -106,9 +106,9 @@ class PlaceService:
                 *map(_official_reason, (warning for warning in official if warning.kind in warned)),
                 *unchecked.values(), *(reason for reason in reasons if reason not in unchecked.values()),
             ],
-            advice=hazard.advice_for(severity) + [  # and the first step for the other danger
+            advice=list(dict.fromkeys(hazard.advice_for(severity) + [  # and the first step for the other danger, once
                 other.advice_for(level)[0] for other, level in dangers[1:] if level.rank > 0
-            ],
+            ])),
             gauge=gauge,
             gauge_distance_km=distance,
             rain=rain,
