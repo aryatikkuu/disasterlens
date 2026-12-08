@@ -50,7 +50,7 @@ export default function PlaceNow({ status, history, info, board, floodsTested, o
   return (
     <>
       <Sign colour={status.severity.colour} title={t(status.headline)} above={
-        <><strong>{placeName}</strong> {place.district && t("{district} District", { district: place.district })}</>
+        <><strong>{placeName}</strong> {place.district && <span>{t("{district} District", { district: place.district })}</span>}</>
       }>
         {status.severity.rank >= 0 && <p className="level">{t(status.severity.label)}</p>}
         <div className="row">
