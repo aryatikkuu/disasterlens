@@ -18,7 +18,7 @@ import { stormLayer } from "../lib/storm";
 import type { Info, MetWarning, Outlook, Point, Text, WarningBoard } from "../lib/types";
 import Icon from "./Icon";
 import TimeSlider from "./TimeSlider";
-import { inColour, RainCredit, Tabs } from "./ui";
+import { RainCredit, Tabs } from "./ui";
 
 export const loadMap = () => import("./RiverMap");
 const RiverMap = dynamic(loadMap, { ssr: false, loading: () => <div className="map-box"><div className="map" /></div> });
@@ -84,18 +84,18 @@ export default function MapPanel({
       <RiverMap layers={layers} picked={picked} onPick={onPick} />
       <Legend layers={layers} />
       {(map === "flood" || map === "rain") && <RainCredit />}
-      <details className="past" open={replaying || undefined}>
+      {map === "river" && <details className="past" open={replaying || undefined}>
         <summary>{t("See past days")}</summary>
         <div className="row">
           <TimeSlider key={String(replaying)} replay={replaying} timeline={timeline} />
           {children}
         </div>
-      </details>
+      </details>}
     </section>
   );
 }
 
-/** What each mark on the map means, in plain words: the scale as blocks of colour, then everything else. */
+/** What each mark on the map means, in plain words: the scale as bars of colour, then everything else. */
 function Legend({ layers }: { layers: MapLayer[] }) {
   const scale = layers.flatMap((layer) => layer.scale ?? []);
   const items = layers.flatMap((layer) => layer.legend ?? []);
@@ -103,7 +103,7 @@ function Legend({ layers }: { layers: MapLayer[] }) {
     <>
       <ul className="scale">
         {scale.map(({ label, meaning, colour }) => (
-          <li key={label} style={inColour(colour)}><strong>{label}</strong> {meaning}</li>
+          <li key={label} style={{ borderColor: colour }}><strong>{label}</strong> {meaning}</li>
         ))}
       </ul>
       {items.length > 0 && (

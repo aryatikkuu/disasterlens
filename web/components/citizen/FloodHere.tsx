@@ -4,7 +4,7 @@
 import { useWords } from "../../lib/language";
 import type { FloodRisk, Phrase, Severity } from "../../lib/types";
 import HowSure from "../HowSure";
-import { Badge, Section } from "../ui";
+import { Badge, Drawer } from "../ui";
 import WaterLevel from "./WaterLevel";
 
 type Props = { flood: FloodRisk; risks: Severity[]; tested: Phrase[] };
@@ -13,7 +13,7 @@ export default function FloodHere({ flood: { area, risk, rain_mm, rain_steps }, 
   const { t, nameOf } = useWords();
   const fromRain = rain_steps.filter((step) => rain_mm >= step).length; // the risk's rank, from the rain alone
   return (
-    <Section title={t("Could it flood here in the next 3 days?")}>
+    <Drawer title={t("Could it flood here in the next 3 days?")}>
       <p className="amount"><Badge severity={risk} /></p>
       <WaterLevel label={t("Rain coming")} level={rain_mm} lowest={0} steps={rain_steps} levels={risks} />
       <p>
@@ -23,6 +23,6 @@ export default function FloodHere({ flood: { area, risk, rain_mm, rain_steps }, 
       </p>
       {risk.rank > fromRain && <p><strong>{t("The risk is higher because there is already a warning or a high river here.")}</strong></p>}
       <HowSure tested={tested} />
-    </Section>
+    </Drawer>
   );
 }

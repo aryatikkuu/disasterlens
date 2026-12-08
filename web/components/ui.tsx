@@ -19,9 +19,9 @@ export function Section({ title, id, children }: { title: string; id?: string; c
   return <section className="section" id={id}><h2>{title}</h2>{children}</section>;
 }
 
-/** A part of the page that stays closed until it is wanted. */
-export function Drawer({ title, children }: { title: string; children: ReactNode }) {
-  return <details className="section drawer"><summary><h2>{title}</h2></summary>{children}</details>;
+/** A part of the page that stays closed until it is wanted, unless it must be seen. */
+export function Drawer({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
+  return <details className="section drawer" open={open}><summary><h2>{title}</h2></summary>{children}</details>;
 }
 
 /** Move the page to a part of it. */

@@ -64,7 +64,7 @@ export default function RiverMap({ layers, picked, onPick }: Props) {
         ))}
       </Pane>
       {lines.map((line) => <Path key={line.id} line={line} />)}
-      <Dots markers={markers} />
+      <Dots markers={markers} tagged={!picked} />
       {picked && (
         <Pane name="picked" style={PICKED}>
           <CircleMarker center={[picked.lat, picked.lon]} radius={11} pathOptions={{ color: "#fff", weight: 4, fillColor: "#000", fillOpacity: 1 }}>
@@ -109,15 +109,15 @@ const Area = memo(function Area({ area: { label, tile, geometry, colour, credit 
   );
 });
 
-/** All the markers. Small icons, and on phones the tags that would overlap, show only up close. */
-function Dots({ markers }: { markers: MapMarker[] }) {
+/** All the markers. Small icons show only up close, like the tags on phones or where they would cover a picked place. */
+function Dots({ markers, tagged }: { markers: MapMarker[]; tagged: boolean }) {
   const map = useMap();
   const [close, setClose] = useState(map.getZoom() >= CLOSE);
   useMapEvents({ zoomend: () => setClose(map.getZoom() >= CLOSE) });
   const isSmall = ({ icon, colour }: MapMarker) => icon && !colour;
-  const tagged = close || map.getSize().x >= NARROW;
+  const roomy = close || (tagged && map.getSize().x >= NARROW);
   return markers.filter((marker) => close || !isSmall(marker)).map((marker) => (
-    <Dot key={marker.id} marker={tagged || marker.side ? marker : { ...marker, tag: undefined }} /> // a tag with a side has room
+    <Dot key={marker.id} marker={roomy || marker.side ? marker : { ...marker, tag: undefined }} /> // a tag with a side has room
   ));
 }
 

@@ -7,7 +7,7 @@ import { adviceOf, type AreaNames, colourOf, KINDS, levelOf, titleOf, worstFirst
 import type { Info, MetWarning, OfficialWarning, Text, WarningBoard } from "../lib/types";
 import Icon from "./Icon";
 import MetWarningList from "./MetWarningList";
-import { Section } from "./ui";
+import { Drawer, Section } from "./ui";
 
 type Props = {
   warnings: OfficialWarning[];
@@ -15,17 +15,18 @@ type Props = {
   board: WarningBoard | null;
   info: Info | null;
   names?: AreaNames; // in the reader's language, where a warning's areas are listed
+  folded?: boolean; // closed until it is wanted, where a place's warnings are already listed, unless something could not be read
   forOfficers?: boolean; // they see everything there is, and whether there is nothing
 };
 
-export default function Warnings({ warnings, met, board, info, names = (name) => name, forOfficers = false }: Props) {
+export default function Warnings({ warnings, met, board, info, names = (name) => name, folded = false, forOfficers = false }: Props) {
   const { t } = useWords();
   if (!board || !info) return null;
   const { unread, checked } = board;
   const none = warnings.length + met.length + unread.length === 0 && checked;
   if (none && !forOfficers) return null;
-  return (
-    <Section title={t("Warnings now")}>
+  const words = (
+    <>
       {none && <p>There are no official warnings out.</p>}
       {!checked && <p><strong>{t("We can't check for landslide, flood and storm warnings right now. Call 117 to ask.")}</strong></p>}
       {worstFirst(warnings).map((warning) => <Warning key={warning.url} warning={warning} info={info} names={names} />)}
@@ -36,8 +37,11 @@ export default function Warnings({ warnings, met, board, info, names = (name) =>
         </blockquote>
       ))}
       <MetWarningList warnings={met} showAreas={forOfficers} />
-    </Section>
+    </>
   );
+  const title = t("Warnings now");
+  if (!folded) return <Section title={title}>{words}</Section>;
+  return <Drawer title={title} open={unread.length > 0 || !checked}>{words}</Drawer>;
 }
 
 function Warning({ warning, info, names }: { warning: OfficialWarning; info: Info; names: AreaNames }) {

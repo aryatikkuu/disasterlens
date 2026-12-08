@@ -1,14 +1,14 @@
 "use client";
 // What someone must know about their place, the most important first: what the level means, any official warning,
-// whether it is flooding, may flood or will rain, what to do, and then more on each.
+// whether it is flooding, may flood or will rain, and what to do. More on each stays closed until it is wanted.
 
 import { useWords } from "../../lib/language";
-import { adviceOf, type Kind, titleOf, worstFirst } from "../../lib/official";
+import { adviceOf, titleOf, worstFirst } from "../../lib/official";
 import type { GaugeHistory, Info, Phrase, PlaceStatus, PublicWarning, WarningBoard } from "../../lib/types";
 import GaugeChart from "../GaugeChart";
-import { MAP_ID } from "../MapPanel";
+import { MAP_ID, type MapName } from "../MapPanel";
 import Sign from "../Sign";
-import { Badge, GoTo, RainCredit, Section } from "../ui";
+import { Badge, Drawer, GoTo, RainCredit, Section } from "../ui";
 import Warnings from "../Warnings";
 import Alerts from "./Alerts";
 import Answers, { answersFor } from "./Answers";
@@ -22,7 +22,7 @@ const MOST_SPOKEN = 1500; // letters the server reads aloud at once
 
 type Props = { status: PlaceStatus; history: GaugeHistory[]; info: Info };
 
-type NowProps = Props & { board: WarningBoard | null; floodsTested: Phrase[]; onMap: (kind: Kind) => void };
+type NowProps = Props & { board: WarningBoard | null; floodsTested: Phrase[]; onMap: (map: MapName) => void };
 
 export default function PlaceNow({ status, history, info, board, floodsTested, onMap }: NowProps) {
   const { language, t, nameOf } = useWords();
@@ -60,22 +60,24 @@ export default function PlaceNow({ status, history, info, board, floodsTested, o
         </div>
       </Sign>
 
-      <Alerts warnings={official} place={place} info={info} onOpen={onMap} />
-      <Answers answers={answers} />
+      <ul className="facts">
+        <Alerts warnings={official} place={place} info={info} onOpen={onMap} />
+        <Answers answers={answers} onOpen={onMap} />
+      </ul>
       <ApprovedList title={t("Official warning")} items={warnings} />
-      <Warnings warnings={official} met={met} board={board} info={info} />
       <Section title={t("What to do")}>
         <ul className="list steps">{status.advice.map((step) => <li key={step}>{t(step)}</li>)}</ul>
       </Section>
       <ApprovedList title={t("Answers from officials")} items={replies} />
 
+      <Warnings warnings={official} met={met} board={board} info={info} folded />
       {flood && <FloodHere flood={flood} risks={info.risks} tested={floodsTested} />}
       {rain && (
-        <Section title={t("Rain here")}>
+        <Drawer title={t("Rain here")}>
           <RainAmount rain={rain} />
           {heavyRain && <p><strong>{heavyRain}</strong></p>}
           <RainCredit />
-        </Section>
+        </Drawer>
       )}
 
       <River status={status} history={history} info={info} />
@@ -92,7 +94,7 @@ function River({ status, history, info }: Props) {
   const points = history.find((item) => item.gauge_id === gauge.id)?.points ?? [];
   const { levels } = info.hazard;
   return (
-    <Section title={t("{river} at {gauge}", { river: gauge.basin, gauge: gauge.name })}>
+    <Drawer title={t("{river} at {gauge}", { river: gauge.basin, gauge: gauge.name })}>
       {gauge.steps && reading.severity.rank >= 0 && (
         <WaterLevel label={t("Water now")} level={level} lowest={Math.min(level, ...points.map(([, past]) => past))} steps={gauge.steps} levels={levels} />
       )}
@@ -115,7 +117,7 @@ function River({ status, history, info }: Props) {
         </p>
         <GaugeChart points={points} steps={gauge.steps} levels={levels} />
       </details>
-    </Section>
+    </Drawer>
   );
 }
 
