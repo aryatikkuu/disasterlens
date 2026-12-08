@@ -12,7 +12,7 @@ from ..config import HOTLINES, Language
 from ..hazards import UNKNOWN
 from ..models import (
     FloodArea, GaugeHistory, GaugeStatus, HelpPlace, MetWarning, ModelledFlood, Outlook, Place, PlaceStatus, Replay,
-    Report, new_id,
+    Report, WarningBoard, new_id,
 )
 from ..services import flood_risk
 from ..services.replay import ditwah
@@ -123,6 +123,14 @@ def met_history(app: App) -> list[MetWarning]:
     """Saved Met warnings in force at any time in the last 30 days, for the map's slider. They
     start on the day the collect job first ran, as the Department's feed keeps no history."""
     return app.met_archive.history()
+
+
+@router.get("/official-warnings")
+def official_warnings(app: App) -> WarningBoard | None:
+    """The official landslide, flood and storm warnings in force now, from the reports on the DMC's site. Null until
+    they have been read, so the page soon asks again."""
+    board = app.official.current()
+    return board if board.time else None
 
 
 @router.get("/place")

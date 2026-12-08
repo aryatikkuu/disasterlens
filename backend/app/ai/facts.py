@@ -1,7 +1,8 @@
 """Real data written out as plain facts for the AI to work from."""
 
-from ..clock import local_time
-from ..models import GaugeStatus, MetWarning, Outlook, PlaceStatus, PublicWarning
+from ..clock import local_time, now
+from ..models import GaugeStatus, MetWarning, OfficialWarning, Outlook, PlaceStatus, PublicWarning
+from ..sources.met_warnings import LEVELS
 
 
 def describe_gauges(statuses: list[GaugeStatus]) -> str:
@@ -78,12 +79,30 @@ def describe_place(status: PlaceStatus) -> str:
             f"{risk.risk.label}. Rain forecast in or around it: {risk.rain_mm} mm. Floods become more likely from "
             f"about {risk.rain_steps[0]} mm."
         )
-    return "\n".join([*lines, *describe_official(status.warnings, status.met_warnings)])
+    if not status.official_checked:
+        lines.append("Landslide, flood and storm warnings can't be read right now, so there may be some.")
+    return "\n".join([*lines, *describe_official(status.warnings, status.met_warnings, status.official)])
 
 
-def describe_official(approved: list[PublicWarning], met: list[MetWarning]) -> list[str]:
-    """What officials have said: one line for each thing approved here, and for each Met warning."""
+def describe_official(
+    approved: list[PublicWarning], met: list[MetWarning], official: list[OfficialWarning]
+) -> list[str]:
+    """What officials have said: one line for each thing approved here, Met warning, and warning on the DMC's site."""
     return [
         *(f"Official {item.kind}, approved by the DMC: {item.text.en}" for item in approved),
         *(f"Department of Meteorology warning: {item.headline['en']}. {item.description['en']}" for item in met),
+        *map(_describe_warning, official),
     ]
+
+
+def _describe_warning(warning: OfficialWarning) -> str:
+    """A landslide, flood or storm warning: its level, when it ends, and where it is for."""
+    level = LEVELS[warning.rank - 1]
+    ends = f"in force until {local_time(warning.until)}" if warning.until > now() else (
+        f"which ended at {local_time(warning.until)}, and there may be a new one"
+    )
+    areas = ", ".join(f"{area} ({LEVELS[rank - 1]})" for area, rank in warning.areas.items())
+    return " ".join(filter(None, [
+        f"Official {warning.kind} warning{f' for the {warning.river}' if warning.river else ''}: {level}, {ends}.",
+        f"For these DS divisions: {areas}." if areas else "", warning.text,
+    ]))

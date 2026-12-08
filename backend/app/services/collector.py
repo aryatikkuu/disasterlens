@@ -1,4 +1,4 @@
-"""Keeps our own copy of the public data up to date: river readings, Met warnings and the outlook for the
+"""Keeps our own copy of the public data up to date: river readings, official warnings and the outlook for the
 rivers every 15 minutes, plus a one-time month of river history."""
 
 from collections.abc import Callable
@@ -11,6 +11,7 @@ from ..sources.geocode import Geocoder
 from ..sources.history import OpenHistory
 from ..store import Collection
 from .met_archive import MetArchive
+from .official import OfficialWarnings
 from .outlook import OutlookService
 from .readings import ReadingLog
 
@@ -26,6 +27,7 @@ class Collector:
         gauges: Collection[Gauge],
         log: ReadingLog,
         met: MetArchive,
+        official: OfficialWarnings,
         outlook: OutlookService,
     ):
         self._live = live
@@ -34,10 +36,11 @@ class Collector:
         self._gauges = gauges
         self._log = log
         self._met = met
+        self._official = official
         self._outlook = outlook
 
     def collect(self, days: float = 1) -> dict:
-        """Save the latest station details, readings, Met warnings and outlook. Safe to run as often as needed."""
+        """Save the latest station details, readings, official warnings and outlook. Safe to run as often as needed."""
         gauges, readings = self._live.fetch(days)
         for gauge in gauges:
             gauge.district = self._geocoder.name_of(gauge.lat, gauge.lon).district
@@ -46,6 +49,7 @@ class Collector:
             "gauges": len(gauges),
             "new_readings": self._log.add(readings),
             "met_warnings": _saved(self._met.save),
+            "official_warnings": _saved(self._official.save),
             "outlook": _saved(self._outlook.save),
         }
 

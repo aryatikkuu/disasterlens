@@ -13,10 +13,11 @@ from .ai.gemini import Gemini
 from .ai.listener import Listener
 from .config import Settings
 from .hazards import FLOOD, HazardProfile
-from .models import AuditEntry, Gauge, Outlook, PublicWarning, ReadingDay, Report, SavedMetWarning
+from .models import AuditEntry, Gauge, Outlook, PublicWarning, ReadingDay, Report, SavedMetWarning, WarningBoard
 from .services.collector import Collector
 from .services.flood_risk import FloodRiskService
 from .services.met_archive import MetArchive
+from .services.official import OfficialWarnings
 from .services.outlook import OutlookService
 from .services.places import PlaceService
 from .services.readings import ReadingLog
@@ -31,6 +32,7 @@ from .sources.ds_divisions import DsDivisions
 from .sources.help import GooglePlaces, OpenStreetMap
 from .sources.met_warnings import MetWarnings
 from .sources.history import OpenHistory
+from .sources.reports import FloodReader, LandslideReader, StormReader
 from .sources.weather import RainForecast
 from .store import Collection, make_store
 
@@ -46,6 +48,7 @@ class Container:
     flood_model: FloodModel
     divisions: DsDivisions
     met_archive: MetArchive
+    official: OfficialWarnings
     geocoder: Geocoder
     warnings: WarningDesk
     reports: ReportInbox
@@ -74,15 +77,19 @@ def build(settings: Settings) -> Container:
     help_finder = GooglePlaces(settings.maps_key) if settings.maps_key else OpenStreetMap()
     flood_maps, flood_model, divisions = FloodMaps(), FloodModel(), DsDivisions()
     met_archive = MetArchive(MetWarnings(divisions), Collection(store, "met_warnings", SavedMetWarning))
+    dmc = DmcReports()
+    official = OfficialWarnings(
+        dmc, [LandslideReader(divisions), FloodReader(divisions), StormReader()], divisions,
+        Collection(store, "official_warnings", WarningBoard),
+    )
     weather = RainForecast()
     flood_risk = FloodRiskService(divisions, weather, rivers)
     outlook = OutlookService(rivers, weather, flood_risk, geocoder, Collection(store, "outlook", Outlook))
     places = PlaceService(
-        rivers, outlook, flood_risk, weather, geocoder, help_finder, flood_maps, flood_model, met_archive, warnings,
-        hazard,
+        rivers, outlook, flood_risk, weather, geocoder, help_finder, flood_maps, flood_model, met_archive, official,
+        warnings, hazard,
     )
     citizen = CitizenHelper(gemini, rivers)
-    dmc = DmcReports()
     return Container(
         settings=settings,
         hazard=hazard,
@@ -93,16 +100,17 @@ def build(settings: Settings) -> Container:
         flood_model=flood_model,
         divisions=divisions,
         met_archive=met_archive,
+        official=official,
         geocoder=geocoder,
         warnings=warnings,
         reports=ReportInbox(
             Collection(store, "reports", Report), citizen.check_photo if settings.ai_enabled else None
         ),
         audit=audit,
-        collector=Collector(IrrigationGauges(), OpenHistory(), geocoder, gauges, log, met_archive, outlook),
+        collector=Collector(IrrigationGauges(), OpenHistory(), geocoder, gauges, log, met_archive, official, outlook),
         dmc=dmc,
         gemini=gemini,
-        drafter=WarningDrafter(gemini, dmc, rivers, outlook, met_archive, warnings, hazard),
+        drafter=WarningDrafter(gemini, dmc, rivers, outlook, met_archive, official, warnings, hazard),
         listener=Listener(gemini, audit),
         citizen=citizen,
         assistant=Assistant(gemini, places, rivers, outlook, geocoder),

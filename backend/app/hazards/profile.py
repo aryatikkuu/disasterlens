@@ -17,16 +17,16 @@ UNKNOWN_ADVICE = ("Listen for DMC news.", "Call 117 to ask.")
 class HazardProfile:
     """Everything that makes one disaster type different, kept as data.
 
-    Adding a new hazard (landslides next) means adding one more profile, not changing code.
+    Those set by rain say how; the rest leave that out.
     """
 
     levels: tuple[Severity, ...]  # levels[0] is normal; levels[i] starts at a gauge's step i-1
-    rain_levels: tuple[Severity, ...]  # same ranks as `levels`
-    rain_steps_mm: tuple[float, ...]  # 24-hour rain where each rain level starts
-    met_events: tuple[str, ...]  # Department of Meteorology warnings that set the rain level, e.g. "Heavy Rain"
-    rain_needs_history: int  # rain of this rank counts in full only where the hazard has happened before
     headlines: tuple[str, ...]  # what each rank means for a family, in a few words
-    advice: tuple[tuple[str, ...], ...]  # a few short steps for each rank
+    advice: tuple[tuple[str, ...], ...]  # a few short steps for each rank, the most important first
+    rain_levels: tuple[Severity, ...] = ()  # same ranks as `levels`
+    rain_steps_mm: tuple[float, ...] = ()  # 24-hour rain where each rain level starts
+    met_events: tuple[str, ...] = ()  # Department of Meteorology warnings that set the rain level, e.g. "Heavy Rain"
+    rain_needs_history: int = 0  # rain of this rank counts in full only where the hazard has happened before
 
     def assess(self, value: float, steps: Sequence[float] | None) -> Severity:
         """The warning level for a gauge reading, given that gauge's own steps."""
@@ -48,6 +48,11 @@ class HazardProfile:
         if rain.rank == self.rain_needs_history and not happened_here:
             return self.levels[rain.rank - 1]
         return rain
+
+    def warned_here(self, rank: int, can_reach: bool) -> Severity:
+        """The level an official warning for the area (yellow 1, amber 2, red 3) sets for one place in it. It counts
+        one level lower, but never as none, where the hazard is not known to reach."""
+        return self.levels[rank if can_reach else max(1, rank - 1)]
 
     def sets_rain(self, warning: MetWarning) -> bool:
         """Whether a Met warning sets this hazard's rain level."""

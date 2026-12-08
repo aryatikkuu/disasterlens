@@ -78,7 +78,7 @@ def test_an_old_estimate_is_not_shown(service, monkeypatch):
 def test_an_early_notice_is_drafted_only_when_a_river_may_rise(service):
     text = WarningText(level="alert", districts=[], en="It is at 4 now.", si="s", ta="t", si_back="", ta_back="")
     gemini = FakeGemini(text)
-    drafter = WarningDrafter(gemini, None, None, service, None, None, FLOOD)
+    drafter = WarningDrafter(gemini, None, None, service, None, None, None, FLOOD)
     with pytest.raises(ValueError, match="No river"):
         drafter.from_outlook()
     service.save()

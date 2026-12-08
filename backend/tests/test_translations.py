@@ -10,13 +10,15 @@ from typing import get_args
 
 from app.ai.numbers import UNSURE
 from app.config import HOTLINES
-from app.hazards import FLOOD, UNKNOWN
-from app.models import Trend
+from app.hazards import FLOOD, LANDSLIDE, UNKNOWN
+from app.hazards.profile import UNKNOWN_ADVICE
+from app.models import OfficialWarning, Trend
 from app.services import flood_risk, flood_risk_training, outlook, outlook_training, places, replay
 from app.sources.flood_maps import LAYERS
 from app.sources.flood_model import DEPTHS
 from app.sources.geocode import _districts
 from app.sources.help import KINDS
+from app.sources.met_warnings import LEVELS
 
 TRANSLATIONS = json.loads(
     (Path(__file__).parents[2] / "web/lib/translations.json").read_text(encoding="utf-8")
@@ -42,9 +44,10 @@ SERVER_TEXTS = [
     *texts_in(flood_risk_training), UNSURE,
     *(chance.label for chance in (outlook.LOW, outlook.POSSIBLE, outlook.LIKELY, *flood_risk.LEVELS)),
     *get_args(Trend),
-    *(level.label for level in (*FLOOD.levels, *FLOOD.rain_levels, UNKNOWN)),
-    *FLOOD.headlines,
-    *(step for rank in range(-1, 4) for step in FLOOD.advice_for(UNKNOWN.model_copy(update={"rank": rank}))),
+    *(level.label for level in (*FLOOD.levels, *FLOOD.rain_levels, *LANDSLIDE.levels, UNKNOWN)),
+    *FLOOD.headlines, *LANDSLIDE.headlines[1:],
+    *(step for hazard in (FLOOD, LANDSLIDE) for steps in (*hazard.advice, UNKNOWN_ADVICE) for step in steps),
+    *get_args(OfficialWarning.model_fields["kind"].annotation), *map(str.capitalize, LEVELS),
     *FLOOD.met_events, *HOTLINES.values(), *DEPTHS.values(), *KINDS.values(),
     *LAYERS.values(), *(name for name, _ in _districts()),
 ]

@@ -36,15 +36,15 @@ def test_numbers_that_are_not_in_the_facts_are_found(text, unknown):
     assert unknown_numbers(text, FACTS) == unknown
 
 
-def to_check(written: str, report: str) -> list[str] | None:
-    """The numbers an officer is told to check in a draft made from a DMC report with this text."""
-    text = WarningText(level="alert", districts=[], en=written, si="", ta="", si_back="", ta_back="")
-    dmc = SimpleNamespace(pdf=lambda url: b"%PDF", text=lambda pdf: report)
-    drafter = WarningDrafter(FakeGemini(text), dmc, None, None, None, None, FLOOD)
-    return drafter.from_report("url", note="Shelter at school 12").unknown_numbers
+def test_officers_are_told_which_numbers_in_a_draft_to_check(monkeypatch):
+    def to_check(written: str, report: str) -> list[str] | None:
+        """The numbers an officer is told to check in a draft made from a DMC report with this text."""
+        monkeypatch.setattr("app.ai.drafter.text_of", lambda pdf: report)
+        text = WarningText(level="alert", districts=[], en=written, si="", ta="", si_back="", ta_back="")
+        dmc = SimpleNamespace(pdf=lambda url: b"%PDF")
+        drafter = WarningDrafter(FakeGemini(text), dmc, None, None, None, None, None, FLOOD)
+        return drafter.from_report("url", note="Shelter at school 12").unknown_numbers
 
-
-def test_officers_are_told_which_numbers_in_a_draft_to_check():
     assert to_check("River at 4.35. Go to school 12.", FACTS) == []
     assert to_check("River at 9.", FACTS) == ["9"]
     assert to_check("River at 9.", "") is None  # a scanned report, so nothing to check against
@@ -55,7 +55,7 @@ def check_rumour(*explanations: str) -> tuple[RumourVerdict, FakeGemini]:
     place = PlaceStatus(
         place=Place(name="P", district="Galle", lat=6, lon=80), severity=UNKNOWN, headline="h", reasons=[], advice=[],
         gauge=None, gauge_distance_km=None, rain=None, outlook=None, flood_risk=None, warnings=[], met_warnings=[],
-        met_checked=True,
+        met_checked=True, official=[], official_checked=True,
     )
     return CitizenHelper(gemini, SimpleNamespace(current=lambda: [])).check_rumour("It will reach 10 m", place, "en"), gemini
 

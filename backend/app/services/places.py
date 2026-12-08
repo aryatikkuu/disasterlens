@@ -7,16 +7,19 @@ from typing import TypeVar
 import httpx
 
 from ..clock import DAY, HOUR, local_time, now
-from ..hazards import UNKNOWN, HazardProfile
-from ..models import FloodArea, GaugeStatus, HelpPlace, MetWarning, Phrase, PlaceStatus, Rain, Severity, phrase
+from ..hazards import LANDSLIDE, UNKNOWN, HazardProfile
+from ..models import (
+    FloodArea, GaugeStatus, HelpPlace, MetWarning, OfficialWarning, Phrase, PlaceStatus, Rain, Severity, phrase,
+)
 from ..sources.flood_maps import FloodMaps
 from ..sources.flood_model import DEPTHS, FloodModel
 from ..sources.geocode import Geocoder
 from ..sources.help import HelpFinder
-from ..sources.met_warnings import covering
+from ..sources.met_warnings import LEVELS, covering
 from ..sources.weather import RainForecast
 from .flood_risk import FloodRiskService
 from .met_archive import MetArchive
+from .official import OfficialWarnings
 from .outlook import OutlookService
 from .records import WarningDesk
 from .rivers import KNOWN, NEAR_KM, RiverService
@@ -30,7 +33,8 @@ class PlaceService:
     past floods (or, without an official map, the flood model) and official warnings for one
     point, plus the outlook for its river and area, and nearby help.
 
-    The warning level and every reason come from rules on real data, never from the AI.
+    The warning level and every reason come from rules on real data, never from the AI. It is the flood's or, if
+    that is worse, the landslide's.
     """
 
     def __init__(
@@ -44,6 +48,7 @@ class PlaceService:
         flood_maps: FloodMaps,
         flood_model: FloodModel,
         met: MetArchive,
+        official: OfficialWarnings,
         warnings: WarningDesk,
         hazard: HazardProfile,
     ):
@@ -56,6 +61,7 @@ class PlaceService:
         self._flood_maps = flood_maps
         self._flood_model = flood_model
         self._met = met
+        self._official = official
         self._warnings = warnings
         self._hazard = hazard
 
@@ -74,26 +80,43 @@ class PlaceService:
         met_rain = [warning for warning in met if self._hazard.sets_rain(warning)]
         flooded_before = past_floods is None or bool(past_floods)  # maps not reachable: stay on the safe side
         rain_level = self._rain_level(met_rain, rain, flooded_before)
-        met_checked = self._met.up_to_date()
-        unchecked = _unchecked(gauges, met_rain, met_checked, rain)
+        depth = self._flood_model.depth_class(lat, lon)
+        official = self._official.at(lat, lon)
+        warned = _warned(official)
         levels = [status.severity for status, _ in gauges] + ([rain_level] if rain_level else [])
-        severity = max(levels, key=lambda level: level.rank, default=UNKNOWN)
-        if unchecked and severity.rank <= 0:
-            severity = UNKNOWN  # never say there is no danger without checking both the river and the rain
+        if "flood" in warned:
+            levels.append(self._hazard.warned_here(warned["flood"], can_reach=flooded_before or depth > 0))
+        flood = max(levels, key=lambda level: level.rank, default=UNKNOWN)
+        met_checked = self._met.up_to_date()
+        unchecked = _unchecked(gauges, met_rain, met_checked, rain, official)
+        if unchecked and flood.rank <= 0:
+            flood = UNKNOWN  # never say there is no danger without checking both the river and the rain
+        dangers = [(self._hazard, flood)]
+        if "landslide" in warned:
+            dangers.append((LANDSLIDE, LANDSLIDE.levels[warned["landslide"]]))
+        dangers.sort(key=lambda danger: danger[1].rank, reverse=True)  # the worst first
+        hazard, severity = dangers[0]
         reporting = next((status.gauge for status, km in gauges if status.fresh and km <= NEAR_KM), None)
-        reasons = _reasons(gauges, met_rain, rain, past_floods or [], self._flood_model.depth_class(lat, lon))
+        reasons = _reasons(gauges, met_rain, rain, past_floods or [], depth)
         return PlaceStatus(
             place=place,
             severity=severity,
-            headline=next(iter(unchecked)) if severity == UNKNOWN else self._hazard.headline_for(severity),
-            reasons=[*unchecked.values(), *(reason for reason in reasons if reason not in unchecked.values())],
-            advice=self._hazard.advice_for(severity),
+            headline=next(iter(unchecked)) if severity == UNKNOWN else hazard.headline_for(severity),
+            reasons=[
+                *map(_official_reason, (warning for warning in official if warning.kind in warned)),
+                *unchecked.values(), *(reason for reason in reasons if reason not in unchecked.values()),
+            ],
+            advice=hazard.advice_for(severity) + [  # and the first step for the other danger
+                other.advice_for(level)[0] for other, level in dangers[1:] if level.rank > 0
+            ],
             gauge=gauge,
             gauge_distance_km=distance,
             rain=rain,
             outlook=reporting and self._outlook.at(reporting),
-            flood_risk=_or_fallback(lambda: self._flood_risk.at(lat, lon, severity), None),
+            flood_risk=_or_fallback(lambda: self._flood_risk.at(lat, lon, flood), None),
             warnings=self._warnings.active(place.district),
+            official=official,
+            official_checked=self._official.current().checked,
             met_warnings=[warning.model_copy(update={"geometry": None}) for warning in met],  # the map has it
             met_checked=met_checked,
         )
@@ -115,11 +138,23 @@ class PlaceService:
         return level and self._hazard.rain_here(level, flooded_before)
 
 
+def _warned(official: list[OfficialWarning]) -> dict[str, int]:
+    """The highest level of each kind of official warning in force."""
+    ranked = sorted(official, key=lambda warning: warning.rank)
+    return {warning.kind: warning.rank for warning in ranked if warning.until > now()}
+
+
 def _unchecked(
-    gauges: NearGauges, met_rain: list[MetWarning], met_checked: bool, rain: Rain | None
+    gauges: NearGauges, met_rain: list[MetWarning], met_checked: bool, rain: Rain | None,
+    official: list[OfficialWarning],
 ) -> dict[str, Phrase]:
-    """What could not be checked, the rain or the river: a headline for each, and why."""
+    """What could not be checked, the slopes, the rain or the river: a headline for each, and why."""
     missing = {}
+    ended = next((warning for warning in official if warning.kind == "landslide" and warning.until <= now()), None)
+    if ended:
+        missing["Landslides: call 117 to check"] = phrase(
+            "The landslide warning here ended at {time}. There may be a new one.", time=local_time(ended.until)
+        )
     if not met_rain and not (met_checked and rain):
         missing["We can't check the rain right now"] = (
             phrase("We can't get the rain forecast right now.") if met_checked
@@ -200,6 +235,14 @@ def _met_reason(warning: MetWarning) -> Phrase:
         return phrase("Department of Meteorology warning here: {label}, {event}.", **what)
     starts = local_time(warning.starts)
     return phrase("Department of Meteorology warning here from {starts}: {label}, {event}.", starts=starts, **what)
+
+
+def _official_reason(warning: OfficialWarning) -> Phrase:
+    """A landslide, flood or storm warning from the DMC's site, e.g. "Official landslide warning: Red, until …"."""
+    return phrase(
+        "Official {kind} warning: {level}, until {time}.",
+        kind=warning.kind, level=LEVELS[warning.rank - 1].capitalize(), time=local_time(warning.until),
+    )
 
 
 def _past(floods: list[FloodArea]) -> dict[str, str]:

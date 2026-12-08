@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, computed_field
 
+from .clock import seconds
 from .config import Language
 
 Trend = Literal["rising", "falling", "not changing"]
@@ -252,6 +253,52 @@ class MetWarning(BaseModel):
     geometry: dict | None  # the warned area as a GeoJSON MultiPolygon, when the warning has one
 
 
+class DmcReport(BaseModel, frozen=True):
+    """A report on the Disaster Management Centre's site."""
+
+    title: str
+    kind: str
+    published: str  # e.g. "2026-12-08 12:30"
+    url: str
+
+    @property
+    def time(self) -> int:
+        return seconds(self.published, "%Y-%m-%d %H:%M")
+
+
+class StormPoint(BaseModel):
+    """Where a storm was, or is expected to be."""
+
+    time: int
+    lat: float
+    lon: float
+
+
+class OfficialWarning(BaseModel):
+    """A landslide, flood or storm warning, read from an official report on the DMC's site."""
+
+    kind: Literal["landslide", "flood", "storm"]
+    rank: int  # 1 for yellow, 2 for amber, 3 for red: the highest anywhere, or the level at one place
+    starts: int
+    until: int
+    url: str  # the report
+    areas: dict[str, int] = {}  # each DS division it is for, and its level there; none for a storm
+    unplaced: list[str] = []  # named DS divisions that could not be found on the map
+    river: str = ""  # a flood's
+    text: str = ""  # what the report says about a storm, in English
+    path: list[StormPoint] = []  # a storm's
+
+
+class WarningBoard(BaseModel):
+    """The official warnings on the DMC's site."""
+
+    id: str
+    time: int  # when they were read
+    warnings: list[OfficialWarning] = []
+    unread: list[DmcReport] = []  # reports the app could not read, so people are sent to them
+    checked: bool = True  # false when they were not read lately, so there may be more
+
+
 class SavedMetWarning(BaseModel):
     """A Met warning as saved for the map's history: found by its end time, and kept whole as
     JSON text, as Firestore cannot store the outline's lists inside lists."""
@@ -309,7 +356,7 @@ class PlaceStatus(BaseModel):
     """Everything a citizen sees for the place they picked."""
 
     place: Place
-    severity: Severity  # the worse of the river and the rain (the Met warning, or else the forecast)
+    severity: Severity  # the worst of the river, the rain (the Met warning, or else the forecast) and official warnings
     headline: str  # what the level means, e.g. "Be ready", or what could not be checked
     reasons: list[Phrase]  # short, plain sentences
     advice: list[str]  # a few short steps
@@ -319,12 +366,7 @@ class PlaceStatus(BaseModel):
     outlook: RiverOutlook | None  # whether the river near here may rise; None if it can't be estimated
     flood_risk: FloodRisk | None  # whether this area may flood; None if it can't be estimated
     warnings: list[PublicWarning]  # warnings and answers approved by a DMC officer in this app
+    official: list[OfficialWarning]  # from the reports on the DMC's site, each with its level here
+    official_checked: bool  # false when those could not be read lately, so there may be more
     met_warnings: list[MetWarning]  # from the Department of Meteorology
     met_checked: bool  # false when its warnings could not be read lately, so there may be more
-
-
-class DmcReport(BaseModel):
-    title: str
-    kind: str
-    published: str
-    url: str

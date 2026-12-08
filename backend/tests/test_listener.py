@@ -7,7 +7,7 @@ import pytest
 from app.ai.drafter import WarningDrafter
 from app.ai.listener import Group, Groups, Listener
 from app.hazards import FLOOD
-from app.models import AuditEntry, Topic, WarningText
+from app.models import AuditEntry, Topic, WarningBoard, WarningText
 from app.services.records import AuditLog
 from app.store import Collection
 from app.store.sqlite import SqliteStore
@@ -52,10 +52,11 @@ def test_an_answer_is_drafted_from_official_facts():
         rivers=SimpleNamespace(current=lambda: []),
         outlook=None,
         met=SimpleNamespace(in_force=lambda: [], up_to_date=lambda: False),
+        official=SimpleNamespace(current=lambda: WarningBoard(id="latest", time=0, checked=False)),
         warnings=SimpleNamespace(published=lambda: [SimpleNamespace(kind="warning", text=TEXT.model_copy(update={"en": "Leave now."}))]),
         hazard=FLOOD,
     )
     draft = drafter.answer(Topic(question="Will the dam break?", messages=["dam?"]))
     assert (draft.kind, draft.source) == ("answer", "What people asked: Will the dam break?")
-    for fact in ("- dam?", "approved by the DMC: Leave now.", "river levels are not known", "there may be more"):
+    for fact in ("- dam?", "approved by the DMC: Leave now.", "river levels are not known", "Meteorology's warnings can't be read", "landslide, flood and storm warnings can't be read"):
         assert fact in gemini.prompts[0]

@@ -7,10 +7,12 @@ from google.genai import types
 from ..hazards import HazardProfile
 from ..models import Draft, Topic, WarningText
 from ..services.met_archive import MetArchive
+from ..services.official import OfficialWarnings
 from ..services.outlook import OutlookService
 from ..services.records import WarningDesk
 from ..services.rivers import RiverService
 from ..sources.dmc import DmcReports
+from ..sources.pdf import text_of
 from .facts import describe_gauges, describe_official, describe_outlook
 from .gemini import Gemini
 from .numbers import unknown_numbers
@@ -50,20 +52,21 @@ class WarningDrafter:
 
     def __init__(
         self, gemini: Gemini, dmc: DmcReports, rivers: RiverService, outlook: OutlookService, met: MetArchive,
-        warnings: WarningDesk, hazard: HazardProfile,
+        official: OfficialWarnings, warnings: WarningDesk, hazard: HazardProfile,
     ):
         self._gemini = gemini
         self._dmc = dmc
         self._rivers = rivers
         self._outlook = outlook
         self._met = met
+        self._official = official
         self._warnings = warnings
         self._levels = ", ".join(level.key for level in hazard.levels)
 
     def from_report(self, url: str, note: str = "") -> Draft:
         """Draft from an official DMC report. Gemini reads the PDF; its text is only for checking the numbers."""
         pdf = self._dmc.pdf(url)
-        return self._draft("warning", WARNING, self._dmc.text(pdf), note, url, pdf)
+        return self._draft("warning", WARNING, text_of(pdf), note, url, pdf)
 
     def from_gauges(self, note: str = "") -> Draft:
         """Draft from the river gauges that are above normal right now."""
@@ -80,10 +83,13 @@ class WarningDrafter:
 
     def answer(self, topic: Topic, note: str = "") -> Draft:
         """Draft an answer to what people are asking, from everything official we have."""
+        board = self._official.current()
         facts = [
             describe_gauges(self._rivers.current()),
-            *describe_official(self._warnings.published(), self._met.in_force()),
+            *describe_official(self._warnings.published(), self._met.in_force(), board.warnings),
         ]
+        if not board.checked:
+            facts.append("The official landslide, flood and storm warnings can't be read right now, so there may be more.")
         if not self._met.up_to_date():
             facts.append("The Department of Meteorology's warnings can't be read right now, so there may be more.")
         task = ANSWER.format(question=topic.question, messages="\n".join(f"- {text}" for text in topic.messages))

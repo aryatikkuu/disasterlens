@@ -7,7 +7,7 @@ import pytest
 
 from app.clock import now
 from app.hazards import FLOOD, UNKNOWN
-from app.models import Gauge, GaugeStatus, RiverOutlook, phrase
+from app.models import Gauge, GaugeStatus, OfficialWarning, RiverOutlook, WarningBoard, phrase
 from app.services.outlook import POSSIBLE
 from app.services.places import PlaceService
 from app.sources.geocode import Geocoder
@@ -16,10 +16,12 @@ from app.sources.geocode import Geocoder
 def place_status(
     level: float | None = 1.0, rain_mm: float | None = 0.0, met_checked: bool = True,
     km: float = 24.0, steps: tuple | None = (4, 5, 6), hours: int = 1, next_level: float | None = None,
+    official: tuple = (), depth: int = 0,
 ):
     """Mahaoya's status with this river level, rain forecast and Met feed (None: that source is
     down), when the nearest gauge is this far away, has these warning levels and reported this many
-    hours ago. `next_level` adds a second gauge that has just reported."""
+    hours ago. `next_level` adds a second gauge that has just reported. `official` has official warnings there, as
+    (kind, rank, hours left), and `depth` is how deep the flood model says water could be."""
 
     def forecast(lat, lon):
         if rain_mm is None:
@@ -46,8 +48,12 @@ def place_status(
         geocoder=Geocoder(),
         help_finder=None,
         flood_maps=SimpleNamespace(covering=lambda lat, lon: []),
-        flood_model=SimpleNamespace(depth_class=lambda lat, lon: 0),
+        flood_model=SimpleNamespace(depth_class=lambda lat, lon: depth),
         met=SimpleNamespace(in_force=lambda: [], up_to_date=lambda: met_checked),
+        official=SimpleNamespace(at=lambda lat, lon: [
+            OfficialWarning(kind=kind, rank=rank, starts=0, until=now() + left * 3600, url="u")
+            for kind, rank, left in official
+        ], current=lambda: WarningBoard(id="latest", time=0)),
         warnings=SimpleNamespace(active=lambda district: []),
         hazard=FLOOD,
     ).status(7.531, 81.357)
@@ -127,3 +133,36 @@ def test_the_outlook_never_changes_the_level():
 def test_heavy_rain_where_water_never_reached_is_be_ready_but_very_heavy_rain_is_danger():
     assert place_status(rain_mm=120).headline == "Be ready"
     assert place_status(rain_mm=160).headline == "Danger: move to safety"
+
+
+def test_a_landslide_warning_is_never_under_a_green_sign():
+    status = place_status(official=[("landslide", 3, 5)])
+    assert (status.headline, status.severity.label) == ("Leave steep slopes now", "Landslide warning: Red")
+    assert str(status.reasons[0]).startswith("Official landslide warning: Red, until ")
+    assert place_status(official=[("landslide", 1, 5)], rain_mm=None).headline == "Watch for landslides"
+
+
+def test_the_worse_danger_comes_first_with_a_step_for_the_other():
+    flood = place_status(level=6.5, official=[("landslide", 3, 5)])  # equal, so the flood
+    assert flood.headline == "Danger: move to safety"
+    assert flood.advice[-1] == "If you live on or below a steep slope, leave now."
+    landslide = place_status(level=4.5, official=[("landslide", 2, 5)])
+    assert landslide.headline == "Get ready to leave steep slopes"
+    assert landslide.advice[-1] == "Pack papers, medicines, water and a torch."
+
+
+def test_after_a_landslide_warning_ends_people_are_told_to_check():
+    status = place_status(official=[("landslide", 3, -2)])
+    assert (status.headline, status.severity.key) == ("Landslides: call 117 to check", "unknown")
+    assert place_status(level=4.5, official=[("landslide", 3, -2)]).headline == "Be ready"
+
+
+@pytest.mark.parametrize("rank, depth, headline", [
+    (3, 2, "Danger: move to safety"), (3, 0, "Get ready to leave"), (2, 0, "Be ready"), (1, 0, "Be ready"),
+])
+def test_an_official_flood_warning_counts_in_full_where_water_could_reach(rank, depth, headline):
+    assert place_status(official=[("flood", rank, 5)], depth=depth).headline == headline
+
+
+def test_a_storm_at_sea_does_not_change_the_flood_level():
+    assert place_status(official=[("storm", 3, 5)]).headline == "No flood danger now"

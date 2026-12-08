@@ -17,3 +17,8 @@ def now() -> int:
 def local_time(seconds: int) -> str:
     """A time as people in Sri Lanka read it, e.g. "28/11, 15:03"."""
     return datetime.fromtimestamp(seconds, SRI_LANKA_TIME).strftime("%-d/%-m, %H:%M")
+
+
+def seconds(text: str, layout: str) -> int:
+    """A Sri Lankan time in a report, e.g. ("2026-12-08 12:30", "%Y-%m-%d %H:%M"), as the app counts it."""
+    return int(datetime.strptime(text, layout).replace(tzinfo=SRI_LANKA_TIME).timestamp())
