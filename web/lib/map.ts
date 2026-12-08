@@ -25,6 +25,9 @@ export type MapArea = {
   tile?: boolean; // one of many side by side that cover the map
 };
 
+/** A dashed line through points, e.g. a storm's path. */
+export type MapLine = { id: string; points: Point[]; colour: string };
+
 /** A see-through picture laid over the map, e.g. a flood model. */
 export type MapImage = {
   id: string;
@@ -42,6 +45,8 @@ export type MapLayer = {
   markers?: MapMarker[];
   areas?: MapArea[];
   images?: MapImage[];
+  lines?: MapLine[];
+  view?: Point[]; // what to make room for, besides Sri Lanka
   scale?: ScaleStep[];
   legend?: LegendItem[];
 };

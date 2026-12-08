@@ -4,7 +4,7 @@ import type { Geometry } from "geojson";
 import type {
   AuditEntry, DmcReport, FamilyPlan, FloodArea, GaugeHistory, GaugeStatus, HelpPlace, Household, Info, Language,
   MetWarning, ModelledFlood, Outlook, Place, PlaceStatus, Point, PublicWarning, Replay, Report, RumourVerdict, Topic,
-  WarningText,
+  WarningBoard, WarningText,
 } from "./types";
 
 // Empty in production (same server); http://localhost:8000 in development (.env.development).
@@ -50,6 +50,7 @@ export const api = {
   replay: () => request<Replay>("/api/replay"),
   floodAreas: () => request<FloodArea[]>("/api/flood-areas"),
   floodModel: ({ lat, lon }: Point) => request<ModelledFlood>(`/api/flood-model?lat=${lat}&lon=${lon}`),
+  officialWarnings: () => request<WarningBoard | null>("/api/official-warnings"),
   metWarnings: () => request<MetWarning[]>("/api/met-warnings"),
   metHistory: () => request<MetWarning[]>("/api/met-warnings/history"),
   place: ({ lat, lon }: Point) => request<PlaceStatus>(`/api/place?lat=${lat}&lon=${lon}`),

@@ -4,7 +4,6 @@
 import { useCallback, useEffect, useState } from "react";
 import FloodAreas from "../../components/FloodAreas";
 import MapPanel from "../../components/MapPanel";
-import MetWarningList from "../../components/MetWarningList";
 import AuditList from "../../components/officer/AuditList";
 import DraftDesk from "../../components/officer/DraftDesk";
 import ReportList from "../../components/officer/ReportList";
@@ -12,11 +11,13 @@ import TopicList from "../../components/officer/TopicList";
 import RaisedRivers from "../../components/RaisedRivers";
 import RisingRivers from "../../components/RisingRivers";
 import { Hotlines, Section, Status, Tabs, TopBar } from "../../components/ui";
+import Warnings from "../../components/Warnings";
 import { api, setOfficerKey } from "../../lib/api";
 import { formatTime } from "../../lib/format";
 import { useLoad } from "../../lib/hooks";
 import type { MapLayer } from "../../lib/map";
 import { useMetWarnings } from "../../lib/met";
+import { useOfficialWarnings } from "../../lib/official";
 import { useRivers, useTimeline } from "../../lib/rivers";
 import type { Report } from "../../lib/types";
 
@@ -73,6 +74,7 @@ function Console() {
   const reports = loaded.result ?? [];
   const timeline = useTimeline(rivers.history);
   const met = useMetWarnings(timeline.isLatest ? null : timeline.time);
+  const board = useOfficialWarnings();
   const [tab, setTab] = useState<keyof typeof TABS>("situation");
 
   return (
@@ -83,13 +85,10 @@ function Console() {
           <Status error={rivers.error} />
           {tab === "situation" && (
             <div>
+              <Warnings warnings={board?.warnings ?? []} met={met.now} board={board} info={info} forOfficers />
               <RaisedRivers rivers={rivers} />
               <FloodAreas outlook={rivers.outlook} />
               <RisingRivers outlook={rivers.outlook} />
-              <Section title="Weather warnings now">
-                {met.now.length === 0 && <p>The Department of Meteorology has no warnings out.</p>}
-                <MetWarningList warnings={met.now} showAreas />
-              </Section>
               <Section title="Citizen reports">
                 <p>
                   Last 48 hours: {reports.filter((report) => report.sos).length} SOS calls, {reports.length} citizen reports in all.
@@ -108,7 +107,7 @@ function Console() {
           )}
           {tab === "audit" && <AuditList />}
         </div>
-        <MapPanel info={info} rivers={rivers} timeline={timeline} met={met.shown}
+        <MapPanel info={info} rivers={rivers} timeline={timeline} met={met.shown} board={timeline.isLatest ? board : null}
           outlook={timeline.isLatest ? rivers.outlook : null} extra={reportLayer(reports, () => setTab("reports"))} />
       </main>
       <Hotlines hotlines={info?.hotlines} />

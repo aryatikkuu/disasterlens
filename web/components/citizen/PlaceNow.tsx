@@ -3,12 +3,13 @@
 // flooding, may flood or will rain, any official warning, what to do, and then more on each.
 
 import { useWords } from "../../lib/language";
-import type { GaugeHistory, Info, Phrase, PlaceStatus, PublicWarning } from "../../lib/types";
+import { adviceOf, titleOf, worstFirst } from "../../lib/official";
+import type { GaugeHistory, Info, Phrase, PlaceStatus, PublicWarning, WarningBoard } from "../../lib/types";
 import GaugeChart from "../GaugeChart";
 import { MAP_ID } from "../MapPanel";
-import MetWarningList from "../MetWarningList";
 import Sign from "../Sign";
 import { Badge, GoTo, RainCredit, Section } from "../ui";
+import Warnings from "../Warnings";
 import Answers, { answersFor } from "./Answers";
 import FloodHere from "./FloodHere";
 import ListenButton from "./ListenButton";
@@ -20,11 +21,11 @@ const MOST_SPOKEN = 1500; // letters the server reads aloud at once
 
 type Props = { status: PlaceStatus; history: GaugeHistory[]; info: Info };
 
-export default function PlaceNow({ status, history, info, floodsTested }: Props & { floodsTested: Phrase[] }) {
+export default function PlaceNow({ status, history, info, board, floodsTested }: Props & { board: WarningBoard | null; floodsTested: Phrase[] }) {
   const { language, t, nameOf } = useWords();
-  const { place, rain, outlook, flood_risk: flood, met_warnings: met } = status;
+  const { place, rain, outlook, flood_risk: flood, official, met_warnings: met } = status;
   const warnings = status.warnings.filter((item) => item.kind === "warning");
-  const official = status.warnings.filter((item) => item.kind === "answer");
+  const replies = status.warnings.filter((item) => item.kind === "answer");
   const placeName = place.near ? t("Near {place}", { place: nameOf(place) }) : nameOf(place);
   const rainWarning = met.some((warning) => info.hazard.met_events.includes(warning.event));
   const heavyRain = rainWarning && t("An official heavy rain warning is in force here, so it may rain more than this.");
@@ -32,6 +33,7 @@ export default function PlaceNow({ status, history, info, floodsTested }: Props 
   const spoken = [
     `${placeName}. ${t(status.headline)}.`,
     ...answers.map(({ question, answer }) => `${t(question)} ${t(answer)}.`),
+    ...worstFirst(official).map((warning) => `${titleOf(warning, t)}. ${t(adviceOf(warning))}`),
     ...status.advice.map((step) => t(step)),
     rain && t("Rain: {day} mm in the next day, {days} mm in the next 3 days.", {
       day: Math.round(rain.next_24h_mm), days: Math.round(rain.next_72h_mm),
@@ -57,11 +59,11 @@ export default function PlaceNow({ status, history, info, floodsTested }: Props 
 
       <Answers answers={answers} />
       <ApprovedList title={t("Official warning")} items={warnings} />
+      <Warnings warnings={official} met={met} board={board} info={info} />
       <Section title={t("What to do")}>
         <ul className="list steps">{status.advice.map((step) => <li key={step}>{t(step)}</li>)}</ul>
       </Section>
-      <ApprovedList title={t("Answers from officials")} items={official} />
-      {met.length > 0 && <Section title={t("Weather warnings now")}><MetWarningList warnings={met} /></Section>}
+      <ApprovedList title={t("Answers from officials")} items={replies} />
 
       {flood && <FloodHere flood={flood} risks={info.risks} tested={floodsTested} />}
       {rain && (

@@ -15,6 +15,7 @@ import { helpLayer } from "../lib/help";
 import { useAction, useLive } from "../lib/hooks";
 import { LanguageProvider, useWords } from "../lib/language";
 import { useMetWarnings } from "../lib/met";
+import { useOfficialWarnings } from "../lib/official";
 import { type Rivers, useRivers, useTimeline } from "../lib/rivers";
 import { choosePlace, rememberPlace, showPlace, useSpot } from "../lib/spot";
 import type { Info, Point } from "../lib/types";
@@ -46,6 +47,7 @@ function Main({ point, info, rivers }: { point: Point | null; info: Info | null;
   const timeline = useTimeline(view.history);
   const isNow = timeline.isLatest && !past;
   const met = useMetWarnings(isNow ? null : timeline.time);
+  const board = useOfficialWarnings();
 
   const startReplay = async () => {
     if (await replay.run()) timeline.choose(0);
@@ -66,17 +68,17 @@ function Main({ point, info, rivers }: { point: Point | null; info: Info | null;
           <Status error={rivers.error || replay.error} />
           {past && info ? <ReplayPanel replay={past} place={status} info={info} time={timeline.time} onEnd={endReplay} />
             : !point ? <Sign title={t("Sri Lanka")}><p>{t("Tap your area on the map.")}</p></Sign>
-            : status && info ? <PlaceNow status={status} history={rivers.history} info={info} floodsTested={rivers.outlook?.areas_tested ?? []} />
+            : status && info ? <PlaceNow status={status} board={board} history={rivers.history} info={info} floodsTested={rivers.outlook?.areas_tested ?? []} />
             : <Sign title={t("Working…")}><Status error={error} /></Sign>}
         </div>
-        <MapPanel info={info} rivers={view} timeline={timeline} met={met.shown} outlook={isNow ? rivers.outlook : null}
-          first={point ? "rivers" : "areas"} extra={helpLayer(help, t)} picked={point} basin={status?.gauge?.gauge.basin}
+        <MapPanel info={info} rivers={view} timeline={timeline} met={met.shown} board={isNow ? board : null}
+          outlook={isNow ? rivers.outlook : null} first={point ? "rivers" : board?.warnings.length ? "warnings" : "areas"} extra={helpLayer(help, t)} picked={point} basin={status?.gauge?.gauge.basin}
           replaying={!!past} onPick={showPlace}>
           {!past && <button disabled={replay.busy} onClick={startReplay}>{t("Replay Cyclone Ditwah")}</button>}
         </MapPanel>
         {!past && (
           <div className={waiting ? "more waiting" : "more"}>
-            {point ? <PlaceMore point={point} status={status} help={help} /> : <Country rivers={rivers} warnings={met.now} />}
+            {point ? <PlaceMore point={point} status={status} help={help} /> : <Country rivers={rivers} board={board} met={met.now} info={info} />}
           </div>
         )}
       </main>

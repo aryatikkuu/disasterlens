@@ -219,6 +219,8 @@ blockquote > * + * { margin-top: 8px; }
   .split { display: block; }
   .map-panel { position: static; height: auto; border-left: none; border-top: var(--edge); border-bottom: var(--edge); }
   .map-box { flex: none; height: 62vh; }
+  .map-panel > .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--ink); }
+  .map-panel > .tabs button:not([aria-pressed="true"]) { background: var(--paper); }
   .overview .map-box { height: 52svh; } /* so that all of Sri Lanka shows at once */
   .overview .sign { gap: 0; padding-block: 12px; }
   .overview .huge { font-size: 26px; line-height: 1.2; }

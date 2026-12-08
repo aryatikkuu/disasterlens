@@ -22,7 +22,8 @@ type Props = {
 
 export default function PlaceMore({ point, status, help }: Props) {
   const { t } = useWords();
-  const warned = status && status.warnings.length + status.met_warnings.length > 0;
+  const warned = status && status.warnings.length + status.official.length + status.met_warnings.length > 0;
+  const checked = status && status.met_checked && status.official_checked;
   return (
     <>
       <Section id={ASK_ID} title={t("Ask a question")}><AskBox point={point} /></Section>
@@ -35,7 +36,7 @@ export default function PlaceMore({ point, status, help }: Props) {
           <ul>
             {status.reasons.map((reason) => <li key={t(reason)}>{t(reason)}</li>)}
             {!warned && (
-              <li>{t(status.met_checked ? "No official warning here right now." : "Official weather warnings can't be checked right now.")}</li>
+              <li>{t(checked ? "No official warning here right now." : "Some official warnings can't be checked right now.")}</li>
             )}
           </ul>
         </Drawer>

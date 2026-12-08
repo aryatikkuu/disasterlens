@@ -5,12 +5,14 @@
 
 import "leaflet/dist/leaflet.css";
 import { createLeafletContext, LeafletContext, type LeafletContextInterface } from "@react-leaflet/core";
-import { canvas, type DivIcon, divIcon, type FitBoundsOptions, Map as LeafletMap, type PathOptions } from "leaflet";
-import { memo, type ReactNode, useEffect, useRef, useState } from "react";
-import { CircleMarker, GeoJSON, ImageOverlay, Marker, Pane, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import {
+  canvas, type DivIcon, divIcon, type FitBoundsOptions, type LatLngBounds, latLngBounds, Map as LeafletMap, type PathOptions,
+} from "leaflet";
+import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { CircleMarker, GeoJSON, ImageOverlay, Marker, Pane, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { ICONS } from "../lib/icons";
 import { useWords } from "../lib/language";
-import type { MapArea, MapLayer, MapMarker } from "../lib/map";
+import type { MapArea, MapLayer, MapLine, MapMarker } from "../lib/map";
 import { SmoothZoom } from "../lib/smoothZoom";
 import type { Point } from "../lib/types";
 import LocateButton from "./LocateButton";
@@ -40,9 +42,12 @@ export default function RiverMap({ layers, wide = false, picked, onPick }: Props
   const { t } = useWords();
   const areas = layers.flatMap((layer) => layer.areas ?? []);
   const images = layers.flatMap((layer) => layer.images ?? []);
+  const lines = layers.flatMap((layer) => layer.lines ?? []);
   const markers = layers.flatMap((layer) => layer.markers ?? []);
+  const view = layers.flatMap((layer) => layer.view ?? []);
+  const everything = useBounds(view);
   return (
-    <MapView onPick={onPick}>
+    <MapView everything={everything} onPick={onPick}>
       <TileLayer attribution={BASE_MAP_CREDIT} url={BASE_MAP} className="base-map" />
       <Pane name="tiles" style={TILES}>
         {areas.filter((area) => area.tile).map((area) => <Area key={area.id} area={area} />)}
@@ -56,6 +61,7 @@ export default function RiverMap({ layers, wide = false, picked, onPick }: Props
           <ImageOverlay key={id} url={url} bounds={bounds} opacity={0.6} className="flood-model" attribution={FLOOD_MODEL_CREDIT} />
         ))}
       </Pane>
+      {lines.map((line) => <Path key={line.id} line={line} />)}
       {markers.map((marker) => <Dot key={marker.id} marker={marker} />)}
       {picked && (
         <Pane name="picked" style={PICKED}>
@@ -65,10 +71,22 @@ export default function RiverMap({ layers, wide = false, picked, onPick }: Props
         </Pane>
       )}
       {onPick && <PickOnClick onPick={onPick} />}
-      <ZoomTo point={wide || !picked ? null : picked} />
+      <ZoomTo point={wide || !picked ? null : picked} everything={everything} />
     </MapView>
   );
 }
+
+/** Sri Lanka and whatever else should be in view. Always the same object until that changes, so the map only moves
+ *  when it has to. */
+function useBounds(view: Point[]): LatLngBounds {
+  const points = JSON.stringify(view.map(({ lat, lon }) => [lat, lon]));
+  return useMemo(() => latLngBounds([...SRI_LANKA, ...JSON.parse(points)]), [points]);
+}
+
+/** A dashed line, e.g. where a storm is expected to go. */
+const Path = ({ line: { points, colour } }: { line: MapLine }) => (
+  <Polyline positions={points.map(({ lat, lon }) => [lat, lon])} pathOptions={{ color: colour, weight: 4, dashArray: "8 8" }} interactive={false} />
+);
 
 const tiles = canvas({ pane: "tiles" }); // one picture, as hundreds of shapes would be slow on a phone
 
@@ -116,35 +134,33 @@ function mapIcon(html: string, className: string): DivIcon {
   return icons.get(html)!;
 }
 
-/** Holds the Leaflet map, with the whole country in view until it is moved. Used instead of react-leaflet's
+/** Holds the Leaflet map, with everything in view until it is moved. Used instead of react-leaflet's
  *  MapContainer, which keeps using a removed map when React re-runs effects (after a crash or a hot reload),
  *  so nothing draws. */
-function MapView({ onPick, children }: Pick<Props, "onPick"> & { children: ReactNode }) {
+function MapView({ everything, onPick, children }: Pick<Props, "onPick"> & { everything: LatLngBounds; children: ReactNode }) {
   const { t } = useWords();
   const element = useRef<HTMLDivElement>(null);
   const [context, setContext] = useState<LeafletContextInterface | null>(null);
   const [zoom, setZoom] = useState<SmoothZoom | null>(null);
+  const latest = useRef(everything);
+
+  useEffect(() => {
+    latest.current = everything;
+  }, [everything]);
 
   useEffect(() => {
     const map = new LeafletMap(element.current!, {
-      minZoom: 6.5,
+      minZoom: 5.5,
       zoomSnap: 0.1, // small steps, so the country fits closely
       scrollWheelZoom: false, // SmoothZoom does it, and the buttons
       zoomControl: false,
     });
-    let fitting = false;
-    let moved = false;
-    map.on("movestart", () => {
-      moved ||= !fitting;
-    });
+    map.on("movestart", () => showingAll.delete(map));
     const fit = () => {
       map.invalidateSize();
-      if (moved) return;
-      fitting = true;
-      seeAll(map, false);
-      fitting = false;
+      if (showingAll.has(map)) seeAll(map, latest.current, false);
     };
-    fit();
+    seeAll(map, latest.current, false);
     const resized = new ResizeObserver(fit); // the map shrinks as the legend below it loads
     resized.observe(element.current!);
     setContext(createLeafletContext(map));
@@ -164,19 +180,22 @@ function MapView({ onPick, children }: Pick<Props, "onPick"> & { children: React
       <div className="map-buttons">
         <button aria-label={t("Zoom in")} onClick={() => zoom?.by(STEP)}>+</button>
         <button aria-label={t("Zoom out")} onClick={() => zoom?.by(-STEP)}>−</button>
-        <button onClick={() => context && seeAll(context.map)}>{t("All of Sri Lanka")}</button>
+        <button onClick={() => context && seeAll(context.map, everything)}>{t("All of Sri Lanka")}</button>
         {onPick && <LocateButton onFound={onPick} iconOnly />}
       </div>
     </div>
   );
 }
 
-/** Show the whole country, clear of the buttons above it and the credits below it. */
-function seeAll(map: LeafletMap, fly = true) {
+const showingAll = new WeakSet<LeafletMap>(); // the maps showing everything, until someone moves them
+
+/** Show everything, clear of the buttons above it and the credits below it. */
+function seeAll(map: LeafletMap, everything: LatLngBounds, fly = true) {
   const top = map.getSize().x < NARROW ? BUTTONS : 0;
   const room: FitBoundsOptions = { paddingTopLeft: [0, top], paddingBottomRight: [0, CREDITS] };
-  if (fly) map.flyToBounds(SRI_LANKA, { ...room, ...FLY });
-  else map.fitBounds(SRI_LANKA, { ...room, animate: false });
+  if (fly) map.flyToBounds(everything, { ...room, ...FLY });
+  else map.fitBounds(everything, { ...room, animate: false });
+  showingAll.add(map); // after it has started moving
 }
 
 /** Report where the person tapped. */
@@ -185,15 +204,15 @@ function PickOnClick({ onPick }: { onPick: (point: Point) => void }) {
   return null;
 }
 
-/** Zoom in to a place, at once when the map opens on it and flying there after that, or out to the whole country
- *  when there is none. */
-function ZoomTo({ point }: { point: Point | null }) {
+/** Zoom in to a place, at once when the map opens on it and flying there after that, or out to everything when
+ *  there is none. */
+function ZoomTo({ point, everything }: { point: Point | null; everything: LatLngBounds }) {
   const map = useMap();
   const open = useRef(false);
   useEffect(() => {
     if (point) map.flyTo([point.lat, point.lon], Math.max(map.getZoom(), CLOSE), { animate: open.current, ...FLY });
-    else if (open.current) seeAll(map);
+    else if (open.current) seeAll(map, everything);
     open.current = true;
-  }, [map, point]);
+  }, [map, point, everything]);
   return null;
 }

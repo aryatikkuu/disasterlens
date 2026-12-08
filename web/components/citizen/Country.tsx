@@ -3,23 +3,24 @@
 
 import { useWords } from "../../lib/language";
 import type { Rivers } from "../../lib/rivers";
-import type { MetWarning } from "../../lib/types";
+import { useAreaNames } from "../../lib/official";
+import type { Info, MetWarning, WarningBoard } from "../../lib/types";
 import FloodAreas from "../FloodAreas";
-import MetWarningList from "../MetWarningList";
 import RaisedRivers from "../RaisedRivers";
 import RisingRivers from "../RisingRivers";
 import { Section } from "../ui";
+import Warnings from "../Warnings";
 
 const MOST_TOWNS = 5;
 
-type Props = { rivers: Rivers; warnings: MetWarning[] };
+type Props = { rivers: Rivers; board: WarningBoard | null; met: MetWarning[]; info: Info | null };
 
-export default function Country({ rivers, warnings }: Props) {
+export default function Country({ rivers, board, met, info }: Props) {
   const { t, nameOf } = useWords();
   const rainiest = [...(rivers.outlook?.rain ?? [])].sort((a, b) => b.mm - a.mm).slice(0, MOST_TOWNS);
   return (
     <>
-      {warnings.length > 0 && <Section title={t("Weather warnings now")}><MetWarningList warnings={warnings} /></Section>}
+      <Warnings warnings={board?.warnings ?? []} met={met} board={board} info={info} names={useAreaNames(rivers.outlook)} />
       <FloodAreas outlook={rivers.outlook} />
       <RaisedRivers rivers={rivers} />
       <RisingRivers outlook={rivers.outlook} />

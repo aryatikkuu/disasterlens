@@ -127,6 +127,29 @@ export type MetWarning = {
   geometry: Geometry | null;
 };
 
+/** Where a storm was, or is expected to be. */
+export type StormPoint = Point & { time: number };
+
+/** A landslide, flood or storm warning, read from an official report on the DMC's site. */
+export type OfficialWarning = {
+  kind: "landslide" | "flood" | "storm";
+  rank: number; // 1 for yellow, 2 for amber, 3 for red: the highest anywhere, or the level at one place
+  until: number;
+  url: string; // the report
+  areas: Record<string, number>; // each DS division it is for, and its level there; none for a storm
+  unplaced: string[]; // named DS divisions not found on the map
+  river: string; // a flood's
+  text: string; // what the report says about a storm, in English
+  path: StormPoint[]; // a storm's
+};
+
+/** The official warnings on the DMC's site. */
+export type WarningBoard = {
+  warnings: OfficialWarning[];
+  unread: DmcReport[]; // reports the app could not read, so people are sent to them
+  checked: boolean; // false when they were not read lately, so there may be more
+};
+
 /** Written by the AI and, once published, approved by an officer. */
 export type PublicWarning = {
   id: string;
@@ -152,6 +175,8 @@ export type PlaceStatus = {
   outlook: RiverOutlook | null; // null if the river near here is already high, or can't be estimated
   flood_risk: FloodRisk | null; // null if it can't be estimated
   warnings: PublicWarning[]; // warnings and answers approved by a DMC officer in this app
+  official: OfficialWarning[]; // from the reports on the DMC's site, each with its level here
+  official_checked: boolean; // false when those could not be read lately, so there may be more
   met_warnings: MetWarning[]; // from the Department of Meteorology
   met_checked: boolean; // false when its warnings could not be read lately, so there may be more
 };
