@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import FloodAreas from "../../components/FloodAreas";
-import MapPanel from "../../components/MapPanel";
+import MapPanel, { type MapName } from "../../components/MapPanel";
 import AuditList from "../../components/officer/AuditList";
 import DraftDesk from "../../components/officer/DraftDesk";
 import ReportList from "../../components/officer/ReportList";
@@ -76,6 +76,7 @@ function Console() {
   const met = useMetWarnings(timeline.isLatest ? null : timeline.time);
   const board = useOfficialWarnings();
   const [tab, setTab] = useState<keyof typeof TABS>("situation");
+  const [map, showMap] = useState<MapName>("river");
 
   return (
     <>
@@ -108,7 +109,7 @@ function Console() {
           {tab === "audit" && <AuditList />}
         </div>
         <MapPanel info={info} rivers={rivers} timeline={timeline} met={met.shown} board={timeline.isLatest ? board : null}
-          outlook={timeline.isLatest ? rivers.outlook : null} extra={reportLayer(reports, () => setTab("reports"))} />
+          outlook={timeline.isLatest ? rivers.outlook : null} wanted={map} onWant={showMap} extra={reportLayer(reports, () => setTab("reports"))} />
       </main>
       <Hotlines hotlines={info?.hotlines} />
     </>

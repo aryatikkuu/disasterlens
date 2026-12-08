@@ -37,7 +37,7 @@ export default function Answers({ answers }: { answers: Answer[] }) {
   return (
     <ul className="answers">
       {answers.map(({ question, answer, colour }) => (
-        <li key={question}>
+        <li key={question} className="pair">
           <span>{t(question)}</span>
           <strong style={inColour(colour)}>{t(answer)}</strong>
         </li>

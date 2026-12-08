@@ -8,7 +8,7 @@ import type { Words } from "./language";
 import type { LegendItem, MapLayer } from "./map";
 import type { Info, MetWarning, Text } from "./types";
 
-const CREDIT = 'Weather warnings: <a href="https://was.meteo.gov.lk">Department of Meteorology, Sri Lanka</a>';
+export const CREDIT = 'Weather warnings: <a href="https://was.meteo.gov.lk">Department of Meteorology, Sri Lanka</a>';
 const LEVELS: Record<MetWarning["level"], Text> = { yellow: "Yellow", amber: "Amber", red: "Red" };
 
 /** The warnings in force now, and the ones to draw at the slider's `time` (null for now).

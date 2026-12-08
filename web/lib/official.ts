@@ -5,13 +5,14 @@ import { useMemo } from "react";
 import { api } from "./api";
 import { useLive } from "./hooks";
 import { useWords, type Words } from "./language";
-import type { MapLayer } from "./map";
-import type { Info, OfficialWarning, Outlook, StormPoint, Text, WarningBoard } from "./types";
+import type { MapArea, MapLayer, ScaleStep } from "./map";
+import type { Info, OfficialWarning, Outlook, Text, WarningBoard } from "./types";
 
-type Kind = OfficialWarning["kind"];
+export type Kind = OfficialWarning["kind"];
 export type AreaNames = (name: string) => string;
 
 const RED = 3; // the highest rank
+const ENDED = "#5a5a5a"; // a grey dark enough to stand out on the map
 
 /** The levels, the mildest first, and what each asks of people. */
 const LEVELS: { rank: number; label: Text; meaning: Text }[] = [
@@ -20,31 +21,29 @@ const LEVELS: { rank: number; label: Text; meaning: Text }[] = [
   { rank: RED, label: "Red", meaning: "Act now" },
 ];
 
-export const levelOf = (rank: number): Text => LEVELS[rank - 1].label;
-
-const TITLES: Record<Kind, Text> = {
-  storm: "Storm warning: {level}", landslide: "Landslide warning: {level}", flood: "Flood warning: {level}",
-};
-/** Who each comes from. */
-export const SOURCES: Record<Kind, Text> = {
-  storm: "Department of Meteorology", landslide: "National Building Research Institute", flood: "Irrigation Department",
+/** What each kind is called, alone and with its level, and who it comes from. */
+export const KINDS: Record<Kind, { name: Text; title: Text; source: Text }> = {
+  storm: { name: "Storm warning", title: "Storm warning: {level}", source: "Department of Meteorology" },
+  landslide: { name: "Landslide warning", title: "Landslide warning: {level}", source: "National Building Research Institute" },
+  flood: { name: "Flood warning", title: "Flood warning: {level}", source: "Irrigation Department" },
 };
 
-const DAY = 24 * 3600;
-const MIDDLE = { lat: 7.8, lon: 80.8 }, NEAR = 7; // of Sri Lanka, and how many degrees away the map makes room for a storm
-const AREA_CREDIT = 'Warnings: <a href="https://www.dmc.gov.lk">DMC Sri Lanka</a>';
-const BLACK = "#0b0b0b";
-
-const now = () => Date.now() / 1000;
+const CREDIT = 'Warnings: <a href="https://www.dmc.gov.lk">DMC Sri Lanka</a>';
 
 /** The warnings, or null until the server has read them. */
 export const useOfficialWarnings = () => useLive(api.officialWarnings).result;
 
 /** Only landslide warnings are still shown after they have ended. */
-export const hasEnded = (warning: OfficialWarning) => warning.until <= now();
+export const hasEnded = (warning: OfficialWarning) => warning.until <= Date.now() / 1000;
+
+export const levelOf = (rank: number): Text => LEVELS[rank - 1].label;
 
 export const titleOf = (warning: OfficialWarning, t: Words["t"]) =>
-  hasEnded(warning) ? t("The landslide warning has ended") : t(TITLES[warning.kind], { level: levelOf(warning.rank) });
+  hasEnded(warning) ? t("The landslide warning has ended") : t(KINDS[warning.kind].title, { level: levelOf(warning.rank) });
+
+/** The same colours as the flood levels, or grey once it has ended. */
+export const colourOf = (warning: OfficialWarning, { hazard }: Info) =>
+  hasEnded(warning) ? ENDED : hazard.levels[warning.rank].colour;
 
 /** The one thing to do. */
 export function adviceOf(warning: OfficialWarning): Text {
@@ -57,6 +56,10 @@ export function adviceOf(warning: OfficialWarning): Text {
 export const worstFirst = (warnings: OfficialWarning[]) =>
   [...warnings].sort((a, b) => Number(hasEnded(a)) - Number(hasEnded(b)) || b.rank - a.rank);
 
+/** The warnings of one kind. */
+export const ofKind = (board: WarningBoard | null, kind: Kind) =>
+  (board?.warnings ?? []).filter((warning) => warning.kind === kind);
+
 /** Gives an area's name in the reader's language, where the outlook has it. */
 export function useAreaNames(outlook: Outlook | null): AreaNames {
   const { nameOf } = useWords();
@@ -66,56 +69,66 @@ export function useAreaNames(outlook: Outlook | null): AreaNames {
   }, [outlook, nameOf]);
 }
 
-/** Every area with a warning in its worst level's colour, and the paths of the storms. */
-export function warningLayer(
-  board: WarningBoard | null, outlines: Record<string, Geometry> | null, names: AreaNames, info: Info | null,
-  t: Words["t"],
-): MapLayer {
-  if (!board || !info) return {};
-  const warnings = board.warnings.filter((warning) => !hasEnded(warning));
-  const ranks = new Map<string, number>();
-  const labels = new Map<string, string[]>();
-  for (const warning of warnings) {
+/** What the maps of warnings are drawn from. */
+export type Drawing = {
+  board: WarningBoard;
+  info: Info;
+  outlines: Record<string, Geometry> | null; // of the areas
+  names: AreaNames;
+  words: Words;
+};
+
+/** The areas with each level of landslide warning, or where it has just ended. */
+export function landslideLayer(drawing: Drawing): MapLayer {
+  const { board, info, words: { t } } = drawing;
+  const inForce = ofKind(board, "landslide").some((warning) => !hasEnded(warning));
+  return {
+    areas: warnedAreas("landslide", drawing),
+    scale: !inForce ? summaryOf("landslide", drawing) : LEVELS.map(({ rank, label, meaning }) => ({
+      label: t(label), meaning: t(meaning), colour: info.hazard.levels[rank].colour,
+    })),
+  };
+}
+
+/** The areas with each level of flood warning. */
+export function floodWarningLayer(drawing: Drawing): MapLayer {
+  const { board, info, words: { t } } = drawing;
+  return {
+    areas: warnedAreas("flood", drawing),
+    legend: worstFirst(ofKind(board, "flood"))
+      .filter(({ rank }, i, all) => rank !== all[i - 1]?.rank) // each level once
+      .map((warning) => ({ label: titleOf(warning, t), colour: colourOf(warning, info), area: true })),
+  };
+}
+
+/** Every area with one kind of warning, in its worst level's colour. */
+function warnedAreas(kind: Kind, { board, info, outlines, names, words: { t } }: Drawing): MapArea[] {
+  if (!outlines) return [];
+  const worst = new Map<string, OfficialWarning>();
+  for (const warning of ofKind(board, kind)) {
     for (const [name, rank] of Object.entries(warning.areas)) {
-      ranks.set(name, Math.max(rank, ranks.get(name) ?? 0));
-      labels.set(name, [...labels.get(name) ?? [], titleOf({ ...warning, rank }, t)]);
+      if (rank > (worst.get(name)?.rank ?? 0)) worst.set(name, { ...warning, rank });
     }
   }
-  const { levels } = info.hazard; // the same colours as the flood levels
-  return {
-    areas: outlines ? [...ranks].map(([name, rank]) => ({
-      id: `warning-${name}-${rank}`,
-      geometry: outlines[name],
-      colour: levels[rank].colour,
-      credit: AREA_CREDIT,
-      label: `${names(name)}. ${labels.get(name)!.join(", ")}`,
-      tile: true,
-    })) : [],
-    scale: LEVELS.map(({ rank, label, meaning }) => ({ label: t(label), meaning: t(meaning), colour: levels[rank].colour })),
-  };
+  return [...worst].map(([name, warning]) => {
+    const colour = colourOf(warning, info);
+    const label = `${names(name)}. ${titleOf(warning, t)}`;
+    return { id: `${kind}-${name}-${colour}`, geometry: outlines[name], colour, credit: CREDIT, label, tile: true };
+  });
 }
 
-/** Where the storms are and where they are going, with the time beside where each is now, and then each day. */
-export function stormLayer(board: WarningBoard | null, { t, time, day }: Words): MapLayer {
-  const paths = (board?.warnings ?? []).map(({ path }) => stillToCome(path)).filter((path) => path.length > 0);
-  return {
-    lines: paths.map((path, i) => ({ id: `storm-${i}`, points: path, colour: BLACK })),
-    markers: paths.flatMap((path, i) => path.map((point, step) => {
-      const label = `${t("Storm")}, ${time(point.time)}`;
-      const tag = step === 0 ? label : isDaily(path, step) ? day(point.time) : undefined;
-      return { ...point, id: `storm-${i}-${point.time}`, colour: BLACK, size: step === 0 ? 12 : 6, label, tag };
-    })),
-    view: paths.flatMap((path) => path.filter((point) => point.time < now() + DAY && isNear(point))), // the next day's
-    legend: paths.length > 0 ? [{ label: t("Where the storm is expected to go"), colour: BLACK }] : [],
-  };
+const NONE = { storm: "No storm warning now", landslide: "No landslide warning now" } as const;
+
+/** The warnings of one kind as blocks of colour, each with what to do, or that there are none. */
+export function summaryOf(kind: keyof typeof NONE, { board, info, words: { t } }: Drawing): ScaleStep[] {
+  const { levels, unknown } = info.hazard;
+  const warnings = worstFirst(ofKind(board, kind));
+  if (warnings.length > 0) {
+    return warnings.map((warning) => ({
+      label: titleOf(warning, t), meaning: t(adviceOf(warning)), colour: colourOf(warning, info),
+    }));
+  }
+  if (board.checked && board.unread.length === 0) return [{ label: t(NONE[kind]), meaning: "", colour: levels[0].colour }];
+  const meaning = t("We can't check for landslide, flood and storm warnings right now. Call 117 to ask.");
+  return [{ label: t(unknown.label), meaning, colour: unknown.colour }];
 }
-
-/** A storm's path from its latest known place on. */
-const stillToCome = (path: StormPoint[]) => path.slice(Math.max(0, path.findLastIndex((point) => point.time <= now())));
-
-const isNear = ({ lat, lon }: StormPoint) => Math.max(Math.abs(lat - MIDDLE.lat), Math.abs(lon - MIDDLE.lon)) < NEAR;
-
-/** Whether a point on a path is the first in another whole day. */
-const isDaily = (path: StormPoint[], step: number) => dayOf(path, step) > dayOf(path, step - 1);
-
-const dayOf = (path: StormPoint[], step: number) => Math.floor((path[step].time - path[0].time) / DAY);

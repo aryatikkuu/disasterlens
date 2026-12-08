@@ -24,10 +24,12 @@ export function Drawer({ title, children }: { title: string; children: ReactNode
   return <details className="section drawer"><summary><h2>{title}</h2></summary>{children}</details>;
 }
 
+/** Move the page to a part of it. */
+export const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
 /** A button that moves the page to another part of it. */
 export function GoTo({ id, className, children }: { id: string; className?: string; children: ReactNode }) {
-  const go = () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  return <button className={className} onClick={go}>{children}</button>;
+  return <button className={className} onClick={() => goTo(id)}>{children}</button>;
 }
 
 /** "Working…" while busy, the error if something failed, else nothing. */
@@ -70,17 +72,20 @@ export function Badge({ severity }: { severity: Severity }) {
 }
 
 /** A row of buttons, one of which is chosen. */
-export function Tabs<T extends string>({ tabs, active, onChange, disabled }: {
+export function Tabs<T extends string>({ tabs, active, onChange, disabled, before }: {
   tabs: Record<T, string>;
   active: T;
   onChange: (tab: T) => void;
   disabled?: (tab: T) => boolean;
+  before?: (tab: T) => ReactNode; // a picture before its name
 }) {
   const { t } = useWords();
   return (
     <div className="tabs">
       {(Object.keys(tabs) as T[]).map((tab) => (
-        <button key={tab} aria-pressed={tab === active} disabled={disabled?.(tab)} onClick={() => onChange(tab)}>{t(tabs[tab] as Text)}</button>
+        <button key={tab} aria-pressed={tab === active} disabled={disabled?.(tab)} onClick={() => onChange(tab)}>
+          {before?.(tab)} {t(tabs[tab] as Text)}
+        </button>
       ))}
     </div>
   );

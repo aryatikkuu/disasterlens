@@ -123,9 +123,14 @@ audio { max-width: 100%; }
 .sign .muted, .sign .error { color: inherit; }
 
 .answers { padding: 0; list-style: none; }
-.answers li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); min-height: 64px; border-top: var(--edge); }
-.answers li > * { display: flex; align-items: center; padding: 8px 20px 8px var(--side); font-size: 20px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-.answers li > strong { padding-left: 20px; font-weight: 850; }
+.answers li { border-top: var(--edge); }
+.pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); width: 100%; min-height: 64px; }
+.pair > * { display: flex; gap: 14px; align-items: center; padding: 8px 20px 8px var(--side); font-size: 20px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.pair > strong { padding-left: 20px; font-weight: 850; }
+button.pair { padding: 0; text-align: left; border: none; }
+.pair .icon { width: 36px; height: 36px; }
+.pair small { display: block; margin-top: 2px; font-size: 16px; font-weight: 600; }
+.pair:hover small { color: inherit; }
 .answers + .section { border-top: var(--edge); }
 
 /* --- lists --- */
@@ -169,7 +174,7 @@ blockquote > * + * { margin-top: 8px; }
 
 /* --- the map --- */
 
-.map-panel { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: var(--topbar); height: calc(100dvh - var(--topbar) - var(--hotlines)); display: flex; flex-direction: column; overflow-y: auto; border-left: var(--edge); }
+.map-panel { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: var(--topbar); scroll-margin-top: var(--topbar); height: calc(100dvh - var(--topbar) - var(--hotlines)); display: flex; flex-direction: column; overflow-y: auto; border-left: var(--edge); }
 .map-box { position: relative; flex: 1 0 50vh; display: flex; }
 .map { flex: 1; background: #e9e9e9; }
 .map:focus-visible { outline-color: var(--ink); } /* a tap shows it too, so it blends in with the borders */
@@ -179,8 +184,10 @@ blockquote > * + * { margin-top: 8px; }
 .map-buttons button + button { margin-left: -3px; }
 .map-buttons [aria-label] { padding: 0; font-size: 28px; line-height: 1; }
 .map-buttons p { position: absolute; top: calc(100% + 8px); padding: 8px 14px; background: var(--paper); border: var(--edge); }
-.map-panel > .tabs { border-bottom: var(--edge); }
-.map-panel > .tabs button { flex: 1; margin: 0; border: none; }
+.map-panel > .tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: var(--edge); }
+.map-panel > .tabs button { display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center; margin: 0; padding: 8px 4px; line-height: 1.2; border: none; }
+.map-panel > .tabs .icon { width: 28px; height: 28px; }
+.caption { padding: 10px 16px; font-size: 20px; border-bottom: var(--edge); }
 .map-panel > .muted, .past { padding: 0 16px 10px; }
 .past summary { padding: 4px 0; }
 .scale { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 0; list-style: none; border-top: var(--edge); }
@@ -191,6 +198,7 @@ blockquote > * + * { margin-top: 8px; }
 .legend i.area { border-radius: 0; opacity: 0.6; }
 .time { min-width: 110px; font-variant-numeric: tabular-nums; }
 
+.at-sea .map { background: var(--water); } /* with a white island, as on the first screen */
 .base-map { filter: grayscale(1) brightness(1.08) contrast(0.85); } /* soft grey, so the coloured marks stand out */
 .flood-model { image-rendering: pixelated; } /* keeps the model's 90 m cells sharp, so small patches stay visible */
 .leaflet-container { font: inherit; }
@@ -201,6 +209,10 @@ blockquote > * + * { margin-top: 8px; }
 .leaflet-container .leaflet-tooltip.mine { color: var(--paper); background: var(--ink); }
 .leaflet-container .map-icon { display: grid; place-items: center; background: var(--paper); border: 2px solid var(--ink); }
 .map-icon .icon { width: 18px; height: 18px; }
+.leaflet-container .map-sign b { display: grid; place-items: center; height: 100%; border: 4px solid var(--paper); border-radius: 50%; }
+.map-sign .icon { width: 76%; height: 76%; animation: turn 6s linear infinite; }
+@keyframes turn { to { transform: rotate(-360deg); } } /* the way storms turn north of the equator */
+@media (prefers-reduced-motion: reduce) { .map-sign .icon { animation: none; } }
 .leaflet-container .map-number { display: grid; place-items: center; }
 .map-number b { min-width: 26px; padding: 0 4px; color: #fff; font-size: 14px; line-height: 22px; text-align: center; }
 
@@ -217,9 +229,11 @@ blockquote > * + * { margin-top: 8px; }
 @media (max-width: 900px) {
   .on-phones { display: revert; }
   .split { display: block; }
-  .map-panel { position: static; height: auto; border-left: none; border-top: var(--edge); border-bottom: var(--edge); }
+  .map-panel { position: static; scroll-margin-top: 0; height: auto; border-left: none; border-top: var(--edge); border-bottom: var(--edge); }
   .map-box { flex: none; height: 62vh; }
-  .map-panel > .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--ink); }
+  .map-panel > .tabs { grid-template-columns: repeat(6, 1fr); gap: 3px; background: var(--ink); } /* three, then two */
+  .map-panel > .tabs button { grid-column: span 2; }
+  .map-panel > .tabs button:nth-child(n + 4) { grid-column: span 3; }
   .map-panel > .tabs button:not([aria-pressed="true"]) { background: var(--paper); }
   .overview .map-box { height: 52svh; } /* so that all of Sri Lanka shows at once */
   .overview .sign { gap: 0; padding-block: 12px; }
@@ -237,6 +251,9 @@ blockquote > * + * { margin-top: 8px; }
   .sign .row { align-self: stretch; display: grid; grid-template-columns: 1fr 1fr; }
   .sign .row > :first-child { grid-column: 1 / -1; }
   .sign .row > button { padding-inline: 8px; }
+  button.pair { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); }
+  .pair > * { padding-inline: 20px 12px; }
+  .pair > strong { padding-left: 14px; }
   .scale:has(:nth-child(4)) { grid: auto / 1fr 1fr; }
   .hotlines { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px; }
   .hotlines a { font-size: 12px; line-height: 1.2; text-align: center; }

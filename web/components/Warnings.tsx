@@ -3,8 +3,9 @@
 // on the DMC's site, and the weather from the Department of Meteorology.
 
 import { useWords } from "../lib/language";
-import { adviceOf, type AreaNames, hasEnded, levelOf, SOURCES, titleOf, worstFirst } from "../lib/official";
+import { adviceOf, type AreaNames, colourOf, KINDS, levelOf, titleOf, worstFirst } from "../lib/official";
 import type { Info, MetWarning, OfficialWarning, Text, WarningBoard } from "../lib/types";
+import Icon from "./Icon";
 import MetWarningList from "./MetWarningList";
 import { Section } from "./ui";
 
@@ -41,14 +42,13 @@ export default function Warnings({ warnings, met, board, info, names = (name) =>
 
 function Warning({ warning, info, names }: { warning: OfficialWarning; info: Info; names: AreaNames }) {
   const { t, time } = useWords();
-  const { kind, rank, river, text, unplaced } = warning;
-  const ended = hasEnded(warning);
+  const { kind, river, text, unplaced } = warning;
   const where = [3, 2, 1].map((level) => ({
     level, areas: Object.keys(warning.areas).filter((name) => warning.areas[name] === level).map(names),
   })).filter(({ areas }) => areas.length > 0);
   return (
-    <blockquote style={{ borderColor: ended ? info.hazard.unknown.colour : info.hazard.levels[rank].colour }}>
-      <h3>{titleOf(warning, t)}{river && `, ${t(river as Text)}`}</h3>
+    <blockquote style={{ borderColor: colourOf(warning, info) }}>
+      <h3><Icon name={kind} /> {titleOf(warning, t)}{river && `, ${t(river as Text)}`}</h3>
       <p><strong>{t(adviceOf(warning))}</strong></p>
       <details>
         <summary>{t("Read the full warning")}</summary>
@@ -57,7 +57,7 @@ function Warning({ warning, info, names }: { warning: OfficialWarning; info: Inf
         {text && <p>{text}</p>}
         <p><ReportLink url={warning.url}>{t("Open the official report")}</ReportLink></p>
       </details>
-      <small className="muted">{t("From the {source}, until {until}", { source: SOURCES[kind], until: time(warning.until) })}</small>
+      <small className="muted">{t("From the {source}, until {until}", { source: KINDS[kind].source, until: time(warning.until) })}</small>
     </blockquote>
   );
 }

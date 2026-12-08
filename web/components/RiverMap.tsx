@@ -1,7 +1,7 @@
 "use client";
 // The map of Sri Lanka. It only draws the layers it is given, so each screen decides what to show. Kept
-// calm on purpose: a plain grey base map, soft areas without borders, and words next to the few markers
-// that matter.
+// calm on purpose: a plain grey base map (or just the sea), soft areas without borders, and words next to the
+// few markers that matter.
 
 import "leaflet/dist/leaflet.css";
 import { createLeafletContext, LeafletContext, type LeafletContextInterface } from "@react-leaflet/core";
@@ -10,6 +10,7 @@ import {
 } from "leaflet";
 import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { CircleMarker, GeoJSON, ImageOverlay, Marker, Pane, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { inkOn } from "../lib/colour";
 import { ICONS } from "../lib/icons";
 import { useWords } from "../lib/language";
 import type { MapArea, MapLayer, MapLine, MapMarker } from "../lib/map";
@@ -27,6 +28,8 @@ const STEP = 1.5; // levels each press of + or − zooms
 const CLOSE = 13; // the zoom for a picked place: its streets, with the help and the river near it
 const FLY = { duration: 0.8 }; // seconds
 const BUTTONS = 80, CREDITS = 30, NARROW = 600; // pixels: how tall they are, and when the buttons would cover the island
+const SMALL = 26, BIG = 64; // pixels: how wide icons are
+const TAG_OFFSETS: Record<string, [number, number]> = { auto: [8, 0], right: [BIG / 2, 0], bottom: [0, 8] }; // clear of the marker
 
 // Which is drawn over which. Leaflet draws dots at 400, icons at 600, and their labels at 650.
 const TILES = { zIndex: 330 }, BACKGROUND = { zIndex: 340 }, AREAS = { zIndex: 350 }, PICKED = { zIndex: 690 };
@@ -46,9 +49,10 @@ export default function RiverMap({ layers, wide = false, picked, onPick }: Props
   const markers = layers.flatMap((layer) => layer.markers ?? []);
   const view = layers.flatMap((layer) => layer.view ?? []);
   const everything = useBounds(view);
+  const atSea = layers.some((layer) => layer.atSea);
   return (
-    <MapView everything={everything} onPick={onPick}>
-      <TileLayer attribution={BASE_MAP_CREDIT} url={BASE_MAP} className="base-map" />
+    <MapView everything={everything} atSea={atSea} onPick={onPick}>
+      {!atSea && <TileLayer attribution={BASE_MAP_CREDIT} url={BASE_MAP} className="base-map" />}
       <Pane name="tiles" style={TILES}>
         {areas.filter((area) => area.tile).map((area) => <Area key={area.id} area={area} />)}
       </Pane>
@@ -83,16 +87,21 @@ function useBounds(view: Point[]): LatLngBounds {
   return useMemo(() => latLngBounds([...SRI_LANKA, ...JSON.parse(points)]), [points]);
 }
 
-/** A dashed line, e.g. where a storm is expected to go. */
-const Path = ({ line: { points, colour } }: { line: MapLine }) => (
-  <Polyline positions={points.map(({ lat, lon }) => [lat, lon])} pathOptions={{ color: colour, weight: 4, dashArray: "8 8" }} interactive={false} />
+const PATH: PathOptions = { weight: 6, dashArray: "1 12" }, DISTANCE: PathOptions = { weight: 3 };
+
+/** A line of thick dots for a path, e.g. a storm's, or a plain line for a distance. */
+const Path = ({ line: { points, colour, credit, path, label } }: { line: MapLine }) => (
+  <Polyline positions={points.map(({ lat, lon }) => [lat, lon])} attribution={credit} interactive={false}
+    pathOptions={{ color: colour, ...(path ? PATH : DISTANCE) }}>
+    {label && <Tooltip permanent direction="center" opacity={1} className="map-tag">{label}</Tooltip>}
+  </Polyline>
 );
 
 const tiles = canvas({ pane: "tiles" }); // one picture, as hundreds of shapes would be slow on a phone
 
 /** A shaded area. One without a label is large and pale, and lets taps through to what lies inside it. */
-const Area = memo(function Area({ area: { label, tile, geometry, colour, credit } }: { area: MapArea }) {
-  const style: PathOptions = tile ? { color: "#fff", weight: 1, fillColor: colour, fillOpacity: 0.7, renderer: tiles }
+const Area = memo(function Area({ area: { label, tile, solid, geometry, colour, credit } }: { area: MapArea }) {
+  const style: PathOptions = tile ? { color: "#fff", weight: 1, fillColor: colour, fillOpacity: solid ? 1 : 0.7, renderer: tiles }
     : label ? { color: colour, weight: 1, fillOpacity: 0.4 }
     : { stroke: false, fillColor: colour, fillOpacity: 0.12, fillRule: "nonzero" };
   return (
@@ -104,12 +113,14 @@ const Area = memo(function Area({ area: { label, tile, geometry, colour, credit 
 
 /** One marker: an icon, a number, or a coloured dot with its short label beside it when it has one. */
 function Dot({ marker }: { marker: MapMarker }) {
-  const { lat, lon, colour, icon, number } = marker;
+  const { lat, lon, colour, icon, number, side = "auto" } = marker;
   const events = marker.onClick ? { click: marker.onClick } : undefined;
   const label = marker.tag // the keys make a new tooltip when it changes kind, as Leaflet can't change one in place
-    ? <Tooltip key="tag" permanent direction="auto" offset={[8, 0]} className="map-tag">{marker.tag}</Tooltip>
+    ? <Tooltip key="tag" permanent opacity={1} direction={side} offset={TAG_OFFSETS[side]} className="map-tag">{marker.tag}</Tooltip>
     : <Tooltip key="label">{marker.label}</Tooltip>;
-  const drawn = icon ? mapIcon(`<svg class="icon" viewBox="0 0 24 24"><path d="${ICONS[icon]}"/></svg>`, "map-icon")
+  const picture = icon && `<svg class="icon" viewBox="0 0 24 24"><path d="${ICONS[icon]}"/></svg>`;
+  const drawn = picture && colour ? mapIcon(`<b style="background:${colour};color:${inkOn(colour)}">${picture}</b>`, "map-sign", BIG)
+    : picture ? mapIcon(picture, "map-icon")
     : number !== undefined ? mapIcon(`<b style="background:${colour}">${number}</b>`, "map-number") : null;
   if (drawn) return <Marker position={[lat, lon]} icon={drawn} eventHandlers={events}>{label}</Marker>;
   return (
@@ -127,17 +138,19 @@ function Dot({ marker }: { marker: MapMarker }) {
 const icons = new Map<string, DivIcon>();
 
 /** A map icon showing a picture or a number, made once for each. */
-function mapIcon(html: string, className: string): DivIcon {
+function mapIcon(html: string, className: string, size = SMALL): DivIcon {
   if (!icons.has(html)) {
-    icons.set(html, divIcon({ html, className, iconSize: [26, 26], iconAnchor: [13, 13] }));
+    icons.set(html, divIcon({ html, className, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }));
   }
   return icons.get(html)!;
 }
 
+type ViewProps = Pick<Props, "onPick"> & { everything: LatLngBounds; atSea: boolean; children: ReactNode };
+
 /** Holds the Leaflet map, with everything in view until it is moved. Used instead of react-leaflet's
  *  MapContainer, which keeps using a removed map when React re-runs effects (after a crash or a hot reload),
  *  so nothing draws. */
-function MapView({ everything, onPick, children }: Pick<Props, "onPick"> & { everything: LatLngBounds; children: ReactNode }) {
+function MapView({ everything, atSea, onPick, children }: ViewProps) {
   const { t } = useWords();
   const element = useRef<HTMLDivElement>(null);
   const [context, setContext] = useState<LeafletContextInterface | null>(null);
@@ -173,7 +186,7 @@ function MapView({ everything, onPick, children }: Pick<Props, "onPick"> & { eve
   }, []);
 
   return (
-    <div className="map-box">
+    <div className={atSea ? "map-box at-sea" : "map-box"}>
       <div ref={element} className="map">
         {context && <LeafletContext value={context}>{children}</LeafletContext>}
       </div>

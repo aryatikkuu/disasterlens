@@ -1,15 +1,16 @@
 "use client";
-// What someone must know about their place, the most important first: what the level means, whether it is
-// flooding, may flood or will rain, any official warning, what to do, and then more on each.
+// What someone must know about their place, the most important first: what the level means, any official warning,
+// whether it is flooding, may flood or will rain, what to do, and then more on each.
 
 import { useWords } from "../../lib/language";
-import { adviceOf, titleOf, worstFirst } from "../../lib/official";
+import { adviceOf, type Kind, titleOf, worstFirst } from "../../lib/official";
 import type { GaugeHistory, Info, Phrase, PlaceStatus, PublicWarning, WarningBoard } from "../../lib/types";
 import GaugeChart from "../GaugeChart";
 import { MAP_ID } from "../MapPanel";
 import Sign from "../Sign";
 import { Badge, GoTo, RainCredit, Section } from "../ui";
 import Warnings from "../Warnings";
+import Alerts from "./Alerts";
 import Answers, { answersFor } from "./Answers";
 import FloodHere from "./FloodHere";
 import ListenButton from "./ListenButton";
@@ -21,7 +22,9 @@ const MOST_SPOKEN = 1500; // letters the server reads aloud at once
 
 type Props = { status: PlaceStatus; history: GaugeHistory[]; info: Info };
 
-export default function PlaceNow({ status, history, info, board, floodsTested }: Props & { board: WarningBoard | null; floodsTested: Phrase[] }) {
+type NowProps = Props & { board: WarningBoard | null; floodsTested: Phrase[]; onMap: (kind: Kind) => void };
+
+export default function PlaceNow({ status, history, info, board, floodsTested, onMap }: NowProps) {
   const { language, t, nameOf } = useWords();
   const { place, rain, outlook, flood_risk: flood, official, met_warnings: met } = status;
   const warnings = status.warnings.filter((item) => item.kind === "warning");
@@ -57,6 +60,7 @@ export default function PlaceNow({ status, history, info, board, floodsTested }:
         </div>
       </Sign>
 
+      <Alerts warnings={official} place={place} info={info} onOpen={onMap} />
       <Answers answers={answers} />
       <ApprovedList title={t("Official warning")} items={warnings} />
       <Warnings warnings={official} met={met} board={board} info={info} />
