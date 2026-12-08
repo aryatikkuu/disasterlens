@@ -2,7 +2,7 @@
 
 import re
 
-from ...clock import DAY
+from ...clock import DAY, HOUR
 from ...models import DmcReport, OfficialWarning
 from ..met_warnings import LEVELS
 from ..pdf import text_of
@@ -12,6 +12,11 @@ LONGEST = 2 * DAY  # they last 24 or 48 hours
 NAME = r"[A-Z][\w-]+(?: [A-Z][\w-]+)*"
 NAMES = rf"({NAME}(?:, {NAME})*(?:,? and {NAME})?)"
 DIVISIONS = "Divisional Secretariat Divisions?"
+EXTENDED = re.compile(r"extended for a further (\d+) hours")
+# The areas of warnings that were extended but never put on the DMC's site, by their river and when they were to end.
+UNPOSTED = {
+    ("Mundeni Aru", moment("8 December 2026", "3.00 pm")): ["Mahaoya", "Eravur Pattu", "Koralai Pattu"],  # https://adaderana.lk/news/252948
+}
 AREAS = re.compile(rf"{DIVISIONS} of {NAMES}|the {NAMES} {DIVISIONS}")
 
 
@@ -30,7 +35,16 @@ class FloodReader(AreaReader):
             until = report.time + LONGEST
         rank = LEVELS.index(colour.lower()) + 1
         names = [name for found in AREAS.findall(text) for name in re.split(r",? and |, ", found[0] or found[1]) if name]
+        longer = EXTENDED.search(text)
+        extends = 0
+        if longer and river and "Divisional" not in text:  # it is for the same areas as the warning it extends
+            extends = until - int(longer[1]) * HOUR
+            names = UNPOSTED.get((river[1], extends), [])
+        if extends and not names:
+            where = {"rank": rank, "extends": extends}
+        else:
+            where = self._areas((name, rank) for name in names)
         return OfficialWarning(
             kind="flood", url=report.url, starts=report.time, until=until, river=river[1].replace("River", "Ganga") if river else "",  # as its gauges spell it
-            **self._areas((name, rank) for name in names),
+            **where,
         )

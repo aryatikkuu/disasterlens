@@ -10,9 +10,9 @@ from .http import client
 BASE = "https://www.dmc.gov.lk"
 REPORT_TYPES = {"river": 6, "situation": 1, "weather": 2, "landslide": 5}
 LISTING = BASE + "/index.php?option=com_dmcreports&view=reports&Itemid=277&report_type_id={}&limit={}&lang=en"
-# Each table row holds: title, date, time and a link to the PDF.
+# Each table row holds: title, date, time and a link to the PDF. A few link to a picture instead, and are left out.
 ROW = re.compile(
-    r'<tr class="rowdate_\d+">\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>.*?'
+    r'<tr class="rowdate_\d+">\s*<td>([^<]*)</td>\s*<td>([^<]*)</td>\s*<td>([^<]*)</td>(?:(?!</tr>).)*?'
     r'href="(/images/dmcreports/[^"]+?\.pdf)"',
     re.S,
 )

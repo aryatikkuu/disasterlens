@@ -4,6 +4,7 @@ import pytest
 
 from app.clock import HOUR, local_time
 from app.models import DmcReport
+from app.sources.dmc import ROW
 from app.sources.ds_divisions import DsDivisions
 from app.sources.pdf import Piece
 from app.sources.reports import FloodReader, LandslideReader, StormReader
@@ -116,6 +117,29 @@ def test_a_flood_report_without_its_main_parts_is_not_guessed_at(monkeypatch, mi
         read_flood(monkeypatch, FLOOD.replace(missing, ""))
 
 
+EXTENSION = """Valid till 3.00 PM on 10th of December 2026
+Flood Warning Message   : Number - 02   Colour – Amber
+Mundeni Aru Basin
+The flood warning issued for the Mundeni Aru Basin is hereby extended for a
+further 48 hours."""
+
+
+def test_a_flood_warning_that_only_extends_another_says_when_that_one_ends(monkeypatch):
+    warning = read_flood(monkeypatch, EXTENSION.replace("Mundeni Aru", "Kala Oya"))
+    assert (warning.river, warning.rank, warning.areas) == ("Kala Oya", 2, {})
+    assert (local_time(warning.extends), local_time(warning.until)) == ("8/12, 15:00", "10/12, 15:00")
+
+
+def test_the_areas_of_an_extended_warning_the_dmc_never_posted_are_known(monkeypatch):
+    warning = read_flood(monkeypatch, EXTENSION)
+    assert (warning.areas, warning.extends) == ({"Mahaoya": 2, "Eravur Pattu": 2, "Koralai Pattu": 2}, 0)
+
+
+def test_areas_worded_in_a_new_way_are_not_taken_from_an_earlier_warning(monkeypatch):
+    with pytest.raises(ValueError):
+        read_flood(monkeypatch, EXTENSION + " Now also for Divisional Secretariat areas nearby.")
+
+
 def test_flood_warnings_are_found_by_their_title_or_their_link():
     reader = FloodReader(DsDivisions())
     assert reader.reads(report("Flood Warning Deduru Oya - RED Alert"))
@@ -175,3 +199,11 @@ def test_storm_bulletins_are_found_by_their_title():
     for title in ("Warning for the Deep depression in the Bay- Red", "Advisory for the low-pressure area", "Cyclone Kani"):
         assert StormReader().reads(report(title))
     assert not StormReader().reads(report("Weather Report"))
+
+
+# --- the DMC's list ---
+
+def test_a_report_that_is_a_picture_does_not_lend_its_title_to_the_next():
+    row = '<tr class="rowdate_1"><td>{0}</td><td>2026-12-08</td><td>12:00</td><td><a href="/images/dmcreports/{0}">x</a></td></tr>'
+    found = ROW.findall(row.format("a.jpg") + row.format("b.pdf"))
+    assert [title for title, *_ in found] == ["b.pdf"]

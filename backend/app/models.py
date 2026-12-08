@@ -285,6 +285,7 @@ class OfficialWarning(BaseModel):
     areas: dict[str, int] = {}  # each DS division it is for, and its level there; none for a storm
     unplaced: list[str] = []  # named DS divisions that could not be found on the map
     river: str = ""  # a flood's
+    extends: int = 0  # when the earlier warning it extends was to end, if it names no areas of its own
     text: str = ""  # what the report says about a storm, in English
     path: list[StormPoint] = []  # a storm's
 

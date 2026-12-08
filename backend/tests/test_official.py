@@ -58,6 +58,30 @@ def test_the_newest_warning_for_each_river_counts():
     assert [found.url for found in made.current().warnings] == ["Kala warning 2", "Gin warning 1"]
 
 
+def extended(monkeypatch, *warnings: OfficialWarning) -> WarningBoard:
+    """The board when these are the warnings in the reports, newest first."""
+    made = service([report(f"{number} warning") for number in range(len(warnings))])
+    monkeypatch.setattr(FakeReader, "read", lambda self, report, pdf: warnings[int(report.title.split()[0])])
+    made.save()
+    return made.current()
+
+
+def test_a_warning_that_extends_others_is_for_the_first_ones_areas_at_its_own_level(monkeypatch):
+    first = warning(hours_left=-1, river="Kala", rank=3, areas={"Galle": 3})
+    second = warning(hours_left=2, river="Kala", extends=first.until)
+    third = warning(hours_left=9, river="Kala", rank=1, extends=second.until)
+    other = warning(hours_left=2, river="Gin", areas={"Chilaw": 2})
+    board = extended(monkeypatch, third, other, second, first)
+    assert [(found.river, found.areas) for found in board.warnings] == [("Kala", {"Galle": 1}), ("Gin", {"Chilaw": 2})]
+    assert not board.unread
+
+
+def test_a_warning_that_extends_one_not_found_is_unread(monkeypatch):
+    first = warning(hours_left=-9, river="Kala", areas={"Galle": 3})
+    board = extended(monkeypatch, warning(river="Kala", extends=first.until + HOUR), first)
+    assert (board.warnings, [found.title for found in board.unread]) == ([], ["0 warning"])
+
+
 def test_old_reports_are_left_alone():
     assert service([report("Kala warning", hours_ago=80)]).save() == 0
 

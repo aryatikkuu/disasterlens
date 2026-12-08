@@ -38,8 +38,9 @@ class OfficialWarnings:
         board = WarningBoard(id=LATEST, time=now())
         newest: dict[tuple, OfficialWarning] = {}  # of each kind and river, as the reports come newest first
         for reader in self._readers:
-            for report in self._recent(reader):
-                warning = self._read(reader, report)
+            reports = self._recent(reader)
+            for place, report in enumerate(reports):
+                warning = self._whole(reader, reports[place:])
                 if not warning:
                     board.unread.append(report)
                     continue
@@ -75,6 +76,19 @@ class OfficialWarnings:
             report for report in self._reports.latest(reader.listed, LISTED)
             if reader.reads(report) and now() - report.time < RECENT
         ]
+
+    def _whole(self, reader: WarningReader, reports: list[DmcReport]) -> OfficialWarning | None:
+        """The warning in the first of these reports. If it only extends an earlier one, its areas are that one's,
+        which must be for the same river and end just when the extra hours start, so it can't be the wrong one."""
+        warning = self._read(reader, reports[0])
+        if not warning or not warning.extends:
+            return warning
+        for place in range(1, len(reports)):
+            earlier = self._whole(reader, reports[place:])
+            if earlier and (earlier.river, earlier.until) == (warning.river, warning.extends):
+                areas = dict.fromkeys(earlier.areas, warning.rank)
+                return warning.model_copy(update={"areas": areas, "unplaced": earlier.unplaced})
+        return None
 
     @cached(seconds=DAY)
     def _read(self, reader: WarningReader, report: DmcReport) -> OfficialWarning | None:
