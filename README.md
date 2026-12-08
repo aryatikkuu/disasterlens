@@ -10,19 +10,20 @@ A two-way flood warning line for Sri Lanka, which also shows its official landsl
 
 First it asks for a language and where you are: type a town or village, or use your location. (Or skip that, and see the map of the whole country.) Then, for that place:
 
-- **The danger in a few huge words**, on the warning level's colour: the flood's or, if it is worse, an official landslide warning's. Then three answers: is the river flooding now, could it flood soon, and is rain coming. Then what to do. A Listen button reads it and the AI's answers aloud, for people who can't read them.
+- **The danger in a few huge words**, on the warning level's colour: the flood's or, if it is worse, an official landslide warning's. Then any official landslide, flood or storm warning, and three answers: is the river flooding now, could it flood soon, and is rain coming. Then what to do. A Listen button reads it and the AI's answers aloud, for people who can't read them.
 - **Official warnings** in force there: landslides, river floods, cyclones and other storms at sea, the weather, and anything the DMC approved here.
 - **Whether it could flood in the next 3 days**: Low, Medium or High risk, drawn as the rain on its way against how much has brought floods to that area before. It was learnt from 15 years of recorded floods, and is always called an estimate.
 - **The rain** in the next 24 hours and 3 days.
 - **The river nearby**, drawn as water against the lines where each level starts, and whether it may rise. That estimate, from the river's level and the rain forecast, was tested on a year of past readings: it saw 166 of 222 rises coming, usually about 14 hours before. It is always called an estimate.
 - **Help**: ask a question (text or voice), the nearest hospitals, police and fire stations, report flooding or ask for rescue (photo or SOS), check a rumour, and make a family plan.
 
-Beside it is the map, with four tabs:
+Beside it is the map, with five tabs:
 
-- **River levels**: the 40 river gauges, coloured by level, with the high rivers named ("Mahaweli Ganga: Alert") and those that may rise marked ▲. A slider looks back over 30 days. It also shows the area of any heavy-rain warning, the help nearby, and, in blue, land that flooded before, for rivers above normal and the place's own river. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled as an estimate.
-- **Warnings now**: the DS divisions with an official landslide or flood warning in yellow, amber or red, the area of any heavy-rain warning, and the forecast path of a cyclone or other storm. The map of the whole country opens on it when there are any.
-- **Where it may flood**: all 330 DS divisions, coloured by their risk in the next 3 days, with the rivers that are high now.
-- **Rain in the next 24 hours**: the forecast for the main town of each of the 25 districts.
+- **Rivers**: the 40 river gauges, coloured by level, with the high rivers named ("Mahaweli Ganga: Alert") and those that may rise marked ▲. A slider looks back over 30 days. It also shows the area of any heavy-rain warning, the help nearby, and, in blue, land that flooded before, for rivers above normal and the place's own river. Rivers without an official flood map show a modelled 1-in-100-year flood instead, labelled as an estimate.
+- **Floods**: all 330 DS divisions, coloured by their risk in the next 3 days, or in yellow, amber or red where there is an official flood warning, with the rivers that are high now.
+- **Landslides**: the DS divisions with an official landslide warning in yellow, amber or red, or in grey where it has just ended.
+- **Storm**: where a cyclone or other storm is now, how far it is from the place, and where it is expected to be each day after. The map opens on it when there is a storm warning.
+- **Rain**: the forecast for the next 24 hours, in the main town of each of the 25 districts.
 
 There is also a replay of Cyclone Ditwah (November 2025) from the real river readings: 19 of 39 gauges reached Major flood. It shows when the app would have warned your place.
 
