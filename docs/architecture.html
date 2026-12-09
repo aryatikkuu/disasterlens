@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!--
+  The architecture diagram. Edit this page, then make the image from the repo's root with:
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+    --force-device-scale-factor=2 --window-size=1600,1120 --screenshot=docs/architecture.png docs/architecture.html
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DisasterLens: how it works</title>
+<style>
+  @font-face { font-family: Archivo; font-weight: 100 900; src: url(archivo.woff2) format("woff2"); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1600px; height: 1120px; position: relative; background: #fff; color: #000;
+         font: 400 15px/1.3 Archivo, "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
+  .box { position: absolute; border: 3px solid #000; padding: 20px 22px; background: #fff; }
+  .dark { background: #000; color: #fff; }
+  h1 { font-size: 64px; font-weight: 900; letter-spacing: -2px; line-height: 1; }
+  h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.05; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 8px; margin: 8px 0 14px;
+         border: 2px solid currentColor; }
+  ul { list-style: none; }
+  li { margin-bottom: 11px; }
+  li b { display: block; font-size: 17px; font-weight: 700; }
+  .small { font-size: 13px; }
+  .note { position: absolute; left: 22px; right: 22px; bottom: 18px; padding-top: 10px;
+          border-top: 2px solid currentColor; font-size: 14px; }
+  .label { position: absolute; font-size: 14px; font-weight: 700; line-height: 1.2; background: #fff; }
+  .rules { position: absolute; right: 48px; top: 44px; width: 640px; }
+  .rules div { display: flex; gap: 14px; align-items: baseline; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .rules span { font-size: 16px; font-weight: 900; width: 26px; height: 26px; line-height: 26px; text-align: center;
+                background: #000; color: #fff; flex: none; }
+  .dark li { margin-bottom: 9px; }
+  .check { background: #ffc20e; color: #000; padding: 10px 12px; font-size: 15px; font-weight: 700; margin-top: 4px; }
+  .footer { position: absolute; left: 48px; right: 48px; top: 1000px; border-top: 3px solid #000; padding-top: 14px;
+            display: flex; justify-content: space-between; font-size: 15px; }
+  .footer b { font-weight: 800; }
+  svg { position: absolute; inset: 0; overflow: visible; }
+</style>
+</head>
+<body>
+
+<div style="position:absolute; left:48px; top:44px;">
+  <div style="font-size:20px; font-weight:800; margin-bottom:10px;">DisasterLens</div>
+  <h1>How it works</h1>
+  <div style="font-size:20px; margin-top:12px;">A two-way flood warning line for Sri Lanka</div>
+</div>
+
+<div class="rules">
+  <div><span>1</span>Numbers come from the data, never from the AI.</div>
+  <div><span>2</span>Gemini only writes the words, in three languages.</div>
+  <div><span>3</span>An officer approves every warning before people see it.</div>
+</div>
+
+<!-- Public data -->
+<div class="box" style="left:48px; top:210px; width:320px; height:750px;">
+  <h2>Public data</h2>
+  <div class="tag">Free and open sources</div>
+  <ul>
+    <li><b>River levels</b>Irrigation Department, 40 gauges, live</li>
+    <li><b>River history</b>Every reading since Nov 2025</li>
+    <li><b>Official warnings (PDF)</b>DMC reports on landslides, floods and storms</li>
+    <li><b>Weather warnings</b>Department of Meteorology, in all three languages</li>
+    <li><b>Rain forecast</b>MET Norway</li>
+    <li><b>Past rain</b>Open-Meteo (ECMWF, ERA5)</li>
+    <li><b>Recorded floods since 1974</b>DesInventar, the UN's disaster database</li>
+    <li><b>Flood maps</b>17 past floods on 15 rivers, and GloFAS for the rest</li>
+    <li><b>Places and help</b>OpenStreetMap, or Google Places</li>
+    <li><b>Area outlines</b>All 330 DS divisions</li>
+  </ul>
+</div>
+
+<!-- Rules on real data -->
+<div class="box" style="left:498px; top:210px; width:520px; height:310px;">
+  <h2>Rules on real data</h2>
+  <div class="tag">No AI here</div>
+  <ul>
+    <li><b>Each river against its official lines</b>Alert, Minor flood and Major flood</li>
+    <li><b>Which rivers may rise</b>Learnt from past readings. Saw 40 of 46 rises in Cyclone Ditwah</li>
+    <li><b>Which areas may flood in 3 days</b>Learnt from 15 years of recorded floods</li>
+    <li><b>The danger at any place</b>The worst of its river, rain and official warnings</li>
+  </ul>
+</div>
+
+<!-- Google AI -->
+<div class="box dark" style="left:498px; top:590px; width:520px; height:370px;">
+  <h2>Google AI</h2>
+  <div class="tag">Gemini API and Google ADK</div>
+  <ul>
+    <li><b>An ADK agent answers questions</b>By text or voice note, through 5 tools that read the data</li>
+    <li><b>Drafts warnings in Sinhala, Tamil and English</b>From live gauges or a DMC PDF, with English read-backs</li>
+    <li><b>Sorts what people ask into topics</b>Then drafts one answer for each</li>
+    <li><b>Checks rumours and photos, plans, reads aloud</b></li>
+  </ul>
+  <div class="check">Code checks every number. Every answer is logged.</div>
+</div>
+
+<!-- Citizens -->
+<div class="box" style="left:1168px; top:210px; width:384px; height:310px;">
+  <h2>Citizens</h2>
+  <div class="tag">Web page, three languages, no login</div>
+  <ul>
+    <li><b>See the danger in a few huge words</b></li>
+    <li><b>Ask by text or voice, check a rumour</b></li>
+    <li><b>Report flooding or call for rescue</b></li>
+    <li><b>Listen, if they can't read well</b></li>
+    <li><b>Find the nearest hospital or police</b></li>
+  </ul>
+</div>
+
+<!-- Officers -->
+<div class="box" style="left:1168px; top:650px; width:384px; height:310px;">
+  <h2>DMC officers</h2>
+  <div class="tag">Officer page, with a key</div>
+  <ul>
+    <li><b>Edit and approve drafts</b></li>
+    <li><b>See what people are asking</b></li>
+    <li><b>Read reports and SOS calls</b></li>
+    <li><b>Tell a sender their report was seen</b></li>
+    <li><b>Check the log of every AI answer</b></li>
+  </ul>
+</div>
+
+<svg width="1600" height="1120">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g stroke="#000" stroke-width="4" fill="none">
+    <path d="M371 330 H494" marker-end="url(#head)"/>            <!-- data to rules -->
+    <path d="M371 860 H494" marker-end="url(#head)"/>            <!-- PDFs to Gemini -->
+    <path d="M1021 300 H1164" marker-end="url(#head)"/>          <!-- rules to citizens -->
+    <path d="M758 523 V586" marker-end="url(#head)"/>            <!-- facts to Gemini -->
+    <path d="M1025 680 H1093 V460 H1164" marker-start="url(#head)" marker-end="url(#head)"/>  <!-- Gemini and citizens -->
+    <path d="M1021 860 H1164" marker-end="url(#head)"/>          <!-- drafts to officers -->
+    <path d="M1230 523 V646" marker-end="url(#head)"/>           <!-- reports to officers -->
+    <path d="M1490 647 V524" marker-end="url(#head)"/>           <!-- approved to citizens -->
+  </g>
+</svg>
+
+<div class="label" style="left:380px; top:276px; width:108px;">Copied every 15 minutes</div>
+<div class="label" style="left:380px; top:806px; width:108px;">DMC report PDFs</div>
+<div class="label" style="left:1030px; top:246px; width:128px;">The danger, in numbers</div>
+<div class="label" style="left:772px; top:534px;">Facts only</div>
+<div class="label" style="left:1038px; top:528px; width:112px; text-align:center; padding:6px 0;">Questions, rumours, photos<br><span style="font-weight:400;">in, checked answers back</span></div>
+<div class="label" style="left:1030px; top:806px; width:128px;">Drafts in 3 languages, and topics</div>
+<div class="label" style="left:1244px; top:568px; width:110px;">Reports and SOS</div>
+<div class="label" style="left:1370px; top:560px; width:110px; text-align:right;">Approved warnings and answers</div>
+
+<div class="footer">
+  <div><b>Web:</b> Next.js 16, React 19, Leaflet maps</div>
+  <div><b>Server:</b> Python, FastAPI, one Docker container</div>
+  <div><b>Database:</b> SQLite, Postgres or Firestore</div>
+  <div><b>Runs on:</b> Render (free) today, or Cloud Run with Cloud Scheduler</div>
+</div>
+
+</body>
+</html>

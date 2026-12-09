@@ -4,6 +4,10 @@ A two-way flood warning line for Sri Lanka, which also shows its official landsl
 
 **Numbers come from the data; Gemini only writes the words.** Code checks every number Gemini writes against the data: drafts show officers the numbers to check, and a rumour check or an assistant's answer with a number that isn't in the data is never shown. Every AI answer is logged with its source, and no warning reaches citizens until an officer approves it.
 
+![How DisasterLens works: public data feeds rules that set the danger, Gemini writes the words, officers approve, and citizens ask back](docs/architecture.png)
+
+The diagram is made from `docs/architecture.html`; the command to remake the image is at the top of that file.
+
 ## Screens
 
 **`/` for citizens**, in English, Sinhala or Tamil
