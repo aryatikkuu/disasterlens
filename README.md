@@ -266,4 +266,4 @@ Add one `HazardProfile` (levels, headlines, advice and, if rain sets it, how) ne
 
 ## AI tools used to build this
 
-Code written with Claude Code (Anthropic). The app uses Gemini, Google ADK and, optionally, Google Maps.
+Code written with Claude Code (Anthropic) and Google Antigravity. The app uses Gemini, Google ADK and, optionally, Google Maps.
