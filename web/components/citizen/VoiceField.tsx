@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useWords } from "../../lib/language";
 import Icon from "../Icon";
 
@@ -18,6 +18,7 @@ type Engine = new () => Recognition;
 
 type Props = {
   answer?: string;
+  children?: ReactNode;
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
@@ -26,7 +27,7 @@ type Props = {
   setListening: (active: boolean) => void;
 };
 
-export default function VoiceField({ answer, value, onChange, placeholder, disabled, listening, setListening }: Props) {
+export default function VoiceField({ children, answer, value, onChange, placeholder, disabled, listening, setListening }: Props) {
   const { language, t } = useWords();
   const field = useRef<HTMLTextAreaElement>(null);
   const current = useRef<Recognition | null>(null);
@@ -94,11 +95,13 @@ export default function VoiceField({ answer, value, onChange, placeholder, disab
             return;
           }
           if (["delete that", "ඒක මකන්න", "அதை நீக்கு"].includes(command)) {
-            if (undo.current?.after === draft) {
+            if (from !== to) {
+              draft = draft.slice(0, from) + draft.slice(to);
+              undo.current = null;
+            } else if (undo.current?.after === draft) {
               draft = undo.current.before;
               undo.current = null;
-            } else if (from !== to) {
-              draft = draft.slice(0, from) + draft.slice(to);
+
             } else {
               draft = draft.trimEnd().replace(/\S+$/, "").trimEnd();
             }
@@ -132,14 +135,15 @@ export default function VoiceField({ answer, value, onChange, placeholder, disab
     <>
       <textarea ref={field} value={value} disabled={disabled} readOnly={listening}
         onChange={event => { undo.current = null; onChange(event.target.value); }} placeholder={placeholder} aria-label={placeholder} rows={3} />
-      <div className="row">
+      <div className="row voice-actions">
         <button disabled={disabled} aria-pressed={listening} onClick={() => listening ? current.current?.stop() : dictate()}>
           <Icon name="speak" /> {listening ? t("Listening… Stop") : t("Dictate")}
         </button>
-        <span className="muted" role="status">{failed
+        {children}
+      </div>
+      <span className="muted" role="status">{failed
           ? t("Voice unavailable. Check microphone access or type here.")
           : t("Select text to replace it by voice. Your browser may send audio for transcription.")}</span>
-      </div>
       <small>{t("Say “delete that” or “stop listening”.")} {answer && t("Say “read my answer aloud”.")}</small>
       {notice && <p role="status">{notice}</p>}
     </>

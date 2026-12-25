@@ -249,7 +249,8 @@ There are no logins, and no names or phone numbers are asked for.
 |---|---|
 | Questions, rumours and family plans | Google's Gemini, and officers through the AI log |
 | A report's photo | Gemini and officers |
-| A report's place and words | Officers only |
+| Initial Send | Gemini may classify the text. Classification prompts are excluded from the officer audit. Questions and claims still use the usual AI log. |
+| Open report draft | Bypasses classification. Only Send report submits the report, including its location, to the app dashboard. |
 | Dictation | Browser speech service. DisasterLens receives the edited text only when submitted. |
 
 On Gemini's free tier, `gemini-4-hydrogen` allows 20 requests a day, and one question to the assistant usually takes two or more. After that `gemini-3.5-flash-lite` answers, with 500 a day. Read-aloud allows 10 new texts a day.

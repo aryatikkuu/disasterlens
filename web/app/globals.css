@@ -287,3 +287,11 @@ blockquote > * + * { margin-top: var(--space-xs); }
   .hotlines .sos { padding: 0 5px; }
   .hotlines .sos strong { font-size: 19px; }
 }
+
+.composer, .composer .stack { gap: var(--space-s); }
+.composer .voice-actions { justify-content: space-between; }
+.composer .voice-actions .main { min-width: 7em; }
+.composer .draft-link { border: none; padding: 0 4px; text-decoration: underline; text-underline-offset: 4px; }
+.composer details { font-size: 15px; }
+.composer details p { margin-top: var(--space-xs); }
+.composer .card { border-left: 5px solid var(--water); }
