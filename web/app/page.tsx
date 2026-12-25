@@ -30,6 +30,11 @@ function CitizenApp() {
   const rivers = useRivers(); // asked for at once, like the warnings and the map, so they are there by the time a place is chosen
   const board = useOfficialWarnings();
   useEffect(() => void loadMap(), []);
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/emergency-sw.js").catch(() => console.warn("Offline guide unavailable"));
+    }
+  }, []);
   return (
     <div className="app">
       {spot ? <Main point={typeof spot === "string" ? null : spot} info={info} rivers={rivers} board={board} /> : <Welcome />}
@@ -84,7 +89,7 @@ function Main({ point, info, rivers, board }: { point: Point | null; info: Info 
         </MapPanel>
         {!past && (
           <div className={waiting ? "more waiting" : "more"}>
-            {point ? <PlaceMore point={point} status={status} help={help} /> : <Country rivers={rivers} board={board} met={met.now} info={info} />}
+            {point ? <PlaceMore key={`${point.lat},${point.lon}`} point={point} status={status} help={help} /> : <Country rivers={rivers} board={board} met={met.now} info={info} />}
           </div>
         )}
       </main>

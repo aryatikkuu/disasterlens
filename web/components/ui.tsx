@@ -100,10 +100,10 @@ export function LanguageChoice() {
 /** The emergency numbers, always on screen. */
 export function Hotlines({ hotlines }: { hotlines?: Info["hotlines"] }) {
   const { t } = useWords();
-  if (!hotlines) return null;
   return (
     <footer className="hotlines">
-      {hotlines.map(({ number, name }) => (
+      <a href="/emergency.html" className="sos"><strong>SOS</strong></a>
+      {hotlines?.map(({ number, name }) => (
         <a key={number} href={`tel:${number}`}><strong>{number}</strong> <span>{t(name)}</span></a>
       ))}
     </footer>

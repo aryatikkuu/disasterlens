@@ -9,8 +9,6 @@ import Icon from "../Icon";
 import { Drawer, Section } from "../ui";
 import AskBox from "./AskBox";
 import FamilyPlanForm from "./FamilyPlanForm";
-import ReportForm from "./ReportForm";
-import RumourCheck from "./RumourCheck";
 
 export const ASK_ID = "ask";
 
@@ -26,10 +24,10 @@ export default function PlaceMore({ point, status, help }: Props) {
   const checked = status && status.met_checked && status.official_checked;
   return (
     <>
-      <Section id={ASK_ID} title={t("Ask a question")}><AskBox point={point} /></Section>
+      <Section id={ASK_ID} title={t("Questions and reports")}>
+        <AskBox point={point} />
+      </Section>
       <Section title={t("Help nearby")}><HelpList help={help} /></Section>
-      <Drawer title={t("Report flooding or ask for rescue")}><ReportForm point={point} /></Drawer>
-      <Drawer title={t("Is it true?")}><RumourCheck point={point} /></Drawer>
       <Drawer title={t("Family plan")}><FamilyPlanForm point={point} /></Drawer>
       {status && (
         <Drawer title={t("Why")}>
