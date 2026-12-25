@@ -1,5 +1,17 @@
 # DisasterLens
 
+## Emergency guide and commands
+
+Independent demo. No reports go to emergency dispatch. SOS opens a guide with real Sri Lankan phone links. Only use them for an actual emergency. After the first successful HTTPS visit and service worker installation, opening the home page offline shows the safety guide. Live warnings and submissions require a connection.
+
+Start Dictate, then say “delete that” to undo the latest dictated phrase (otherwise the selection or last word), “read my answer aloud” to hear the latest answer, or “stop listening”. Browser and language support vary. Voice commands never place calls or send reports.
+
+## Voice editing
+
+After choosing a place, type or dictate one message. The backend classifies it using Gemini when configured, with basic keyword routing when unavailable. Questions and claims use the assistant and official-data checker respectively. A possible flood or rescue report opens a draft. Add details, check the SOS setting and select Send report to confirm.
+
+Use HTTPS or localhost and allow microphone access. Dictation depends on browser speech recognition and language support. Your browser may send audio to its speech service. If recognition fails, type in the same field.
+
 A two-way flood warning line for Sri Lanka, which also shows its official landslide and cyclone warnings. Officers approve AI-drafted warnings in Sinhala, Tamil and English. Citizens say where they are, see the danger and what to do, ask questions by text or voice, check rumours and send reports.
 
 **Numbers come from the data; Gemini only writes the words.** Code checks every number Gemini writes against the data: drafts show officers the numbers to check, and a rumour check or an assistant's answer with a number that isn't in the data is never shown. Every AI answer is logged with its source, and no warning reaches citizens until an officer approves it.
@@ -237,8 +249,9 @@ There are no logins, and no names or phone numbers are asked for.
 |---|---|
 | Questions, rumours and family plans | Google's Gemini, and officers through the AI log |
 | A report's photo | Gemini and officers |
-| A report's place and words | Officers only |
-| A voice note | Gemini. Officers see the answer, which repeats the question |
+| Initial Send | Gemini may classify the text. Classification prompts are excluded from the officer audit. Questions and claims still use the usual AI log. |
+| Open report draft | Bypasses classification. Only Send report submits the report, including its location, to the app dashboard. |
+| Dictation | Browser speech service. DisasterLens receives the edited text only when submitted. |
 
 On Gemini's free tier, `gemini-4-hydrogen` allows 20 requests a day, and one question to the assistant usually takes two or more. After that `gemini-3.5-flash-lite` answers, with 500 a day. Read-aloud allows 10 new texts a day.
 

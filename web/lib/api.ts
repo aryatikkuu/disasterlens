@@ -57,6 +57,9 @@ export const api = {
   help: ({ lat, lon }: Point) => request<HelpPlace[]>(`/api/help?lat=${lat}&lon=${lon}`),
   search: (q: string) => request<Place[]>(`/api/search?q=${encodeURIComponent(q)}`),
   suggest: (q: string) => request<Place[]>(`/api/search?q=${encodeURIComponent(q)}&typing=true`),
+  message: (body: Point & { session_id: string; question: string; language: Language }) =>
+    post<{ kind: "question"; answer: string } | { kind: "rumour"; result: RumourVerdict } |
+      { kind: "report"; rescue: boolean }>("/api/message", body),
   ask: (form: FormData) => request<{ answer: string }>("/api/ask", { method: "POST", body: form }),
   speech: async (text: string) => (await send("/api/speech", asJson({ text }))).blob(),
   rumour: (body: Point & { claim: string; language: Language }) => post<RumourVerdict>("/api/rumour", body),
