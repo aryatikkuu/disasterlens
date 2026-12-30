@@ -3,6 +3,7 @@
 Run locally with:  uvicorn app.main:app --reload
 """
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -22,6 +23,10 @@ from .container import Container, build
 from .services.data_timer import DataTimer
 from .store import NotSaved
 from .web import WebFiles
+
+AI_BUSY = "The AI is busy right now. Try again in a minute, or call 117 to ask."
+
+log = logging.getLogger("uvicorn.error")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -48,20 +53,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.exception_handler(AiFailed)
     def ai_failed(request: Request, error: AiFailed) -> JSONResponse:
-        return JSONResponse({"detail": str(error)}, status_code=502)
+        return JSONResponse({"detail": str(error)}, status_code=503)  # some hosts replace what a 502 says
 
     @app.exception_handler(gemini_errors.APIError)
     def gemini_failed(request: Request, error: gemini_errors.APIError) -> JSONResponse:
-        return ai_failed(request, AiFailed(f"The AI service did not answer: {error.message}"))
+        log.warning("Gemini failed: %s", error)
+        return ai_failed(request, AiFailed(AI_BUSY))
 
     @app.exception_handler(httpx2.TransportError)
     def gemini_too_slow(request: Request, error: httpx2.TransportError) -> JSONResponse:
-        return ai_failed(request, AiFailed("The AI took too long to answer. Please try again."))
+        log.warning("Gemini did not answer: %r", error)
+        return ai_failed(request, AiFailed(AI_BUSY))
 
     @app.exception_handler(httpx.HTTPError)
     def source_failed(request: Request, error: httpx.HTTPError) -> JSONResponse:
         busy = "A public data service is busy. Please try again in a few minutes."
-        return JSONResponse({"detail": busy}, status_code=502)
+        return JSONResponse({"detail": busy}, status_code=503)
 
     for module in (citizen, officer, jobs):
         app.include_router(module.router)

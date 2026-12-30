@@ -25,7 +25,10 @@ async function send(path: string, init: RequestInit = {}): Promise<Response> {
   });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    const detail = typeof body.detail === "string" ? body.detail : "Please check what you entered. Places must be in Sri Lanka.";
+    const unclear = response.status >= 500
+      ? "The app is not answering right now. Please try again in a minute."
+      : "Please check what you entered. Places must be in Sri Lanka.";
+    const detail = typeof body.detail === "string" ? body.detail : unclear;
     throw new Error(detail);
   }
   return response;

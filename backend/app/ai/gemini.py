@@ -71,6 +71,8 @@ class AgentModels(FallbackModel):
 
     async def generate_content_async(self, llm_request, stream=False):
         self.models = self._gemini.in_order()
+        quick = self.models[0] == self._gemini.models[0]
+        llm_request.config.http_options = types.HttpOptions(timeout=QUICK_LIMIT if quick else TIME_LIMIT)
         async for response in super().generate_content_async(llm_request, stream):
             yield response
 

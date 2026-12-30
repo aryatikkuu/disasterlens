@@ -17,7 +17,7 @@ from ..services.rivers import RiverService
 from ..sources.geocode import Geocoder
 from .checks import wrong_letters
 from .facts import describe_gauges, describe_outlook, describe_place
-from .gemini import QUICK_LIMIT, RULES, AgentModels, AiFailed, Gemini
+from .gemini import RULES, AgentModels, AiFailed, Gemini
 from .numbers import TRY_AGAIN, UNSURE, unknown_numbers
 
 APP = "disasterlens"
@@ -46,7 +46,6 @@ class Assistant:
         agent = Agent(
             name="disasterlens_helper",
             model=AgentModels(gemini),
-            generate_content_config=types.GenerateContentConfig(http_options=types.HttpOptions(timeout=QUICK_LIMIT)),
             instruction=INSTRUCTION,
             tools=_tools(places, rivers, outlook, geocoder),
         )
@@ -79,6 +78,7 @@ class Assistant:
             note = TRY_AGAIN if wrong_numbers else wrong_letters(said, language)
             if not note:
                 return answer
+            self._gemini.failed(self._gemini.in_order()[0])  # so another model has a go
         raise AiFailed(UNSURE)
 
     async def _remember(self, session_id: str) -> None:

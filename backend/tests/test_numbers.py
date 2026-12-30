@@ -81,7 +81,7 @@ class FakeAgent(BaseAgent):
 
 
 def ask(*replies: str, audio: types.Part | None = None, language: str = "en") -> str:
-    log = SimpleNamespace(models=["m"], in_order=lambda: ["m"], ready=lambda: None, log=lambda *entry, **more: None)
+    log = SimpleNamespace(models=["m"], in_order=lambda: ["m"], failed=lambda model: None, ready=lambda: None, log=lambda *entry, **more: None)
     assistant = Assistant(log, None, None, None, Geocoder())
     assistant._runner = InMemoryRunner(agent=FakeAgent(name="fake", replies=list(replies)), app_name=APP)
     return asyncio.run(assistant.ask("s", "Is it safe at 6?", 6.9, 80.0, language, audio))
@@ -100,6 +100,8 @@ SINHALA = "දැන් ගංවතුර උවදුරක් නැත. Hanw
 
 def test_sinhala_in_english_letters_is_written_again_and_then_dropped():
     assert wrong_letters(GARBLED, "si") and not wrong_letters(SINHALA, "si")
+    assert wrong_letters("මෙu ස්ථානයේද දැනට ගංවතුර උවදුරක් නැත.", "si") and wrong_letters("ළgඅH ළgඅH", "si")
+    assert not wrong_letters("SMSයක් එවන්න.", "si")
     assert wrong_letters(SINHALA, "ta") and not wrong_letters("It is safe.", "en")
     assert ask(GARBLED, SINHALA, language="si") == SINHALA
     with pytest.raises(AiFailed):
