@@ -2,6 +2,7 @@
 
 The Postgres store is tested too when TEST_DATABASE_URL names an empty test database."""
 
+import json
 import os
 import uuid
 
@@ -45,3 +46,31 @@ def test_collection_round_trips_models(store):
     gauges.put(gauge)
 
     assert gauges.get("hanwella") == gauge
+
+
+def test_firestore_reads_its_login_from_a_setting(monkeypatch):
+    """Off Google Cloud, the store signs in with the key the host gives as a setting,
+    so it builds without any login on the machine. Construction makes no network call."""
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    from app.store.firestore import FirestoreStore
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    private = key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+    ).decode()
+    info = {
+        "type": "service_account",
+        "project_id": "test-project",
+        "private_key_id": "abc123",
+        "private_key": private,
+        "client_email": "test@test-project.iam.gserviceaccount.com",
+        "client_id": "123456789",
+        "token_uri": "https://oauth2.googleapis.com/token",
+    }
+    monkeypatch.setenv("GOOGLE_APPLICATION_CREDENTIALS_JSON", json.dumps(info))
+
+    store = FirestoreStore()
+
+    assert store._db.project == "test-project"

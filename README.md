@@ -104,6 +104,7 @@ Data jobs, run from `backend` with `.venv/bin/python -m app.cli <job>`:
 | `STORE` | `sqlite` (default), `postgres` or `firestore` |
 | `SQLITE_PATH` | The SQLite file. Default `disasterlens.db` |
 | `DATABASE_URL` | The Postgres address, when `STORE=postgres` |
+| `GOOGLE_APPLICATION_CREDENTIALS_JSON` | For `STORE=firestore` when the app is not on Google Cloud (such as on Roar): a service account's key file, pasted whole, with the Firestore User role on the project. Not needed on Cloud Run |
 | `COLLECT_EVERY_MINUTES` | Runs the data jobs inside the app, for hosts without a timer: the backfill when it starts, then collect every so many minutes. `0` (default) leaves them to an outside timer |
 | `WEB_DIR` | The built web app the API serves at `/`. Default `../web/out` |
 | `CORS_ORIGINS` | Web addresses allowed to call the API. Default `http://localhost:3000` |
