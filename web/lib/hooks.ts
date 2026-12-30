@@ -45,12 +45,13 @@ export function useLoad<T>(load: () => Promise<T>) {
   return { ...action, reload: run };
 }
 
+const isEmpty = (result: unknown) => result === null || (Array.isArray(result) && result.length === 0);
+
 /** Load data that changes: again every few minutes while the screen is open or, while there is none yet
  *  (a server that has just woken up is still collecting it), every few seconds. */
-export function useLive<T>(load: () => Promise<T>) {
+export function useLive<T>(load: () => Promise<T>, isMissing: (result: T | null) => boolean = isEmpty) {
   const { reload, ...loaded } = useLoad(load);
-  const { result } = loaded;
-  const missing = result === null || (Array.isArray(result) && result.length === 0);
+  const missing = isMissing(loaded.result);
   useEffect(() => {
     const timer = setInterval(reload, missing ? WAITING_MS : REFRESH_MS);
     return () => clearInterval(timer);

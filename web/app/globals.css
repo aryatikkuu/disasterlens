@@ -10,7 +10,7 @@
   --edge: 2px solid var(--ink); /* around the page's main parts and what can be pressed */
   --rule: 1px solid var(--line); /* between lines of a list, and anything smaller */
   --topbar: 64px; /* how tall the bars at the top and bottom of the page are */
-  --hotlines: 52px;
+  --hotlines: 60px;
   --side: clamp(22px, 3.5vw, 48px); /* the space at the sides of everything */
   --space-xs: 8px;
   --space-s: 16px;
@@ -47,7 +47,7 @@ button, input, select, textarea { font: inherit; color: inherit; border-radius: 
 button, .button { min-height: 48px; padding: var(--space-xs) 20px; font-weight: 800; background: var(--paper); border: var(--edge); cursor: pointer; }
 button:hover, .button:hover, button.main, [aria-pressed="true"] { color: var(--paper); background: var(--ink); }
 button.main:hover { color: var(--ink); background: var(--paper); }
-button:disabled { cursor: default; opacity: 0.4; }
+button:disabled, button.main:disabled { cursor: default; color: #6b6b6b; background: #f1f1f1; border-color: #b5b5b5; }
 input, select, textarea { min-height: 52px; padding: var(--space-xs) var(--space-s); font-weight: 600; background: var(--paper); border: var(--edge); }
 input[type="checkbox"] { appearance: none; min-height: 0; width: 30px; height: 30px; margin: 0; padding: 0; flex: none; }
 input[type="checkbox"]:checked { background: var(--ink); box-shadow: inset 0 0 0 4px var(--paper); }
@@ -67,11 +67,13 @@ label.button:focus-within { outline: 4px solid var(--water); outline-offset: 2px
 .tabs { display: flex; flex-wrap: wrap; }
 .tabs button { margin-left: -2px; }
 .tabs button:first-child { margin-left: 0; }
-.tabs button:disabled { color: #8c8c8c; background: var(--paper); opacity: 1; }
+.tabs button:disabled { color: #8c8c8c; background: var(--paper); border-color: var(--ink); }
 .stack { display: flex; flex-direction: column; gap: var(--space-m); align-items: flex-start; }
 .stack > textarea, .stack > div, .stack > ul, .stack > form { align-self: stretch; }
 .row { display: flex; flex-wrap: wrap; gap: var(--space-s); align-items: center; }
 .badge { display: inline-block; padding: 4px 10px; font-size: 16px; font-weight: 800; line-height: 1.25; }
+.sign-in { max-width: 460px; margin: var(--space-l) auto; }
+.sign-in label, .sign-in input, .sign-in button { width: 100%; }
 .card { align-self: stretch; padding: var(--space-m); border: var(--edge); }
 .thumb { max-width: 200px; }
 audio { max-width: 100%; }
@@ -106,6 +108,8 @@ audio { max-width: 100%; }
 
 .welcome { flex: 1; display: grid; grid-template-columns: 3fr 2fr; }
 .question { display: flex; flex-direction: column; gap: var(--space-m); padding: var(--space-l) var(--side); container-type: inline-size; }
+.heading { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-s); align-items: baseline; justify-content: space-between; }
+.officer-link { font-size: 16px; }
 .question .tabs { margin-top: auto; }
 .question .search { margin-bottom: auto; }
 .sea { position: sticky; top: 0; height: calc(100dvh - var(--hotlines)); background: var(--water); }
@@ -146,7 +150,7 @@ audio { max-width: 100%; }
 .fact:hover { color: inherit; background: #f4f4f4; }
 .fact .icon { width: 28px; height: 28px; }
 .fact small { display: block; margin-top: 2px; font-weight: 500; }
-.fact .badge { width: 124px; text-align: center; }
+.fact .badge { min-width: 124px; max-width: 180px; text-align: center; }
 .facts + .section { border-top: var(--edge); }
 
 /* --- lists --- */
@@ -158,6 +162,7 @@ audio { max-width: 100%; }
 .list li p { margin-top: var(--space-xs); }
 .steps li { font-size: 19px; font-weight: 700; line-height: 1.35; }
 .sides li { display: flex; gap: var(--space-s); justify-content: space-between; align-items: start; }
+.sides .badge, .sides button { flex: none; white-space: nowrap; }
 .help span { flex: 1; }
 .help .icon { width: 26px; height: 26px; }
 blockquote { padding: 4px 0 4px var(--space-s); border-left: 6px solid var(--ink); }
@@ -240,7 +245,7 @@ blockquote > * + * { margin-top: var(--space-xs); }
 
 /* --- emergency numbers, always on screen --- */
 
-.hotlines { position: sticky; bottom: 0; z-index: 1001; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs) var(--space-m); min-height: var(--hotlines); padding: var(--space-xs) var(--side); color: var(--paper); background: var(--ink); }
+.hotlines { position: sticky; bottom: 0; z-index: 1001; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-m); min-height: var(--hotlines); padding: var(--space-xs) var(--side); color: var(--paper); background: var(--ink); }
 .hotlines a { font-size: 16px; font-weight: 500; text-decoration: none; }
 .hotlines strong { font-size: 24px; font-weight: 900; line-height: 36px; vertical-align: -2px; }
 
@@ -253,16 +258,20 @@ blockquote > * + * { margin-top: var(--space-xs); }
   .split { display: block; }
   .map-panel { position: static; scroll-margin-top: 0; height: auto; border-left: none; border-top: var(--edge); border-bottom: var(--edge); }
   .map-box { flex: none; height: 62vh; }
-  .map-panel > .tabs { grid-template-columns: repeat(6, 1fr); gap: 2px; background: var(--ink); } /* three, then two */
+  .padded > .tabs { display: grid; border: var(--edge); }
+  .padded > .tabs button { margin: 0; border: none; }
+  .map-panel > .tabs, .padded > .tabs { grid-template-columns: repeat(6, 1fr); gap: 2px; background: var(--ink); } /* three, then two */
+  .padded > .tabs button { grid-column: span 2; }
   .map-panel > .tabs button { grid-column: span 2; gap: 6px; min-height: 52px; padding: 4px 2px; font-size: 15px; }
-  .map-panel > .tabs button:nth-child(n + 4) { grid-column: span 3; }
-  .map-panel > .tabs button:not([aria-pressed="true"]) { background: var(--paper); }
+  .map-panel > .tabs button:nth-child(n + 4), .padded > .tabs button:nth-child(n + 4) { grid-column: span 3; }
+  .map-panel > .tabs button:not([aria-pressed="true"]), .padded > .tabs button:not([aria-pressed="true"]) { background: var(--paper); }
   .overview .map-box { height: 52svh; } /* so that all of Sri Lanka shows at once */
   .overview .sign { gap: var(--space-xs); padding-block: var(--space-s); }
   .overview .huge { font-size: 26px; line-height: 1.3; }
   .more > .section:first-child { border-top: none; }
   .topbar { position: static; column-gap: var(--space-xs); }
   .topbar > button { padding-inline: var(--space-xs); }
+  .topbar > span { display: none; }
   .topbar .brand { font-size: 20px; }
   .topbar .tabs { width: 100%; }
   .topbar .tabs button { flex: 1; }
@@ -274,7 +283,7 @@ blockquote > * + * { margin-top: var(--space-xs); }
   .sign .row > :first-child { grid-column: 1 / -1; }
   .sign .row > button { padding-inline: var(--space-xs); }
   .fact { gap: 12px; }
-  .fact .badge { width: 106px; padding-inline: 6px; font-size: 15px; }
+  .fact .badge { min-width: 106px; max-width: 150px; padding-inline: 6px; font-size: 15px; }
   .scale:has(:nth-child(4)) { grid: auto / 1fr 1fr; }
   .hotlines { display: grid; grid-template-columns: repeat(4, auto); gap: 2px; padding: var(--space-xs) 2px; }
   .hotlines a { font-size: 12px; line-height: 1.35; text-align: center; }
@@ -291,7 +300,7 @@ blockquote > * + * { margin-top: var(--space-xs); }
 .composer, .composer .stack { gap: var(--space-s); }
 .composer .voice-actions { justify-content: space-between; }
 .composer .voice-actions .main { min-width: 7em; }
-.composer .draft-link { border: none; padding: 0 4px; text-decoration: underline; text-underline-offset: 4px; }
+.composer .draft-link { border: none; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
 .composer details { font-size: 15px; }
 .composer details p { margin-top: var(--space-xs); }
 .composer .card { border-left: 5px solid var(--water); }

@@ -14,6 +14,12 @@ export function TopBar({ children }: { children?: ReactNode }) {
   return <header className="topbar"><Brand />{children}</header>;
 }
 
+/** The way to the officer console, which asks for a key. */
+export function OfficerLink() {
+  const { t } = useWords();
+  return <a className="officer-link" href="/officer/">{t("For DMC officers")}</a>;
+}
+
 /** A part of the page under a bold heading. */
 export function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return <section className="section" id={id}><h2>{title}</h2>{children}</section>;

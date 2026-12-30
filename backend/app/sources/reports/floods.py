@@ -20,10 +20,25 @@ UNPOSTED = {
 AREAS = re.compile(rf"{DIVISIONS} of {NAMES}|the {NAMES} {DIVISIONS}")
 
 
+def _as_gauges_spell(river: str) -> str:
+    return river.replace("River", "Ganga")
+
+
 class FloodReader(AreaReader):
     listed = "river"
     titles = re.compile("flood warning", re.I)
     newest_only = False  # there is one for each river
+
+    def withdraws(self, report: DmcReport) -> bool:
+        return "withdraw" in f"{report.title} {report.url}".lower()
+
+    def withdrawn(self, pdf: bytes) -> list[str]:
+        text = re.sub(r"\s+", " ", text_of(pdf))
+        listed = search(r"Following River Basins\s*:\s*1\. (.+?) The Hydrology", text)[1]  # "1. Kala Oya 2. Yan Oya"
+        rivers = [_as_gauges_spell(name.strip()) for name in re.split(r"\d+\. ", listed)]
+        if not all(re.fullmatch(r"[A-Z][a-z]+(?: [A-Z][a-z]+)+", name) for name in rivers):
+            raise ValueError(f"Not a list of rivers: {listed[:100]}")
+        return rivers
 
     def read(self, report: DmcReport, pdf: bytes) -> OfficialWarning:
         text = re.sub(r"\s+", " ", text_of(pdf))
@@ -45,6 +60,6 @@ class FloodReader(AreaReader):
         else:
             where = self._areas((name, rank) for name in names)
         return OfficialWarning(
-            kind="flood", url=report.url, starts=report.time, until=until, river=river[1].replace("River", "Ganga") if river else "",  # as its gauges spell it
+            kind="flood", url=report.url, starts=report.time, until=until, river=_as_gauges_spell(river[1]) if river else "",
             **where,
         )

@@ -8,7 +8,8 @@ import pytest
 from google.genai import errors
 from pydantic import BaseModel
 
-from app.ai.gemini import AiFailed, AiUnavailable, Gemini
+from app.ai.gemini import REST, AiFailed, AiUnavailable, Gemini
+from app.clock import now
 
 
 class FakeVoice:
@@ -55,6 +56,14 @@ def test_the_backup_model_answers_when_the_first_is_over_its_limit_or_too_slow(e
     assert gemini(FakeModels(error), log).ask("rumour", "Is it true?", Reply, "the data").text == "Be ready."
     [entry] = log
     assert entry["model"] == "backup-model"
+
+
+def test_a_model_that_failed_is_asked_last_for_a_while(monkeypatch):
+    made = gemini(FakeModels(httpx2.ReadTimeout("too slow")), [])
+    made.ask("rumour", "Is it true?", Reply, "the data")
+    assert made.in_order() == ["backup-model", "first-model"]
+    monkeypatch.setattr("app.ai.gemini.now", lambda: now() + REST)
+    assert made.in_order() == ["first-model", "backup-model"]
 
 
 def test_the_backup_model_is_not_asked_about_a_bad_request():

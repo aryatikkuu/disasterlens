@@ -30,8 +30,10 @@ export const KINDS: Record<Kind, { name: Text; title: Text; source: Text }> = {
 
 const CREDIT = 'Warnings: <a href="https://www.dmc.gov.lk">DMC Sri Lanka</a>';
 
-/** The warnings, or null until the server has read them. */
-export const useOfficialWarnings = () => useLive(api.officialWarnings).result;
+const notRead = (board: WarningBoard | null) => !board?.checked;
+
+/** The warnings, or null until they load. */
+export const useOfficialWarnings = () => useLive(api.officialWarnings, notRead).result;
 
 /** Only landslide warnings are still shown after they have ended. */
 export const hasEnded = (warning: OfficialWarning) => warning.until <= Date.now() / 1000;
@@ -117,6 +119,7 @@ function warnedAreas(kind: Kind, { board, info, outlines, names, words: { t } }:
   });
 }
 
+export const DELAYED: Text = "New warnings can take up to 3 hours to show here. Call 117 to ask.";
 const NONE = { storm: "No storm warning now", landslide: "No landslide warning now" } as const;
 
 /** The warnings of one kind as blocks of colour, each with what to do, or that there are none. */
@@ -128,7 +131,9 @@ export function summaryOf(kind: keyof typeof NONE, { board, info, words: { t } }
       label: titleOf(warning, t), meaning: t(adviceOf(warning)), colour: colourOf(warning, info),
     }));
   }
-  if (board.checked && board.unread.length === 0) return [{ label: t(NONE[kind]), meaning: "", colour: levels[0].colour }];
+  if (board.checked && board.unread.length === 0) {
+    return [{ label: t(NONE[kind]), meaning: board.delayed ? t(DELAYED) : "", colour: levels[0].colour }];
+  }
   const meaning = t("We can't check for landslide, flood and storm warnings right now. Call 117 to ask.");
   return [{ label: t(unknown.label), meaning, colour: unknown.colour }];
 }

@@ -12,6 +12,7 @@ from google.adk.models import FallbackModel
 from google.genai import errors, types
 from pydantic import BaseModel
 
+from ..clock import now
 from ..config import HOTLINES
 from ..services.records import AuditLog
 
@@ -32,6 +33,8 @@ RULES = f"""You help Sri Lanka's Disaster Management Centre keep people safe fro
 
 
 TIME_LIMIT = 40_000  # milliseconds to wait for one answer; Google's library would wait for ever
+QUICK_LIMIT = 15_000  # the same, while there is another model to ask instead
+REST = 10 * 60  # seconds a model that failed is asked last, so not everyone waits for it
 SPEECH_STYLE = "calm, clear and slow, like a public safety announcement"
 
 
@@ -63,6 +66,7 @@ class Gemini:
 
     def __init__(self, models: list[str], speech_model: str, audit: AuditLog, enabled: bool):
         self.models = models
+        self._failed: dict[str, int] = {}  # when each model last failed
         self._speech_model = speech_model
         self._audit = audit
         self._client = genai.Client() if enabled else None  # reads the key from the environment
@@ -75,7 +79,6 @@ class Gemini:
         person's own question, if it answers one."""
         config = types.GenerateContentConfig(
             system_instruction=RULES, response_mime_type="application/json", response_schema=shape,
-            http_options=types.HttpOptions(timeout=TIME_LIMIT),
         )
         model, response = self._generate([*files, prompt], config)
         answer = response.parsed or shape.model_validate_json(response.text)
@@ -84,21 +87,32 @@ class Gemini:
             self.log(kind, model, source, prompt, answer.model_dump_json(), asked)
         return answer
 
+    def in_order(self) -> list[str]:
+        """The models in the order to ask them: any that failed lately come last."""
+        return sorted(self.models, key=lambda model: now() - self._failed.get(model, 0) < REST)
+
     def _generate(
         self, contents: list, config: types.GenerateContentConfig
     ) -> tuple[str, types.GenerateContentResponse]:
         """Try each model in turn, as AgentModels does for the assistant. Returns the name of the one
         that answered, and its answer."""
         client = self.ready()
-        *firsts, last = self.models
+        *firsts, last = self.in_order()
+        quick = TIME_LIMIT if len(contents) > 1 else QUICK_LIMIT  # a photo or a report takes longer to read
+
+        def answer(model: str, limit: int) -> types.GenerateContentResponse:
+            limited = config.model_copy(update={"http_options": types.HttpOptions(timeout=limit)})
+            return client.models.generate_content(model=model, contents=contents, config=limited)
+
         for model in firsts:
             try:
-                return model, client.models.generate_content(model=model, contents=contents, config=config)
+                return model, answer(model, quick)
             except (errors.APIError, httpx2.TransportError) as error:
                 if not worth_asking_another(error):
                     raise
+                self._failed[model] = now()
                 log.warning("%s failed, so the next model is asked: %r", model, error)
-        return last, client.models.generate_content(model=last, contents=contents, config=config)
+        return last, answer(last, TIME_LIMIT)
 
     @lru_cache(maxsize=20)  # a warning is read aloud to many people, and Google's free limit is small
     def speak(self, text: str) -> bytes:

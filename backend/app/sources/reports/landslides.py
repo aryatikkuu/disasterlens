@@ -9,7 +9,7 @@ from ..met_warnings import LEVELS
 from ..pdf import Piece, pieces_of, text_of
 from .reader import AreaReader, search
 
-WHEN = r"(\d\d:\d\d hrs on \d\d\.\d\d\.\d{4})"
+WHEN = r"(\d\d:\d\d) ?hrs\.? on (\d\d\.\d\d\.\d{4})"  # some have a full stop after "hrs"
 MARKS = re.compile(r"[*↑↓]")  # newly added, or moved up or down a level
 CELL = "Divisional Sec"  # how the words that end every cell start; nothing in a column is further left
 NUDGE = 3  # how far left of its column a word may start
@@ -31,7 +31,7 @@ class LandslideReader(AreaReader):
 
     def read(self, report: DmcReport, pdf: bytes) -> OfficialWarning:
         times = search(rf"From {WHEN} To {WHEN}", re.sub(r"\s+", " ", text_of(pdf)))
-        starts, until = (seconds(time, "%H:%M hrs on %d.%m.%Y") for time in times.groups())
+        starts, until = (seconds(f"{day} {clock}", "%d.%m.%Y %H:%M") for clock, day in (times.group(1, 2), times.group(3, 4)))
         named = [(name, rank) for rank, text in _columns(pieces_of(pdf)).items() for name in _names(text)]
         return OfficialWarning(kind="landslide", url=report.url, starts=starts, until=until, **self._areas(named))
 

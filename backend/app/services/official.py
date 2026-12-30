@@ -36,18 +36,26 @@ class OfficialWarnings:
     def save(self) -> int:
         """Read and save the warnings. Returns how many there are."""
         board = WarningBoard(id=LATEST, time=now())
-        newest: dict[tuple, OfficialWarning] = {}  # of each kind and river, as the reports come newest first
+        newest: dict[tuple, OfficialWarning | None] = {}  # of each kind and river, as the reports come newest first
         for reader in self._readers:
             reports = self._recent(reader)
             for place, report in enumerate(reports):
+                if reader.withdraws(report):
+                    rivers = self._withdrawn(reader, report)
+                    if not rivers:
+                        board.unread.append(report)
+                    for river in rivers:
+                        newest.setdefault((reader, river), None)
+                    continue
                 warning = self._whole(reader, reports[place:])
                 if not warning:
                     board.unread.append(report)
                     continue
-                newest.setdefault((warning.kind, warning.river), warning)
+                newest.setdefault((reader, warning.river), warning)
                 if reader.newest_only:
                     break
-        board.warnings = list(newest.values())
+        board.warnings = [warning for warning in newest.values() if warning]
+        board.delayed = self._reports.delayed
         self._saved.put(board)
         return len(board.warnings)
 
@@ -84,6 +92,8 @@ class OfficialWarnings:
         if not warning or not warning.extends:
             return warning
         for place in range(1, len(reports)):
+            if reader.withdraws(reports[place]):
+                continue
             earlier = self._whole(reader, reports[place:])
             if earlier and (earlier.river, earlier.until) == (warning.river, warning.extends):
                 areas = dict.fromkeys(earlier.areas, warning.rank)
@@ -99,3 +109,13 @@ class OfficialWarnings:
         except Exception as error:  # whatever is wrong with the report, people are sent to it
             log.warning("Could not read %s: %s", report.url, error)
             return None
+
+    @cached(seconds=DAY)
+    def _withdrawn(self, reader: WarningReader, report: DmcReport) -> list[str]:
+        """The rivers whose warnings a report ends, or none if it can't be read."""
+        pdf = self._reports.pdf(report.url)
+        try:
+            return reader.withdrawn(pdf)
+        except Exception as error:
+            log.warning("Could not read %s: %s", report.url, error)
+            return []

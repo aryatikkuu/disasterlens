@@ -16,7 +16,7 @@ from ..services.places import PlaceService
 from ..services.rivers import RiverService
 from ..sources.geocode import Geocoder
 from .facts import describe_gauges, describe_outlook, describe_place
-from .gemini import RULES, TIME_LIMIT, AgentModels, AiFailed, Gemini
+from .gemini import QUICK_LIMIT, RULES, AgentModels, AiFailed, Gemini
 from .numbers import TRY_AGAIN, UNSURE, unknown_numbers
 
 APP = "disasterlens"
@@ -42,14 +42,14 @@ class Assistant:
     ):
         self._gemini = gemini
         self._geocoder = geocoder
-        agent = Agent(
+        self._agent = Agent(
             name="disasterlens_helper",
             model=AgentModels(models=gemini.models),
-            generate_content_config=types.GenerateContentConfig(http_options=types.HttpOptions(timeout=TIME_LIMIT)),
+            generate_content_config=types.GenerateContentConfig(http_options=types.HttpOptions(timeout=QUICK_LIMIT)),
             instruction=INSTRUCTION,
             tools=_tools(places, rivers, outlook, geocoder),
         )
-        self._runner = InMemoryRunner(agent=agent, app_name=APP)
+        self._runner = InMemoryRunner(agent=self._agent, app_name=APP)
         self._sessions: deque[str] = deque()  # oldest first
 
     async def ask(
@@ -59,6 +59,7 @@ class Assistant:
         """Answer a question, or a voice note. An answer with numbers that are not in the data is written
         again once, and then not given at all."""
         self._gemini.ready()
+        self._agent.model = AgentModels(models=self._gemini.in_order())
         await self._remember(session_id)
         place = self._geocoder.name_of(lat, lon)
         context = f"(The person is looking at latitude {lat}, longitude {lon}. Reply in {LANGUAGES[language]}.)"

@@ -81,11 +81,13 @@ export default function AskBox({ point }: { point: Point }) {
           </VoiceField>
           {question.length > 500 && <p role="alert">{question.length} / 500</p>}
           <Status busy={ask.busy} error={ask.error} />
-          <small>{t("Send may share text with Gemini. Open a report draft to skip AI routing.")}</small>
           <button className="draft-link" disabled={listening || ask.busy} onClick={openDraft}>
             {t("Open report draft")}
           </button>
-          <p className="muted">{t("Independent demo. Reports go to the app dashboard. No dispatch. Use SOS for real emergency numbers.")}</p>
+          <small>
+            {t("Independent demo. Reports go to the app dashboard. No dispatch. Use SOS for real emergency numbers.")}{" "}
+            {t("Send may share text with Gemini. Open a report draft to skip AI routing.")}
+          </small>
           <details>
             <summary>{t("How your message is used")}</summary>
             <PrivacyNote />

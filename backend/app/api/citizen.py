@@ -129,11 +129,10 @@ def met_history(app: App) -> list[MetWarning]:
 
 
 @router.get("/official-warnings")
-def official_warnings(app: App) -> WarningBoard | None:
-    """The official landslide, flood and storm warnings in force now, from the reports on the DMC's site. Null until
-    they have been read, so the page soon asks again."""
-    board = app.official.current()
-    return board if board.time else None
+def official_warnings(app: App) -> WarningBoard:
+    """The official landslide, flood and storm warnings in force now, from the reports on the DMC's site. Not
+    `checked` until they have been read, so the page says so and soon asks again."""
+    return app.official.current()
 
 
 @router.get("/place")

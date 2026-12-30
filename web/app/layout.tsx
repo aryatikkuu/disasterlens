@@ -9,6 +9,7 @@ const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], variable: "--tamil", preload
 
 export const metadata: Metadata = {
   title: "DisasterLens",
+  icons: "/icon.svg",
   description: "Flood warnings for your area in Sinhala, Tamil and English.",
 };
 

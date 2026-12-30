@@ -52,6 +52,11 @@ def test_a_landslide_table_is_read_by_its_columns(monkeypatch):
     assert (local_time(warning.starts), local_time(warning.until)) == ("7/12, 12:00", "8/12, 12:00")
 
 
+def test_a_full_stop_after_hrs_is_read_too(monkeypatch):
+    warning = read_landslides(monkeypatch, table(("Kandy", "Deltota", "", "")), VALID.replace("hrs", "hrs."))
+    assert (local_time(warning.starts), local_time(warning.until)) == ("7/12, 12:00", "8/12, 12:00")
+
+
 def test_a_division_newer_than_the_map_warns_the_ones_it_was_made_from(monkeypatch):
     warning = read_landslides(monkeypatch, table(
         ("Nuwara Eliya", "Hanguranketha and\nKotmale East", "", "Mathurata and\nNi ldandahinna")
@@ -145,6 +150,23 @@ def test_flood_warnings_are_found_by_their_title_or_their_link():
     assert reader.reads(report("Flood Warning Deduru Oya - RED Alert"))
     assert reader.reads(report("water level", "/Deduru_Oya_Flood_Warning_-_NO_01.pdf"))
     assert not reader.reads(report("Water level & Rainfall"))
+
+
+WITHDRAWAL = """Flood Warnings Withdrawn for the Following River Basins:
+1. Kala Oya
+2. Mahaweli River
+The Hydrology and Disaster Management Division continues to monitor"""
+
+
+def test_a_withdrawal_names_its_rivers_as_their_warnings_do(monkeypatch):
+    reader = FloodReader(DsDivisions())
+    assert reader.withdraws(report("Withdrawal - Flood Warning for Mahaweli River"))
+    assert not reader.withdraws(report())
+    monkeypatch.setattr(floods, "text_of", lambda pdf: WITHDRAWAL)
+    assert reader.withdrawn(b"") == ["Kala Oya", "Mahaweli Ganga"]
+    monkeypatch.setattr(floods, "text_of", lambda pdf: "a scan has no words")
+    with pytest.raises(ValueError):
+        reader.withdrawn(b"")
 
 
 # --- storms ---

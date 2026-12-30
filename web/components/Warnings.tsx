@@ -3,7 +3,7 @@
 // on the DMC's site, and the weather from the Department of Meteorology.
 
 import { useWords } from "../lib/language";
-import { adviceOf, type AreaNames, colourOf, KINDS, levelOf, titleOf, worstFirst } from "../lib/official";
+import { adviceOf, type AreaNames, colourOf, DELAYED, KINDS, levelOf, titleOf, worstFirst } from "../lib/official";
 import type { Info, MetWarning, OfficialWarning, Text, WarningBoard } from "../lib/types";
 import Icon from "./Icon";
 import MetWarningList from "./MetWarningList";
@@ -22,13 +22,14 @@ type Props = {
 export default function Warnings({ warnings, met, board, info, names = (name) => name, folded = false, forOfficers = false }: Props) {
   const { t } = useWords();
   if (!board || !info) return null;
-  const { unread, checked } = board;
+  const { unread, checked, delayed } = board;
   const none = warnings.length + met.length + unread.length === 0 && checked;
-  if (none && !forOfficers) return null;
+  if (none && !delayed && !forOfficers) return null;
   const words = (
     <>
-      {none && <p>There are no official warnings out.</p>}
+      {none && forOfficers && <p>There are no official warnings out.</p>}
       {!checked && <p><strong>{t("We can't check for landslide, flood and storm warnings right now. Call 117 to ask.")}</strong></p>}
+      {checked && delayed && <p>{t(DELAYED)}</p>}
       {worstFirst(warnings).map((warning) => <Warning key={warning.url} warning={warning} info={info} names={names} />)}
       {unread.map((report) => (
         <blockquote key={report.url}>

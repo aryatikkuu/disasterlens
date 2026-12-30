@@ -21,6 +21,14 @@ class WarningReader(ABC):
     def reads(self, report: DmcReport) -> bool:
         return bool(self.titles.search(f"{report.title} {report.url}".replace("_", " ")))
 
+    def withdraws(self, report: DmcReport) -> bool:
+        """Whether a report ends earlier warnings instead of giving one."""
+        return False
+
+    def withdrawn(self, pdf: bytes) -> list[str]:
+        """The rivers whose warnings a report ends. Raises a ValueError like `read`."""
+        return []
+
     @abstractmethod
     def read(self, report: DmcReport, pdf: bytes) -> OfficialWarning:
         """The warning in a report. Raises a ValueError if it is not written as expected, so that people are sent

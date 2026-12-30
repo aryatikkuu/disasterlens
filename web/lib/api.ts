@@ -50,7 +50,7 @@ export const api = {
   replay: () => request<Replay>("/api/replay"),
   floodAreas: () => request<FloodArea[]>("/api/flood-areas"),
   floodModel: ({ lat, lon }: Point) => request<ModelledFlood>(`/api/flood-model?lat=${lat}&lon=${lon}`),
-  officialWarnings: () => request<WarningBoard | null>("/api/official-warnings"),
+  officialWarnings: () => request<WarningBoard>("/api/official-warnings"),
   metWarnings: () => request<MetWarning[]>("/api/met-warnings"),
   metHistory: () => request<MetWarning[]>("/api/met-warnings/history"),
   place: ({ lat, lon }: Point) => request<PlaceStatus>(`/api/place?lat=${lat}&lon=${lon}`),

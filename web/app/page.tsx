@@ -9,7 +9,7 @@ import ReplayPanel from "../components/citizen/ReplayPanel";
 import Welcome from "../components/citizen/Welcome";
 import MapPanel, { loadMap, MAP_ID, type MapName } from "../components/MapPanel";
 import Sign from "../components/Sign";
-import { goTo, Hotlines, LanguageChoice, Status, TopBar } from "../components/ui";
+import { goTo, Hotlines, LanguageChoice, OfficerLink, Status, TopBar } from "../components/ui";
 import { api } from "../lib/api";
 import { helpLayer } from "../lib/help";
 import { useAction, useLive } from "../lib/hooks";
@@ -90,6 +90,7 @@ function Main({ point, info, rivers, board }: { point: Point | null; info: Info 
         {!past && (
           <div className={waiting ? "more waiting" : "more"}>
             {point ? <PlaceMore key={`${point.lat},${point.lon}`} point={point} status={status} help={help} /> : <Country rivers={rivers} board={board} met={met.now} info={info} />}
+            <div className="section"><OfficerLink /></div>
           </div>
         )}
       </main>

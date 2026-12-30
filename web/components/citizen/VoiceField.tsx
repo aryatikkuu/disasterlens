@@ -141,10 +141,8 @@ export default function VoiceField({ children, answer, value, onChange, placehol
         </button>
         {children}
       </div>
-      <span className="muted" role="status">{failed
-          ? t("Voice unavailable. Check microphone access or type here.")
-          : t("Select text to replace it by voice. Your browser may send audio for transcription.")}</span>
-      <small>{t("Say “delete that” or “stop listening”.")} {answer && t("Say “read my answer aloud”.")}</small>
+      {failed && <p role="status">{t("Voice unavailable. Check microphone access or type here.")}</p>}
+      <small>{t("Select text to replace it by voice. Your browser may send audio for transcription.")} {t("Say “delete that” or “stop listening”.")} {answer && t("Say “read my answer aloud”.")}</small>
       {notice && <p role="status">{notice}</p>}
     </>
   );

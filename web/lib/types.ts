@@ -148,6 +148,7 @@ export type WarningBoard = {
   warnings: OfficialWarning[];
   unread: DmcReport[]; // reports the app could not read, so people are sent to them
   checked: boolean; // false when they were not read lately, so there may be more
+  delayed: boolean; // true when read from a copy of the DMC's site, which can be a few hours behind
 };
 
 /** Written by the AI and, once published, approved by an officer. */

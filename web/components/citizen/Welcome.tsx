@@ -5,7 +5,7 @@ import { useWords } from "../../lib/language";
 import { showCountry, showPlace } from "../../lib/spot";
 import Icon from "../Icon";
 import LocateButton from "../LocateButton";
-import { Brand, LanguageChoice } from "../ui";
+import { Brand, LanguageChoice, OfficerLink } from "../ui";
 import PlaceSearch from "./PlaceSearch";
 
 export default function Welcome() {
@@ -13,7 +13,7 @@ export default function Welcome() {
   return (
     <main className="welcome">
       <div className="question">
-        <Brand />
+        <div className="heading"><Brand /><OfficerLink /></div>
         <LanguageChoice />
         <h1 className="huge">{t("Where are you?")}</h1>
         <p className="lead">{t("We'll show you the flood danger and the rain there.")}</p>

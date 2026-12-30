@@ -8,6 +8,7 @@ TOWNS = {  # a point in each DS division
     "Horowpathana": (8.56, 80.86),
     "Maritimepattu": (9.2671, 80.8142),  # Mullaitivu town
     "Seethawaka": (6.9533, 80.2100),  # Avissawella town
+    "Dompe": (6.9497, 80.0583),
 }
 
 
@@ -17,6 +18,7 @@ def test_different_spellings_find_the_same_division():
         ("Thissamaharama", "Tissamaharama"),
         ("Horowupotana", "Horowpathana"),
         ("Mullaitivu", "Maritimepattu"),
+        ("Weke", "Dompe"),
         ("Avissawella", "Seethawaka"),
     ]:
         assert inside(*TOWNS[official], divisions.outline(name)), name

@@ -30,6 +30,12 @@ class FakeReader:
     def __init__(self, newest_only: bool = False):
         self.newest_only = newest_only
 
+    def withdraws(self, report):
+        return "withdrawal" in report.title
+
+    def withdrawn(self, pdf):
+        return ["Kala"]
+
     def reads(self, report):
         return "warning" in report.title
 
@@ -41,7 +47,7 @@ class FakeReader:
 
 def service(reports=(), newest_only=False, division="Galle") -> OfficialWarnings:
     return OfficialWarnings(
-        SimpleNamespace(latest=lambda kind, most: list(reports), pdf=lambda url: b""), [FakeReader(newest_only)],
+        SimpleNamespace(latest=lambda kind, most: list(reports), pdf=lambda url: b"", delayed=False), [FakeReader(newest_only)],
         SimpleNamespace(at=lambda lat, lon: division), Collection(SqliteStore(":memory:"), "official", WarningBoard),
     )
 
@@ -80,6 +86,16 @@ def test_a_warning_that_extends_one_not_found_is_unread(monkeypatch):
     first = warning(hours_left=-9, river="Kala", areas={"Galle": 3})
     board = extended(monkeypatch, warning(river="Kala", extends=first.until + HOUR), first)
     assert (board.warnings, [found.title for found in board.unread]) == ([], ["0 warning"])
+
+
+def test_a_withdrawal_ends_only_earlier_warnings_for_its_rivers():
+    made = service([report("Kala withdrawal of warning"), report("Kala warning 1"), report("Gin warning 1")])
+    assert made.save() == 1
+    assert [found.url for found in made.current().warnings] == ["Gin warning 1"]
+    again = service([report("Kala warning 2"), report("Kala withdrawal of warning"), report("Kala warning 1")])
+    again.save()
+    assert [found.url for found in again.current().warnings] == ["Kala warning 2"]
+    assert not again.current().unread
 
 
 def test_old_reports_are_left_alone():

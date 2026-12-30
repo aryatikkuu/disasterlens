@@ -298,6 +298,7 @@ class WarningBoard(BaseModel):
     warnings: list[OfficialWarning] = []
     unread: list[DmcReport] = []  # reports the app could not read, so people are sent to them
     checked: bool = True  # false when they were not read lately, so there may be more
+    delayed: bool = False  # true when read from a copy of the DMC's site, which can be a few hours behind
 
 
 class SavedMetWarning(BaseModel):

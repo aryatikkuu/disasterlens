@@ -19,7 +19,7 @@ export function helpLayer(places: HelpPlace[] | null, t: Words["t"]): MapLayer {
       lat: help.lat,
       lon: help.lon,
       icon: helpIcon(help),
-      label: `${t(help.kind)}: ${t(help.name as Text)} (${t("{km} km", { km: help.distance_km })})`,
+      label: `${t(help.kind)}${help.name === help.kind ? "" : `: ${t(help.name as Text)}`} (${t("{km} km", { km: help.distance_km })})`,
     })),
     legend: [...kinds].map(([kind, icon]) => ({ label: t(kind), icon })),
   };

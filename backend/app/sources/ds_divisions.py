@@ -19,6 +19,7 @@ ALIASES = {
     "Mullaitivu": "Maritimepattu",  # the town, which lies in Maritimepattu
     "Avissawella": "Seethawaka",  # the town, which lies in Seethawaka
     "Hanwella": "Seethawaka",  # the same
+    "Weke": "Dompe",  # its old name, which the Met Department still uses
     "Kesdewa": "Kesbewa",  # a typo
     "Galle Four Gravets": "Galle4Gravets",
     "Trincomalee Town and Gravets": "Town & Gravets",
