@@ -4,9 +4,10 @@ import re
 from datetime import datetime
 from types import SimpleNamespace
 
-from app.ai.facts import describe_official
+from app.ai.facts import describe_official, describe_place
 from app.clock import DAY, HOUR, SRI_LANKA_TIME, now
-from app.models import DmcReport, OfficialWarning, WarningBoard
+from app.hazards import UNKNOWN
+from app.models import DmcReport, OfficialWarning, Place, PlaceStatus, WarningBoard
 from app.services.official import LATEST, OfficialWarnings
 from app.store import Collection
 from app.store.sqlite import SqliteStore
@@ -133,3 +134,15 @@ def test_the_ai_is_told_about_them():
     ])
     assert re.match(r"Official flood warning for the Kala Oya: amber, in force until .+\. For these DS divisions: Galle \(yellow\)\.", river)
     assert re.match(r"Official landslide warning: red, which ended at .+, and there may be a new one\. Beware\.", slope)
+
+
+def test_the_ai_is_told_which_kinds_have_no_warning_only_if_they_were_read():
+    def facts(checked: bool) -> str:
+        return describe_place(PlaceStatus(
+            place=Place(name="P", district="Galle", lat=6, lon=80), severity=UNKNOWN, headline="h", reasons=[],
+            advice=[], gauge=None, gauge_distance_km=None, rain=None, outlook=None, flood_risk=None, warnings=[],
+            met_warnings=[], met_checked=True, official=[warning()], official_checked=checked,
+        ))
+    assert "No official landslide warning is in force" in facts(True)
+    assert "No official flood warning" not in facts(True)
+    assert "No official landslide warning" not in facts(False)

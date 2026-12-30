@@ -24,7 +24,7 @@ USER = "citizen"  # no logins: each browser keeps its own random session id
 MOST_SESSIONS = 500  # conversations remembered at once; the oldest is forgotten first
 
 INSTRUCTION = RULES + """
-You are DisasterLens, a flood helper for people in Sri Lanka.
+You are DisasterLens, which helps people in Sri Lanka with floods, landslides and storms.
 - Before answering about a place, call place_status for it. Use find_place when the person names one.
 - If they ask whether a place is safe, start with the standard advice for its warning level, then name that level and
   say why. Give all of that advice, and never make the danger sound smaller or bigger than the level.
@@ -115,7 +115,7 @@ def _tools(places: PlaceService, rivers: RiverService, outlook: OutlookService, 
 
     def place_status(latitude: float, longitude: float) -> str:
         """Flood warning level and its reasons, the nearest river gauge, the rain forecast,
-        and approved official warnings for a place in Sri Lanka."""
+        and official landslide, flood, storm and weather warnings for a place in Sri Lanka."""
         return describe_place(places.status(latitude, longitude))
 
     def nearest_help(latitude: float, longitude: float) -> list[dict]:

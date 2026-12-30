@@ -81,6 +81,12 @@ def describe_place(status: PlaceStatus) -> str:
         )
     if not status.official_checked:
         lines.append("Landslide, flood and storm warnings can't be read right now, so there may be some.")
+    else:
+        kinds = {warning.kind for warning in status.official}
+        lines += [
+            f"No official {kind} warning is in force here, from the reports read so far. 117 can confirm it."
+            for kind in ("landslide", "flood", "storm") if kind not in kinds
+        ]
     return "\n".join([*lines, *describe_official(status.warnings, status.met_warnings, status.official)])
 
 
