@@ -8,7 +8,7 @@ import pytest
 from google.genai import errors
 from pydantic import BaseModel
 
-from app.ai.gemini import REST, AiFailed, AiUnavailable, Gemini
+from app.ai.gemini import REST, AgentModels, AiFailed, AiUnavailable, Gemini
 from app.clock import now
 
 
@@ -64,6 +64,15 @@ def test_a_model_that_failed_is_asked_last_for_a_while(monkeypatch):
     assert made.in_order() == ["backup-model", "first-model"]
     monkeypatch.setattr("app.ai.gemini.now", lambda: now() + REST)
     assert made.in_order() == ["first-model", "backup-model"]
+
+
+def test_the_assistant_stops_asking_a_model_that_failed():
+    made = gemini(None, [])
+    models = AgentModels(made)
+    assert not models._should_fall_back(errors.APIError(400, {}))
+    assert made.in_order()[0] == "first-model"
+    assert models._should_fall_back(httpx2.ReadTimeout("too slow"))
+    assert made.in_order()[0] == "backup-model"
 
 
 def test_the_backup_model_is_not_asked_about_a_bad_request():

@@ -12,6 +12,7 @@ from google.genai import types
 from app.ai.assistant import APP, Assistant
 from app.ai.citizen import CitizenHelper, RumourVerdict
 from app.ai.drafter import WarningDrafter
+from app.ai.checks import wrong_letters
 from app.ai.gemini import AiFailed
 from app.ai.numbers import unknown_numbers
 from app.hazards import FLOOD, UNKNOWN
@@ -79,11 +80,11 @@ class FakeAgent(BaseAgent):
         yield Event(author=self.name, content=types.Content(role="model", parts=[types.Part(text=self.replies.pop(0))]))
 
 
-def ask(*replies: str, audio: types.Part | None = None) -> str:
+def ask(*replies: str, audio: types.Part | None = None, language: str = "en") -> str:
     log = SimpleNamespace(models=["m"], in_order=lambda: ["m"], ready=lambda: None, log=lambda *entry, **more: None)
     assistant = Assistant(log, None, None, None, Geocoder())
     assistant._runner = InMemoryRunner(agent=FakeAgent(name="fake", replies=list(replies)), app_name=APP)
-    return asyncio.run(assistant.ask("s", "Is it safe at 6?", 6.9, 80.0, "en", audio))
+    return asyncio.run(assistant.ask("s", "Is it safe at 6?", 6.9, 80.0, language, audio))
 
 
 def test_the_assistant_never_gives_a_made_up_number():
@@ -91,6 +92,18 @@ def test_the_assistant_never_gives_a_made_up_number():
     assert ask("It is at 9 now.", "It is at 4.35 now.") == "It is at 4.35 now."
     with pytest.raises(AiFailed):
         ask("It is at 9 now.", "It is at 8 now.")
+
+
+GARBLED = "මෙlhi wathura abayawak nathuwa ithin subadha thiyenawa;eth thundara tharjanaya thiyenawa."
+SINHALA = "දැන් ගංවතුර උවදුරක් නැත. Hanwella අසල ජල මට්ටම 4.35 යි."
+
+
+def test_sinhala_in_english_letters_is_written_again_and_then_dropped():
+    assert wrong_letters(GARBLED, "si") and not wrong_letters(SINHALA, "si")
+    assert wrong_letters(SINHALA, "ta") and not wrong_letters("It is safe.", "en")
+    assert ask(GARBLED, SINHALA, language="si") == SINHALA
+    with pytest.raises(AiFailed):
+        ask(GARBLED, GARBLED, language="si")
 
 
 def test_a_voice_note_may_have_its_own_numbers():

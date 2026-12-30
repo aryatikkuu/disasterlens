@@ -7,9 +7,10 @@ from pydantic import BaseModel
 from ..config import LANGUAGES
 from ..models import PhotoCheck, PlaceStatus
 from ..services.rivers import RiverService
+from .checks import ask_twice, wrong_letters
 from .facts import describe_gauges, describe_place
-from .gemini import AiFailed, Gemini, file_part
-from .numbers import TRY_AGAIN, UNSURE, unknown_numbers
+from .gemini import Gemini, file_part
+from .numbers import TRY_AGAIN, unknown_numbers
 
 
 class RumourVerdict(BaseModel):
@@ -52,17 +53,23 @@ class CitizenHelper:
             f"A person in Sri Lanka heard this and wants to know if it is true:\n{facts}"
             "Compare the claim with these facts only. 'not_in_official_data' means the facts neither "
             "confirm nor deny it; do not call it false. "
-            f"Write in {LANGUAGES[language]}: the explanation in two or three sentences, and the facts it rests on.\n"
+            "Give the explanation in two or three sentences, and the facts it rests on. "
+            f"Write all of it in {LANGUAGES[language]}, and put those facts into {LANGUAGES[language]} too.\n"
         )
         asked = f'In {place.place.district or "Sri Lanka"}, someone heard: "{claim}"'
-        for note in ("", TRY_AGAIN):
-            verdict = self._gemini.ask(
+
+        def ask(note: str) -> RumourVerdict:
+            return self._gemini.ask(
                 "rumour_check", prompt + note, RumourVerdict, "place status and live gauges",
                 asked="" if note else asked,  # so it counts once
             )
-            if not unknown_numbers(" ".join([verdict.explanation, *verdict.based_on]), facts):
-                return verdict
-        raise AiFailed(UNSURE)
+
+        def problem(verdict: RumourVerdict) -> str:
+            if unknown_numbers(" ".join([verdict.explanation, *verdict.based_on]), facts):
+                return TRY_AGAIN
+            return wrong_letters(verdict.explanation, language)
+
+        return ask_twice(ask, problem)
 
     def check_photo(self, photo: str) -> PhotoCheck:
         prompt = (
@@ -77,6 +84,9 @@ class CitizenHelper:
             f"Make a short flood plan for this household:\n{household.model_dump_json()}\n\n"
             f"Facts for their place:\n{describe_place(place)}\n\n"
             "Give at most 5 things to do now, at most 8 things to pack, and one sentence on when "
-            f"to leave, tied to the official warning levels. Write in {LANGUAGES[language]}."
+            f"to leave, tied to the official warning levels. Write in {LANGUAGES[language]}.\n"
         )
-        return self._gemini.ask("family_plan", prompt, FamilyPlan, "place status")
+        return ask_twice(
+            lambda note: self._gemini.ask("family_plan", prompt + note, FamilyPlan, "place status"),
+            lambda plan: wrong_letters(" ".join([*plan.do_now, *plan.pack, plan.leave_when]), language),
+        )

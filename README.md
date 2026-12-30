@@ -234,6 +234,7 @@ These are prototype choices, not official rules:
 | The Cyclone Ditwah replay uses today's warning levels, and river levels only: no rain or official warnings from then | `backend/app/services/replay.py` |
 | Approved warnings and answers show for 24 hours | `backend/app/services/records.py` |
 | A number Gemini writes must be in the facts it was given, exactly or rounded. Numbers written as words are not checked, and neither are family plans, which use general amounts such as litres of water | `backend/app/ai/numbers.py` |
+| Sinhala and Tamil answers must be mostly in their own letters. One that is not is asked for once more, and then not shown | `backend/app/ai/checks.py` |
 | A lone odd reading is smoothed out; the newest reading is kept as measured | `backend/app/services/rivers.py` |
 | A place's flood level is the worst of its nearest gauge, its rain and any official flood warning. A high gauge counts at any distance, as it may be upstream. The reason names that gauge and how far it is, as it may be on another river | `backend/app/services/places.py` |
 | Heavy rain (a Met amber warning, or 100 mm forecast) sets only Alert ("Be ready"), unless an official flood map shows water reached the place before. Places on rivers without an official map get Alert too. Very heavy rain (red, or 150 mm) is never lowered | `backend/app/hazards/flood.py`, `backend/app/services/places.py` |

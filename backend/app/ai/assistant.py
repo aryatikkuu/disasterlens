@@ -15,6 +15,7 @@ from ..services.outlook import OutlookService
 from ..services.places import PlaceService
 from ..services.rivers import RiverService
 from ..sources.geocode import Geocoder
+from .checks import wrong_letters
 from .facts import describe_gauges, describe_outlook, describe_place
 from .gemini import QUICK_LIMIT, RULES, AgentModels, AiFailed, Gemini
 from .numbers import TRY_AGAIN, UNSURE, unknown_numbers
@@ -42,38 +43,41 @@ class Assistant:
     ):
         self._gemini = gemini
         self._geocoder = geocoder
-        self._agent = Agent(
+        agent = Agent(
             name="disasterlens_helper",
-            model=AgentModels(models=gemini.models),
+            model=AgentModels(gemini),
             generate_content_config=types.GenerateContentConfig(http_options=types.HttpOptions(timeout=QUICK_LIMIT)),
             instruction=INSTRUCTION,
             tools=_tools(places, rivers, outlook, geocoder),
         )
-        self._runner = InMemoryRunner(agent=self._agent, app_name=APP)
+        self._runner = InMemoryRunner(agent=agent, app_name=APP)
         self._sessions: deque[str] = deque()  # oldest first
 
     async def ask(
         self, session_id: str, question: str, lat: float, lon: float, language: str,
         audio: types.Part | None = None,
     ) -> str:
-        """Answer a question, or a voice note. An answer with numbers that are not in the data is written
-        again once, and then not given at all."""
+        """Answer a question, or a voice note. An answer with numbers that are not in the data, or not in
+        the language's own letters, is written again once, and then not given at all."""
         self._gemini.ready()
-        self._agent.model = AgentModels(models=self._gemini.in_order())
         await self._remember(session_id)
         place = self._geocoder.name_of(lat, lon)
         context = f"(The person is looking at latitude {lat}, longitude {lon}. Reply in {LANGUAGES[language]}.)"
         message = [types.Part(text=f"{context}\n{question}"), *([audio] if audio else [])]
-        for attempt in (message, [types.Part(text=TRY_AGAIN)]):
+        note = ""
+        for _ in range(2):
+            attempt = [types.Part(text=note)] if note else message
             answer, tools_used, model = await self._run(session_id, attempt)
             # The answer to a voice note starts by repeating the question, which may have its own numbers.
             first_line, _, rest = answer.partition("\n")
             heard, said = (first_line, rest or answer) if audio else (question, answer)
             self._gemini.log(
                 "assistant", model, "tools: " + (", ".join(tools_used) or "none"), question or "(voice note)", answer,
-                asked=f'In {place.district or "Sri Lanka"}, someone asked: "{heard}"' if attempt is message else "",
+                asked=f'In {place.district or "Sri Lanka"}, someone asked: "{heard}"' if not note else "",
             )
-            if not unknown_numbers(said, await self._facts(session_id)):
+            wrong_numbers = unknown_numbers(said, await self._facts(session_id))
+            note = TRY_AGAIN if wrong_numbers else wrong_letters(said, language)
+            if not note:
                 return answer
         raise AiFailed(UNSURE)
 

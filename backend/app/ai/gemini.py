@@ -10,7 +10,7 @@ import httpx2  # what Google's library sends its requests with
 from google import genai
 from google.adk.models import FallbackModel
 from google.genai import errors, types
-from pydantic import BaseModel
+from pydantic import BaseModel, PrivateAttr
 
 from ..clock import now
 from ..config import HOTLINES
@@ -33,7 +33,7 @@ RULES = f"""You help Sri Lanka's Disaster Management Centre keep people safe fro
 
 
 TIME_LIMIT = 40_000  # milliseconds to wait for one answer; Google's library would wait for ever
-QUICK_LIMIT = 15_000  # the same, while there is another model to ask instead
+QUICK_LIMIT = 10_000  # the same, while there is another model to ask instead
 REST = 10 * 60  # seconds a model that failed is asked last, so not everyone waits for it
 SPEECH_STYLE = "calm, clear and slow, like a public safety announcement"
 
@@ -54,10 +54,25 @@ def worth_asking_another(error: Exception) -> bool:
 
 
 class AgentModels(FallbackModel):
-    """The models for a Google ADK agent, tried in turn."""
+    """The models for a Google ADK agent, tried in turn. An answer takes several requests, so a model that
+    fails one is asked last from then on, as in `Gemini`."""
+
+    _gemini: "Gemini" = PrivateAttr()
+
+    def __init__(self, gemini: "Gemini"):
+        super().__init__(models=gemini.in_order())
+        self._gemini = gemini
 
     def _should_fall_back(self, error: BaseException) -> bool:
-        return worth_asking_another(error)
+        if not worth_asking_another(error):
+            return False
+        self._gemini.failed(self.models[0])
+        return True
+
+    async def generate_content_async(self, llm_request, stream=False):
+        self.models = self._gemini.in_order()
+        async for response in super().generate_content_async(llm_request, stream):
+            yield response
 
 
 class Gemini:
@@ -87,6 +102,10 @@ class Gemini:
             self.log(kind, model, source, prompt, answer.model_dump_json(), asked)
         return answer
 
+    def failed(self, model: str) -> None:
+        """Ask this model last for a while."""
+        self._failed[model] = now()
+
     def in_order(self) -> list[str]:
         """The models in the order to ask them: any that failed lately come last."""
         return sorted(self.models, key=lambda model: now() - self._failed.get(model, 0) < REST)
@@ -110,7 +129,7 @@ class Gemini:
             except (errors.APIError, httpx2.TransportError) as error:
                 if not worth_asking_another(error):
                     raise
-                self._failed[model] = now()
+                self.failed(model)
                 log.warning("%s failed, so the next model is asked: %r", model, error)
         return last, answer(last, TIME_LIMIT)
 

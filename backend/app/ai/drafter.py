@@ -13,6 +13,7 @@ from ..services.records import WarningDesk
 from ..services.rivers import RiverService
 from ..sources.dmc import DmcReports
 from ..sources.pdf import text_of
+from .checks import ask_twice, wrong_letters
 from .facts import describe_gauges, describe_official, describe_outlook
 from .gemini import Gemini
 from .numbers import unknown_numbers
@@ -98,10 +99,15 @@ class WarningDrafter:
     def _draft(
         self, kind: Literal["warning", "answer"], task: str, facts: str, note: str, source: str, pdf: bytes | None = None
     ) -> Draft:
-        """Have Gemini write it, then check its numbers against the facts (a scanned PDF has no text to check)."""
+        """Have Gemini write it, then check its letters, and its numbers against the facts (a scanned PDF has no
+        text to check)."""
         shown = "The attached PDF, an official DMC report." if pdf else facts
         prompt = task + "\n" + FACTS.format(facts=shown, note=note or "none", levels=self._levels)
         files = [types.Part.from_bytes(data=pdf, mime_type="application/pdf")] if pdf else []
-        text = self._gemini.ask(f"{kind}_draft", prompt, WarningText, source, files)
+        text = ask_twice(
+            lambda note: self._gemini.ask(f"{kind}_draft", f"{prompt}\n{note}", WarningText, source, files),
+            lambda text: wrong_letters(text.si, "si") or wrong_letters(text.ta, "ta"),
+            failed="The Sinhala or Tamil came out wrong. Please draft it again.",
+        )
         unknown = unknown_numbers("\n".join([text.en, text.si, text.ta]), f"{facts}\n{note}") if facts else None
         return Draft(kind=kind, text=text, source=source, unknown_numbers=unknown)

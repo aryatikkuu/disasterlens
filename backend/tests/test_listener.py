@@ -14,7 +14,7 @@ from app.store.sqlite import SqliteStore
 
 from .fakes import FakeGemini
 
-TEXT = WarningText(level="alert", districts=[], en="e", si="s", ta="t", si_back="sb", ta_back="tb")
+TEXT = WarningText(level="alert", districts=[], en="e", si="ස", ta="த", si_back="sb", ta_back="tb")
 
 
 @pytest.fixture
