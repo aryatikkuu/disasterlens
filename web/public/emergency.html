@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DisasterLens • SOS</title>
+<style>
+body{font:18px/1.45 system-ui;margin:0 auto;padding:20px;max-width:620px;color:#101010}
+header,nav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+strong{font-size:24px}a{color:#07559d}button{font:inherit;padding:8px;background:white;border:2px solid}
+button[aria-pressed=true]{background:black;color:white}
+h1{font-size:1.5rem;margin-bottom:0}section{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+section a{padding:12px;color:white;background:#9f1420;text-decoration:none;overflow-wrap:anywhere}
+b{display:block;font-size:32px}li{margin-bottom:10px}small{display:block;margin-top:18px}
+a:focus-visible,button:focus-visible{outline:3px solid #07559d;outline-offset:3px}
+@media(max-width:360px){body{padding:12px}section{grid-template-columns:1fr}section a{display:flex;align-items:center;gap:12px}b{min-width:4ch}}
+</style>
+</head>
+<body>
+<header><strong>DisasterLens / SOS</strong><a href="/">DisasterLens</a></header>
+<hr><nav aria-label="Language / භාෂාව / மொழி"><button lang="en">English</button><button lang="si">සිංහල</button><button lang="ta">தமிழ்</button></nav>
+<main id="emergency-guide">
+<h1>Sri Lanka emergency numbers</h1>
+<p>No alert has been sent. Tap a number to call a real emergency service. Calls require phone coverage.</p>
+<section>
+<a href="tel:117"><b>117</b> <span>Disaster Management Centre</span></a>
+<a href="tel:119"><b>119</b> <span>Police emergency</span></a>
+<a href="tel:1990"><b>1990</b> <span>Ambulance</span></a>
+<a href="tel:110"><b>110</b> <span>Fire and rescue</span></a>
+</section>
+<h2>Flood safety</h2>
+<ul><li>Move to higher ground if the route is safe. Follow local evacuation instructions.</li>
+<li>Never walk or drive through floodwater. Stay away from fallen power lines.</li>
+<li>If trapped, move to a higher open level, call for help and give your location and the number of people with you.</li></ul>
+<small>Independent safety guide. No live warnings or dispatch on this page.</small>
+</main>
+<script>
+const fields = document.querySelectorAll("h1,p,span,h2,li,small");
+const copy = {
+ en: Array.from(fields, node => node.textContent),
+ si: ["ශ්‍රී ලංකාවේ හදිසි අංක","දැනුම්දීමක් යවා නැත. සැබෑ හදිසි සේවාවක් ඇමතීමට අංකයක් ඔබන්න. දුරකථන සංඥා අවශ්‍යයි.","ආපදා කළමනාකරණ මධ්‍යස්ථානය","පොලිසිය","ගිලන් රථ","ගිනි නිවීම් සහ ගලවා ගැනීම්","ගංවතුර ආරක්ෂාව","මාර්ගය ආරක්ෂිත නම් උස් බිමකට යන්න. ඉවත් වීමේ උපදෙස් පිළිපදින්න.","ගංවතුර හරහා ඇවිදීමෙන් හෝ රිය පැදවීමෙන් වළකින්න. වැටුණු විදුලි රැහැන්වලින් ඈත්වන්න.","සිරවී ඇත්නම් උස් විවෘත තැනකට ගොස් උදව් ඉල්ලන්න. ස්ථානය හා පුද්ගලයින් ගණන කියන්න.","ස්වාධීන මාර්ගෝපදේශයකි. සජීවී අනතුරු ඇඟවීම් හෝ ගලවා ගැනීම් යැවීමක් නැත."],
+ ta: ["இலங்கை அவசர எண்கள்","எச்சரிக்கை அனுப்பப்படவில்லை. அவசர சேவையை அழைக்க எண்ணைத் தொடவும். தொலைபேசி இணைப்பு தேவை.","அனர்த்த முகாமைத்துவ நிலையம்","காவல்துறை","அம்புலன்ஸ்","தீயணைப்பு மற்றும் மீட்பு","வெள்ளப் பாதுகாப்பு","பாதை பாதுகாப்பாக இருந்தால் உயரமான இடத்திற்குச் செல்லுங்கள். வெளியேற்ற அறிவுரைகளைப் பின்பற்றுங்கள்.","வெள்ள நீரில் நடக்கவோ வாகனம் ஓட்டவோ வேண்டாம். விழுந்த மின் கம்பிகளிலிருந்து விலகுங்கள்.","சிக்கினால் உயரமான திறந்த இடத்திற்குச் செல்லுங்கள். உதவிக்கு அழைத்து உங்கள் இடத்தையும் நபர்களின் எண்ணிக்கையையும் கூறுங்கள்.","சுயாதீன வழிகாட்டி. நேரடி எச்சரிக்கை அல்லது மீட்புக் குழுவை அனுப்பும் வசதி இல்லை."]
+};
+function choose(lang) {
+  document.documentElement.lang = lang;
+  fields.forEach((el, i) => el.textContent = copy[lang][i]);
+  document.querySelectorAll("button").forEach(btn => btn.setAttribute("aria-pressed", String(btn.lang === lang)));
+}
+document.querySelectorAll("button").forEach(btn => btn.onclick = () => choose(btn.lang));
+
+let language = navigator.language.slice(0, 2);
+try {
+  language = localStorage.getItem("disasterlens-language") || language;
+} catch {
+  // The guide and language controls also work with browser storage disabled.
+}
+choose(["si", "ta"].includes(language) ? language : "en");
+
+// A direct visit to the guide should prepare offline access too.
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/emergency-sw.js").catch(() => console.warn("Offline guide unavailable"));
+}
+</script>
+</body>
+</html>

@@ -79,7 +79,9 @@ class Gemini:
         )
         model, response = self._generate([*files, prompt], config)
         answer = response.parsed or shape.model_validate_json(response.text)
-        self.log(kind, model, source, prompt, answer.model_dump_json(), asked)
+        # Routing may include a draft the user never confirms. Keep it out of the officer audit.
+        if kind != "intent":
+            self.log(kind, model, source, prompt, answer.model_dump_json(), asked)
         return answer
 
     def _generate(
